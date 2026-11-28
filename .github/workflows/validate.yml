@@ -18,3 +18,7 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowSceneRecovery
+      - name: Validate local Unity package isolation
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: python -m unittest -v TestGitFlowLocalUnityPackages

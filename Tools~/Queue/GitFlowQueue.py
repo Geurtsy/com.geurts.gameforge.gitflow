@@ -459,6 +459,8 @@ def validate_policy(policy):
     if repair.get('enabled'):
         if repair.get('window_seconds') != 10800 or not all(repair.get(key) for key in ('executable', 'model', 'effort')):
             raise QueueError('Authorized automatic repair requires a selected local Codex model/effort and a three-hour window.')
+    from GitFlowLocalUnityPackages import validate as validate_local_unity_packages
+    validate_local_unity_packages(sys.modules[__name__], policy)
     return policy
 
 
@@ -654,6 +656,33 @@ def set_documentation_checks(root, expected_configuration, names):
         return dict(state='documentation_checks_updated', checks=names, configuration_identity=digest(revised))
 
 
+def set_local_unity_packages(root, expected_configuration, selection):
+    """Bind an explicitly reviewed local profile without changing any required gate."""
+    from GitFlowLocalUnityPackages import profile
+    control = common(root) / 'gameforge_queue'
+    with exclusive(control / 'service.lock'), exclusive(control / 'processor.lock'), exclusive(control / 'configuration.lock'):
+        prior = configuration(root)
+        if digest(prior) != expected_configuration:
+            raise QueueError('Configuration changed; review it before selecting local Unity packages.')
+        if inspect_owner(root, prior['remote'])['state'] not in {'released', 'not_configured'}:
+            raise QueueError('Shared owner must be verifiably released before selecting local Unity packages.')
+        revised = json.loads(encoded(prior))
+        if selection is None:
+            revised['policy'].pop('local_unity_packages', None)
+        else:
+            revised['policy']['local_unity_packages'] = selection
+        validate_policy(revised['policy'])
+        if selection is not None:
+            profile(sys.modules[__name__], selection)
+        revised.update(policy_hash=digest(revised['policy']), updated_utc=utc())
+        journal = control / ('local_unity_packages_' + uuid.uuid4().hex + '.json')
+        durable(journal, dict(state='prepared', prior=prior, revised=revised))
+        durable(plain(prior['workspace_root']) / 'ownership.json', revised)
+        durable(control / 'configuration.json', revised)
+        durable(journal, dict(state='completed', prior=prior, revised=revised))
+        return dict(state='local_unity_packages_updated', configuration_identity=digest(revised))
+
+
 def changed_files(workspace, before, after):
     """Read exact paths and modes without rename heuristics or Git path quoting."""
     fields = run(['git', 'diff-tree', '-r', '--no-commit-id', '--raw', '--no-abbrev',
@@ -792,16 +821,14 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
     metadata_plan = prepare(sys.modules[__name__], workspace, folder, policy)
     try:
         active = leases.ACTIVE.get()
-        from GitFlowSession import Snapshot
-        session = Snapshot(sys.modules[__name__], workspace, folder, check['session_outputs']) if check.get('session_outputs') else None
-        try:
+        from GitFlowLocalUnityPackages import inputs
+        with inputs(sys.modules[__name__], workspace, folder, policy, arguments, check.get('session_outputs', [])) as verify_resolution:
             with (folder / 'output.log').open('wb') as output:
                 result_process = process_run(arguments, cwd=workspace, stdout=output, stderr=output,
                     timeout=check['timeout_seconds'], cancelled=active.stop if active else None,
                     env=dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', **metadata_environment(folder, metadata_plan)))
-        finally:
-            if session:
-                session.restore()
+            if not result_process.returncode:
+                verify_resolution()
         metadata_recovery = harvest(sys.modules[__name__], workspace, folder, metadata_plan)
         if metadata_recovery:
             raise Recovered(metadata_recovery)
@@ -858,10 +885,13 @@ def stamp_version(workspace, policy, version, evidence_root, metadata_callback=N
         folder.mkdir(parents=True, exist_ok=False)
         command = [arg.replace('{repository}', str(workspace)).replace('{version}', version).replace('{evidence}', str(folder)) for arg in policy['native_version_command']]
         from GitFlowFolderMetadata import prepare, environment, harvest
+        from GitFlowLocalUnityPackages import inputs
         plan = prepare(sys.modules[__name__], workspace, folder, policy, policy.get('native_version_outputs', []))
         native_failure = None
         try:
-            run(command, workspace, timeout=7200, environment=environment(folder, plan))
+            with inputs(sys.modules[__name__], workspace, folder, policy, command) as verify_resolution:
+                run(command, workspace, timeout=7200, environment=environment(folder, plan))
+                verify_resolution()
         except QueueError as error:
             native_failure = error
         recovered = harvest(sys.modules[__name__], workspace, folder, plan)
@@ -1380,6 +1410,13 @@ def main():
     documentation.add_argument('--operator', action='store_true', required=True)
     documentation.add_argument('--expected-configuration', required=True)
     documentation.add_argument('--check', action='append', default=[])
+    local_packages = subcommands.add_parser('set-local-unity-packages')
+    local_packages.add_argument('--operator', action='store_true', required=True)
+    local_packages.add_argument('--expected-configuration', required=True)
+    profile_action = local_packages.add_mutually_exclusive_group(required=True)
+    profile_action.add_argument('--profile')
+    profile_action.add_argument('--clear', action='store_true')
+    local_packages.add_argument('--profile-sha256')
     arguments = parser.parse_args()
     root = plain(arguments.repository)
     from GitFlowDeployment import forward
@@ -1415,6 +1452,11 @@ def main():
         result = set_repair_model(root, arguments.expected_configuration, arguments.model, arguments.effort)
     elif arguments.command == 'set-documentation-checks':
         result = set_documentation_checks(root, arguments.expected_configuration, arguments.check)
+    elif arguments.command == 'set-local-unity-packages':
+        if arguments.clear and arguments.profile_sha256:
+            raise QueueError('Clear does not accept a profile hash.')
+        selection = None if arguments.clear else dict(profile=arguments.profile, sha256=arguments.profile_sha256)
+        result = set_local_unity_packages(root, arguments.expected_configuration, selection)
     elif arguments.command == 'upgrade-runner':
         result = upgrade_runner(root, arguments.expected_configuration)
     elif arguments.command == 'set-repair-conflict-paths':

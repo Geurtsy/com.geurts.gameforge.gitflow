@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — 2026-11-29
+
+- Allow a stopped publisher to select prepared Unity dependencies stored outside Git for native versioning and compilation.
+- Verify the resolved packages and restore the committed manifest and lock file before the publisher proceeds.
+
 ## 0.13.2 — 2026-11-18
 
 - Recover a single, unambiguous additive Unity scene reference conflict using the configured publisher's own Editor. Verify the exact typed reference after a native save and reopen.

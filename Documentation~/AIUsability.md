@@ -108,6 +108,14 @@ Start configured background publisher starts one deterministic native program. I
 
 After a manual Forge update, Adopt this installed runner after stopping requires stopped local owners, a released shared owner and the exact reviewed configuration identity. It preserves requests, candidates, repair history and evidence, journals both configurations and updates only the configured runner/owned adapter paths. An interrupted ownership/configuration mismatch fails closed for operator reconciliation. This action installs nothing and does not restart the processor.
 
+### Prepared Unity packages outside Git
+
+Use this opt-in publisher policy when Compatibility has already prepared Unity dependencies locally. Keep the packages, preparation records and profile outside Git checkouts. The profile uses `schema: 1`, the exact `compatibility_revision` Git commit and a `packages` object. Each key is a Unity package ID. Its value declares an absolute `path`, the candidate lock's `original_version` and the local package's `prepared_version`. Prepare and validate those sources through Compatibility first.
+
+With the publisher stopped and the shared lease released, run the adopted `GitFlowQueue.py` with `--repository <controller> set-local-unity-packages --operator --expected-configuration <identity> --profile <absolute-json-path> --profile-sha256 <reviewed-sha256>`. Use `--clear` in place of the profile and hash to remove the policy. Keep the exact existing native commands and compilation requirements. When adopting a different Compatibility release or Unity package version, review and select a matching profile before resuming.
+
+The publisher verifies the candidate pin and package identities, then selects the prepared files for native versioning and the full compilation gate. It checks Unity's actual package resolution and observes local package membership before and after validation. The parent restores the tracked manifest and lock bytes after the child stops and checks that the candidate is clean before publishing. Receipts record package identities, versions and the profile identity. Other leaf commands and the portable game manifest keep their normal dependencies.
+
 Publisher ref reads batch missing exact Git objects and complete request blobs, while sensitive ref/lease checks still query the remote freshly. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
 
 ## Native compiler prerequisite and evidence
@@ -188,7 +196,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.13.2",
+  "packageVersion": "0.14.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
