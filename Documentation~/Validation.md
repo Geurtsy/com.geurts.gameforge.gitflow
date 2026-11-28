@@ -1,4 +1,6 @@
-# GitFlow 0.13.2 validation
+# GitFlow 0.14.0 validation
+
+[Local Unity package qualification](Evidence/0.14.0/NativeLocalPackages.json) ran the real version and compiler gates on a disposable Unity 6000.6.10f1 queue candidate with eight prepared sources outside Git. All 115 assemblies qualified without diagnostics. The publisher restored both dependency files and verified a clean candidate. [Seven focused real-Git cases](Evidence/0.14.0/QueueAcceptance.log) passed. Prior native examples and tests retain their original [input scope](Evidence/0.14.0/NativeEvidenceReuse.json).
 
 [Native scene recovery](Evidence/0.13.2/NativeSceneRecovery.json) replayed a real three-stage Git conflict in a Windows Unity 6000.6.8f1 project. Both parents were retained, the saved reference survived reopening the scene, the final diff contained only the expected scene edit, and the candidate was clean. [The source acceptance run](Evidence/0.13.2/QueueAcceptance.log) also covers unrelated and competing scene edits, which must block visibly.
 
@@ -36,7 +38,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.13.2",
+  "packageVersion": "0.14.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

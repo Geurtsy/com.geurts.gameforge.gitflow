@@ -1,0 +1,10 @@
+{
+  "baseline": "aba683e70083b71a68988c2024a0b3f67bb702ec",
+  "candidate_version": "0.14.0",
+  "verified_native_diff": [
+    "Editor/GitFlowBrick.cs"
+  ],
+  "version_literal_only": true,
+  "unchanged_dependencies": true,
+  "inherited_evidence": "Documentation~/AIUsabilityValidation.json from v0.13.2 retains its native candidate identities"
+}

@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "unity": "6000.6.10f1",
+  "candidate": "0b1fac0cb003c8e3e731704cfafd46b788f56dc1",
+  "versionProof": {
+    "protocol": 1,
+    "version": "0.2.1",
+    "originalCandidate": "e280e27e1825ab7c45137804a14be50fa524e438",
+    "restored": [
+      "Packages/manifest.json",
+      "Packages/packages-lock.json"
+    ]
+  },
+  "compileProof": {
+    "assemblies": 115,
+    "diagnostics": 0,
+    "restored": [
+      "Packages/manifest.json",
+      "Packages/packages-lock.json"
+    ],
+    "fullNativeCompilation": true
+  },
+  "packageIdentities": {
+    "com.unity.collab-proxy": "2.14.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.pipeline": "1.0.2-geurts.1",
+    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
+    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
+    "com.unity.shadergraph": "17.6.1-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "privateSourcesOutsideGit": true,
+  "cleanCandidate": true,
+  "packagePathsInCandidateDelta": [
+    "Packages/manifest.json",
+    "Packages/packages-lock.json"
+  ],
+  "scope": "Disposable local queue candidate. The retained native Unity assembly was unchanged from GitFlow 0.13.2 except for the package version literal in the new source. No shared publisher or game release was exercised in this run."
+}

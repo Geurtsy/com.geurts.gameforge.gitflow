@@ -1,0 +1,14 @@
+{
+  "candidate": "0b1fac0cb003c8e3e731704cfafd46b788f56dc1",
+  "compiler_qualification_seconds": 150.27361240000027,
+  "compiler_qualification_sha256": "757c23ee4fe3c0769eedef79746d782f56f15f789e58653e177f03c0f5c7f775",
+  "errors": 0,
+  "full_log_sha256": "04e4aad279b624d152c1d52d6b6a698ae9635a1d4a07ef5f8b58adf770621beb",
+  "full_script_rebuild": true,
+  "native_compilation_seconds": 130.03741209999862,
+  "native_report_sha256": "4ae88be088254c415070bdb707331326994c71ccc57b1239f3cc07bfca670437",
+  "run": "f09f73988be44c0f8f861baca9085534",
+  "skipped": 0,
+  "status": "passed",
+  "warnings": 0
+}
