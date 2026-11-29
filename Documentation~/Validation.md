@@ -1,4 +1,8 @@
-# GitFlow 0.14.1 validation
+# GitFlow 0.14.2 validation
+
+Unity 6000.6.10f1 resolves the exact GitFlow candidate from Git. The read-only queue inspection checks exercise isolated repositories. The evidence links the compiler replay and records the tested dependency profile.
+
+## Previous release evidence
 
 [Submission qualification](Evidence/0.14.1/QueueAcceptance.log) passed three real-Git cases covering the batched initial lookup, existing requests, legacy and dependency guards, already-integrated source, and recovery after a lost acknowledgement. In the [paired local benchmark](Evidence/0.14.1/SubmissionBenchmark.json), fresh submission issued two remote ref reads instead of four. Median elapsed time fell from 1.57 s to 1.22 s in five alternating pairs against a local bare repository. Post-push readback remains separate. Production network latency was outside the test.
 
@@ -44,7 +48,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.1",
+  "packageVersion": "0.14.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -128,7 +128,7 @@ foreach ($recipe in @($documents.integrationRecipes)) {
     $testSource = [IO.File]::ReadAllText((Resolve-Owned $recipe.testSource))
     foreach ($testName in $recipe.tests) { Require ($testSource.Contains(($testName -split '\.')[-1])) "Unknown declared integration test: $testName" }
 }
-# Bind every executable C#/Python source and assembly definition; documentation-only commits do not invalidate tested code.
+# SourceFingerprint remains informational for existing callers. Release acceptance uses the tested Git revision.
 $sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File | Where-Object { $_.Extension -in @('.cs', '.py', '.asmdef') -and $_.FullName -notmatch '[\\/](\.git|__pycache__)[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
 $entries = foreach ($file in $sourceFiles) {
     $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/')
@@ -141,8 +141,18 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and
-        (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current source/version or minimum Editor requirement.'
+    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and
+        (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current package or minimum Editor requirement.'
+    $testedCommit = $evidence.testedSourceCommit
+    Require ($testedCommit -cmatch '^[0-9a-f]{40}$') 'Unity evidence must identify an exact Git candidate.'
+    $testedPackage = @($evidence.testedPackageSources | Where-Object { $_.packageId -ceq $package.name })
+    Require ($testedPackage.Count -eq 1 -and $testedPackage[0].source -ceq 'git' -and
+        $testedPackage[0].version -ceq $package.version -and $testedPackage[0].commit -ceq $testedCommit -and
+        $testedPackage[0].gitUrl -ceq "$($package.repository.url)#$testedCommit") 'Unity did not resolve the exact candidate from the owning Git repository.'
+    & git -C $RepositoryRoot merge-base --is-ancestor $testedCommit HEAD
+    Require ($LASTEXITCODE -eq 0) 'The tested source must exist in the candidate Git history.'
+    & git -C $RepositoryRoot diff --quiet $testedCommit -- package.json Runtime Editor Tests Tools~/Examples Tools~/Queue
+    Require ($LASTEXITCODE -eq 0) 'Package or publisher source differs from the Unity-tested Git candidate.'
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
     $reportPath = Resolve-Owned $evidence.testResult
     Require (Test-Path -LiteralPath $reportPath -PathType Leaf) 'The source-bound acceptance report is unavailable.'
@@ -157,14 +167,17 @@ if ($RequireUnityEvidence) {
     $compilerReport = Resolve-Owned $evidence.compilerGate.report
     Require (Test-Path -LiteralPath $compilerReport -PathType Leaf) 'Compiler evidence is unavailable.'
     $compiler = [IO.File]::ReadAllText($compilerReport) | ConvertFrom-Json
-    Require ($compiler.status -eq 'passed' -and $compiler.warnings -eq 0 -and $compiler.errors -eq 0 -and $compiler.full_script_rebuild) 'Native compilation evidence is not an accepted full rebuild.'
+    Require ($compiler.candidate -ceq $testedCommit -and $compiler.unity -ceq $evidence.unityVersion -and
+        $compiler.status -eq 'passed' -and $compiler.warnings -eq 0 -and $compiler.errors -eq 0 -and
+        $compiler.full_script_rebuild -eq $true -and $compiler.expected_assemblies -gt 0 -and $compiler.pipeline_started -eq $true -and
+        $compiler.directLogAssemblies -ccontains 'Geurts.GameForge.GitFlow.Editor') 'Native compilation evidence does not match the Git candidate or an accepted full rebuild.'
     $qualificationPath = Resolve-Owned $evidence.compilerQualification.report
     Require (Test-Path -LiteralPath $qualificationPath -PathType Leaf) 'Unsuppressed compiler qualification is unavailable.'
     $qualification = [IO.File]::ReadAllText($qualificationPath) | ConvertFrom-Json
     Require ($qualification.status -eq 'passed' -and $qualification.candidate -eq $compiler.candidate -and $qualification.run -eq $compiler.run -and
         $qualification.diagnostic_policy_version -eq 'native-default-diagnostics-v1' -and $qualification.assemblies -gt 0 -and
-        $qualification.diagnostics -eq 0 -and $qualification.inputs_unchanged -and $qualification.policy_copies_unchanged) 'Complete unsuppressed compiler qualification is still required.'
-    # Visual inspection is informational; the user removed it as a release requirement on 2026-11-11.
+        $qualification.unity -ceq $evidence.unityVersion -and $qualification.diagnostics -eq 0 -and
+        $qualification.inputs_unchanged -and $qualification.policy_copies_unchanged -and $qualification.qualifier_observation.unchanged -eq $true) 'Complete unsuppressed compiler qualification is still required.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })

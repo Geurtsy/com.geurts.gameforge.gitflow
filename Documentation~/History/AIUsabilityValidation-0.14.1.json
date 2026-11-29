@@ -1,0 +1,110 @@
+{
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.1",
+  "candidate": "v0.14.1",
+  "unityVersion": "6000.6.8f1",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "examplesCompiled": true,
+  "testResult": "Documentation~/Evidence/0.13.0/Native.xml",
+  "visualAcceptance": {
+    "required": false,
+    "status": "not_performed",
+    "passed": false,
+    "scope": "Current Commandments prohibit rendered checks."
+  },
+  "publicationReady": true,
+  "scope": "Batched contributor submission preflight. Three focused real-Git checks and local benchmark; prior native evidence retains its original scope.",
+  "queueAcceptance": {
+    "report": "Documentation~/Evidence/0.14.1/QueueAcceptance.log",
+    "passed": 3,
+    "failed": 0,
+    "scope": "Normal exact submission, unchanged repeat, legacy and dependency checks, already integrated source, and uncertain push acknowledgement."
+  },
+  "compilerGate": {
+    "report": "Documentation~/Evidence/0.14.0/Compiler.json",
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0
+  },
+  "compilerQualification": {
+    "report": "Documentation~/Evidence/0.14.0/CompilerQualification.json",
+    "status": "passed"
+  },
+  "additionalEditors": [
+    {
+      "unityVersion": "6000.6.10f1",
+      "report": "Documentation~/Evidence/0.14.0/NativeLocalPackages.json",
+      "scope": "Native versioning and complete isolated game queue compiler qualification with restored dependency files."
+    }
+  ],
+  "integrationRecipes": [],
+  "publicationBlockers": [],
+  "limits": "No application repair byte/edit-count ceilings. Real model context, memory/disk, filesystem/platform limits and the original three-hour budget still apply. No visual checks or whole-game certification.",
+  "evidenceReuse": {
+    "baseline": "3d084946d08ca2b064e62d1f1daa773c598fddf3",
+    "report": "Documentation~/Evidence/0.14.1/NativeEvidenceReuse.json",
+    "reason": "This update changes Python submission and coverage. Unity source and examples retain their established inputs except the package version literal."
+  },
+  "additionalAcceptance": {
+    "report": "Documentation~/Evidence/0.7.0/StreamingCompatibilityAcceptance.log",
+    "passed": 1,
+    "failed": 0,
+    "scope": "Fresh large-file/create/delete/rename/binary acceptance after making streaming hashing compatible with the declared Python 3.10 minimum."
+  },
+  "localCodexWorkspaceSmoke": {
+    "report": "Documentation~/Evidence/0.7.0/LocalCodexWorkspaceSmoke.json",
+    "status": "passed",
+    "model": "gpt-5.6-sol",
+    "effort": "max",
+    "scope": "Disposable saved-file correction using real workspace-write shell/file tools, followed by independent read-only review; original file retained. Does not certify live game repair."
+  },
+  "protectedPathAcceptance": {
+    "report": "Documentation~/Evidence/0.7.0/ProtectedPathAcceptance.log",
+    "passed": 1,
+    "failed": 0,
+    "scope": "Fresh independent-gate preservation after case-insensitive Windows protection matching."
+  },
+  "performance": {
+    "report": "Documentation~/Evidence/0.7.2/SnapshotBenchmark.json",
+    "files": 2504,
+    "baselineSeconds": 38.84950169999502,
+    "candidateSeconds": 14.334677000006195,
+    "speedup": 2.710176287891121,
+    "scope": "Windows disposable warm-source-cache capture with identical complete manifests, not a guarantee for model/native duration."
+  },
+  "phaseTimingAcceptance": {
+    "report": "Documentation~/Evidence/0.7.2/PhaseTimingAcceptance.log",
+    "passed": 2,
+    "failed": 0,
+    "scope": "Real-Git preflight retry through unchanged gates plus concurrent-edit preservation after phase/timing reporting."
+  },
+  "reasoningLatency": {
+    "report": "Documentation~/Evidence/0.8.0/ReasoningLatency.json",
+    "model": "gpt-5.6-sol",
+    "effort": "high",
+    "seconds": 145.52646839999943,
+    "baselineMaxSeconds": 385.6501171,
+    "scope": "One fresh signed-in read-only review of the same immutable Original/Proposed artifacts. Nonconcurrent baseline; not a controlled general latency guarantee. No repair imported or budget reset."
+  },
+  "compilerPerformance": {
+    "report": "Documentation~/Evidence/0.8.1/SpeedComparison.json",
+    "scope": "Single nonconcurrent matched native input graph; every assembly still qualifies and full rebuild remains required."
+  },
+  "nativeFolderMetadata": {
+    "report": "Documentation~/Evidence/0.10.0/NativeFailureSmoke.json",
+    "status": "passed",
+    "scope": "Actual Unity 6000.6.8f1 generated fourteen missing folder sidecars before CS1029; the code failure remained failed and the original version was unchanged."
+  },
+  "nativeSceneRecovery": {
+    "report": "Documentation~/Evidence/0.13.2/NativeSceneRecovery.json",
+    "status": "passed"
+  },
+  "submissionPerformance": {
+    "report": "Documentation~/Evidence/0.14.1/SubmissionBenchmark.json",
+    "beforeRefReads": 4,
+    "afterRefReads": 2,
+    "scope": "Fresh request without declared dependencies against a disposable local bare repository."
+  }
+}

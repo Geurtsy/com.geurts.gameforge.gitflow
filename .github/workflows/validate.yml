@@ -7,9 +7,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Validate source and release declarations
         shell: pwsh
-        run: ./Tools~/Validate-Release.ps1
+        run: ./Tools~/Validate-Release.ps1 -RequireUnityEvidence
+      - name: Reject stale native compiler and publisher evidence
+        shell: pwsh
+        run: ./Tools~/Tests/Test-SourceEvidence.ps1
       - name: Validate commit-before-queue preservation
         working-directory: Tools~/Queue
         shell: pwsh
