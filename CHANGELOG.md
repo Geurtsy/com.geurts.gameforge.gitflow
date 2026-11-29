@@ -4,6 +4,7 @@
 
 - Qualify GitFlow from its exact Git source on Unity 6000.6.10f1 and require matching release evidence.
 - Verify read-only queue inspection and the owning example in a disposable Unity project.
+- Observe compiler-qualifier file size and modification time during release checks.
 
 ## 0.14.1 — 2026-11-29
 

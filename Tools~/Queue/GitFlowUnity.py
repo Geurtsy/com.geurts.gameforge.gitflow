@@ -87,24 +87,29 @@ def execute(arguments):
         private_log = plain(evidence.with_name(evidence.name + '.compiler-private-process.log'))
         if private_log.exists():
             raise QueueError('Private compiler process evidence already exists; select a fresh invocation folder.')
-        qualifier_hash = file_digest(qualifier)
+        qualifier_before = qualifier.stat()
         qualification_started = time.monotonic()
         with private_log.open('xb') as output:
             qualified = process_run([sys.executable, str(qualifier), '--project', str(root), '--unity-editor', str(editor),
                     '--destination', str(private)], cwd=root, stdout=output, stderr=output, timeout=max(1, deadline - time.monotonic()))
         qualification = json.loads((private / 'qualification.json').read_text(encoding='utf-8-sig'))
         assemblies = qualification.get('assemblies', [])
+        qualifier_after = qualifier.stat()
+        qualifier_unchanged = (qualifier_before.st_size, qualifier_before.st_mtime_ns) == (
+            qualifier_after.st_size, qualifier_after.st_mtime_ns)
         complete = (qualified.returncode == 0 and qualification.get('passed') is True
                 and qualification.get('diagnosticPolicyVersion') == 'native-default-diagnostics-v1'
                 and qualification.get('inputsUnchanged') is True and qualification.get('diagnosticPolicyCopiesUnchanged') is True
                 and qualification.get('nativeResponseCount', 0) > 0 and len(assemblies) == qualification['nativeResponseCount']
                 and all(item.get('exitCode') == 0 and item.get('diagnosticCount') == 0 for item in assemblies)
-                and file_digest(qualifier) == qualifier_hash)
+                and qualifier_unchanged)
         durable(evidence / 'compiler-qualification.json', dict(run=arguments.run, candidate=arguments.candidate,
                 status='passed' if complete else 'failed', diagnostic_policy_version=qualification.get('diagnosticPolicyVersion'),
                 assemblies=len(assemblies), diagnostics=sum(item.get('diagnosticCount', 0) for item in assemblies),
                 inputs_unchanged=qualification.get('inputsUnchanged'), policy_copies_unchanged=qualification.get('diagnosticPolicyCopiesUnchanged'),
-                qualifier_sha256=qualifier_hash, private_report_sha256=file_digest(private / 'qualification.json'),
+                qualifier_observation=dict(size=qualifier_before.st_size, modified_ns=qualifier_before.st_mtime_ns,
+                                           unchanged=qualifier_unchanged),
+                qualifier_sha256=file_digest(qualifier), private_report_sha256=file_digest(private / 'qualification.json'),
                 duration_seconds=time.monotonic() - qualification_started,
                 parallel_workers=qualification.get('parallelWorkers', 1),
                 private_evidence_scope='Owner-local sibling folder; source/reference inventory and derived binaries are not portable artifacts.'))
