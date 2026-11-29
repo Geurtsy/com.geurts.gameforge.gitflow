@@ -14,6 +14,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowCommit.CommitBeforeQueueAcceptance TestGitFlowQueue.QueueAcceptance.test_saved_inspector_capture_preserves_live_branch_index_and_unrelated_work TestGitFlowQueue.QueueAcceptance.test_capture_exclusions_and_changed_bytes_stop_without_submission
+      - name: Validate exact submission and ref batching
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
       - name: Validate native scene conflict recognition
         working-directory: Tools~/Queue
         shell: pwsh

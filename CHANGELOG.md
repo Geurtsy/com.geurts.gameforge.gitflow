@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.1 — 2026-11-29
+
+- Combine the submission checks for a legacy queue, the exact request and remote `main` into one remote reference query.
+- Verify the request ref after the push and preserve the original request on repeated submission or lost acknowledgement.
+
 ## 0.14.0 — 2026-11-29
 
 - Allow a stopped publisher to select prepared Unity dependencies stored outside Git for native versioning and compilation.

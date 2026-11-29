@@ -1,0 +1,66 @@
+{
+  "base": "3d084946d08ca2b064e62d1f1daa773c598fddf3",
+  "pairs": 5,
+  "sameExpectedReceiptScope": true,
+  "trials": {
+    "before": [
+      {
+        "seconds": 1.6626049000042258,
+        "remoteRefReads": 4,
+        "gitProcesses": 13
+      },
+      {
+        "seconds": 1.5747833999994327,
+        "remoteRefReads": 4,
+        "gitProcesses": 13
+      },
+      {
+        "seconds": 1.566461900001741,
+        "remoteRefReads": 4,
+        "gitProcesses": 13
+      },
+      {
+        "seconds": 1.5581479999964358,
+        "remoteRefReads": 4,
+        "gitProcesses": 13
+      },
+      {
+        "seconds": 1.6146678000004613,
+        "remoteRefReads": 4,
+        "gitProcesses": 13
+      }
+    ],
+    "after": [
+      {
+        "seconds": 1.1797188999989885,
+        "remoteRefReads": 2,
+        "gitProcesses": 10
+      },
+      {
+        "seconds": 1.2341608999995515,
+        "remoteRefReads": 2,
+        "gitProcesses": 10
+      },
+      {
+        "seconds": 1.374501500002225,
+        "remoteRefReads": 2,
+        "gitProcesses": 10
+      },
+      {
+        "seconds": 1.2200778000042192,
+        "remoteRefReads": 2,
+        "gitProcesses": 10
+      },
+      {
+        "seconds": 1.2237060999977984,
+        "remoteRefReads": 2,
+        "gitProcesses": 10
+      }
+    ]
+  },
+  "medianSeconds": {
+    "before": 1.5747833999994327,
+    "after": 1.2237060999977984
+  },
+  "scope": "Windows Git against a disposable local bare remote with already available main and no declared dependencies. Five alternating pairs with a single verified request write each. This measures local process and reference costs, not GitHub or production latency."
+}

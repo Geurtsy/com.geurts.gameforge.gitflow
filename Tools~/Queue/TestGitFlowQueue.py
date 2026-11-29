@@ -62,6 +62,64 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(self.repository, 'commit', '-m', 'Task source')
         return queue.submit(self.repository, 'origin', 'Task', 'patch', 'Focused acceptance change')
 
+    def test_submission_batches_preflight_and_reuses_the_existing_request(self):
+        (self.repository / 'feature.txt').write_text('Candidate content\n')
+        queue.git(self.repository, 'add', 'feature.txt')
+        queue.git(self.repository, 'commit', '-m', 'Candidate')
+        source = queue.git(self.repository, 'rev-parse', 'HEAD')
+        reference = queue.PREFIX + 'request_' + source
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            value = queue.submit_source(self.repository, 'origin', source, 'Task', 'patch', 'Candidate')
+        reads = [call.args[1:] for call in calls.call_args_list if call.args[1] == 'ls-remote']
+        self.assertEqual(len(reads), 2)
+        self.assertIn('refs/heads/main', reads[0])
+        self.assertIn('refs/heads/codex/queue/*', reads[0])
+        self.assertIn(reference, reads[0])
+        self.assertEqual(reads[1], ('ls-remote', '--refs', 'origin', reference))
+        self.assertEqual(value['base'], self.base)
+
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            result = queue.submit_source(self.repository, 'origin', source, 'Retry', 'patch', 'Repeated click')
+        self.assertEqual(result, value)
+        self.assertEqual(sum(call.args[1] == 'ls-remote' for call in calls.call_args_list), 1)
+        self.assertFalse(any(call.args[1] == 'push' for call in calls.call_args_list))
+
+    def test_submission_preflight_preserves_legacy_main_and_dependency_guards(self):
+        queue.git(self.repository, 'push', 'origin', self.base + ':refs/heads/codex/queue/legacy')
+        with self.assertRaisesRegex(queue.QueueError, 'legacy queue exists'):
+            queue.submit_source(self.repository, 'origin', self.base, 'Task', 'patch', 'Candidate')
+        queue.git(self.repository, 'push', 'origin', ':refs/heads/codex/queue/legacy')
+        with self.assertRaisesRegex(queue.QueueError, 'already on main'):
+            queue.submit_source(self.repository, 'origin', self.base, 'Task', 'patch', 'Candidate')
+        (self.repository / 'feature.txt').write_text('Candidate content\n')
+        queue.git(self.repository, 'add', 'feature.txt')
+        queue.git(self.repository, 'commit', '-m', 'Candidate')
+        source = queue.git(self.repository, 'rev-parse', 'HEAD')
+        with self.assertRaisesRegex(queue.QueueError, 'existing exact request'):
+            queue.submit_source(self.repository, 'origin', source, 'Task', 'patch', 'Candidate',
+                                dependencies=['request_' + '1' * 40])
+        self.assertIsNone(queue.remote_ref(self.repository, 'origin', queue.PREFIX + 'request_' + source))
+
+    def test_submission_reconciles_a_completed_push_without_sending_twice(self):
+        (self.repository / 'feature.txt').write_text('Candidate content\n')
+        queue.git(self.repository, 'add', 'feature.txt')
+        queue.git(self.repository, 'commit', '-m', 'Candidate')
+        source = queue.git(self.repository, 'rev-parse', 'HEAD')
+        original_git = queue.git
+
+        def lose_acknowledgement(*arguments, **options):
+            result = original_git(*arguments, **options)
+            if arguments[1] == 'push':
+                raise queue.QueueError('Simulated lost acknowledgement')
+            return result
+
+        with mock.patch.object(queue, 'git', side_effect=lose_acknowledgement) as calls:
+            result = queue.submit_source(self.repository, 'origin', source, 'Task', 'patch', 'Candidate')
+        self.assertEqual(result['source'], source)
+        self.assertEqual(result['state'], 'queued')
+        self.assertEqual(sum(call.args[1] == 'push' for call in calls.call_args_list), 1)
+        self.assertEqual(queue.entries(self.repository, 'origin')[0][2], result)
+
     def test_documentation_publication_is_truthful_and_resumes_without_compilation(self):
         (self.repository / 'Docs').mkdir()
         value = self.source('Docs/GDD.md', '# Snapshot\n')
