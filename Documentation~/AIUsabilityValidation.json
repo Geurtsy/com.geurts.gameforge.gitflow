@@ -1,7 +1,7 @@
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.0",
-  "candidate": "v0.14.0",
+  "packageVersion": "0.14.1",
+  "candidate": "v0.14.1",
   "unityVersion": "6000.6.8f1",
   "passed": 1,
   "failed": 0,
@@ -15,12 +15,12 @@
     "scope": "Current Commandments prohibit rendered checks."
   },
   "publicationReady": true,
-  "scope": "Owner-local Unity package dependencies for an unchanged strict publisher gate. Isolated native versioning, 115-assembly compilation, source restoration and seven host cases passed. Retained Unity test/example evidence keeps its original scope.",
+  "scope": "Batched contributor submission preflight. Three focused real-Git checks and local benchmark; prior native evidence retains its original scope.",
   "queueAcceptance": {
-    "report": "Documentation~/Evidence/0.14.0/QueueAcceptance.log",
-    "passed": 7,
+    "report": "Documentation~/Evidence/0.14.1/QueueAcceptance.log",
+    "passed": 3,
     "failed": 0,
-    "scope": "Real Git local-input acceptance, session preservation and existing native metadata/version regressions."
+    "scope": "Normal exact submission, unchanged repeat, legacy and dependency checks, already integrated source, and uncertain push acknowledgement."
   },
   "compilerGate": {
     "report": "Documentation~/Evidence/0.14.0/Compiler.json",
@@ -43,9 +43,9 @@
   "publicationBlockers": [],
   "limits": "No application repair byte/edit-count ceilings. Real model context, memory/disk, filesystem/platform limits and the original three-hour budget still apply. No visual checks or whole-game certification.",
   "evidenceReuse": {
-    "baseline": "aba683e70083b71a68988c2024a0b3f67bb702ec",
-    "report": "Documentation~/Evidence/0.14.0/NativeEvidenceReuse.json",
-    "reason": "Native package code, assemblies and examples match 0.13.2 except for the version literal. Historic native tests retain their actual identities."
+    "baseline": "3d084946d08ca2b064e62d1f1daa773c598fddf3",
+    "report": "Documentation~/Evidence/0.14.1/NativeEvidenceReuse.json",
+    "reason": "This update changes Python submission and coverage. Unity source and examples retain their established inputs except the package version literal."
   },
   "additionalAcceptance": {
     "report": "Documentation~/Evidence/0.7.0/StreamingCompatibilityAcceptance.log",
@@ -100,5 +100,11 @@
   "nativeSceneRecovery": {
     "report": "Documentation~/Evidence/0.13.2/NativeSceneRecovery.json",
     "status": "passed"
+  },
+  "submissionPerformance": {
+    "report": "Documentation~/Evidence/0.14.1/SubmissionBenchmark.json",
+    "beforeRefReads": 4,
+    "afterRefReads": 2,
+    "scope": "Fresh request without declared dependencies against a disposable local bare repository."
   }
 }

@@ -1,0 +1,8 @@
+test_submission_batches_preflight_and_reuses_the_existing_request (TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request) ... ok
+test_submission_preflight_preserves_legacy_main_and_dependency_guards (TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards) ... ok
+test_submission_reconciles_a_completed_push_without_sending_twice (TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.314s
+
+OK

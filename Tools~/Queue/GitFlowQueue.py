@@ -367,28 +367,47 @@ def submit(root, remote, title, size, summary, dependencies=(), scopes=None, com
     return submit_source(root, remote, captured['source'], title, size, summary, dependencies, capture=captured)
 
 
+def submission_references(root, remote, reference):
+    """Read the legacy guards and both current submission refs in one advertisement."""
+    main = 'refs/heads/main'
+    legacy_lock = 'refs/heads/codex/integration-lock'
+    legacy_queue = 'refs/heads/codex/queue/'
+    rows = git(root, 'ls-remote', '--refs', remote, legacy_lock, legacy_queue + '*', reference, main)
+    found = {}
+    for row in rows.splitlines():
+        fields = row.split()
+        if len(fields) != 2:
+            raise QueueError('Malformed advertised submission reference.')
+        identity, advertised = fields
+        if advertised == legacy_lock or advertised.startswith(legacy_queue):
+            raise QueueError('A legacy queue exists. Use its existing submission route until an explicit migration is completed.')
+        if advertised not in (reference, main) or advertised in found:
+            raise QueueError('Unexpected or duplicate advertised submission reference.')
+        found[advertised] = identity
+    return found.get(reference), found.get(main)
+
+
 def submit_source(root, remote, source, title, size, summary, dependencies=(), capture=None):
     """Submit an exact committed source, including a separately captured dirty-checkout snapshot."""
     if not re.fullmatch('[0-9a-f]{40}', source):
         raise QueueError('Submission requires an exact full source commit.')
     git(root, 'cat-file', '-e', source + '^{commit}')
-    if git(root, 'ls-remote', '--refs', remote, 'refs/heads/codex/integration-lock', 'refs/heads/codex/queue/*'):
-        raise QueueError('A legacy queue exists. Use its existing submission route until an explicit migration is completed.')
     identifier = 'request_' + source
     reference = PREFIX + identifier
-    existing = remote_ref(root, remote, reference)
+    existing, main = submission_references(root, remote, reference)
     if existing:
+        commit_objects(root, remote, [existing])
         value = read_request(root, existing)
         if value.get('schema') != SCHEMA or value.get('source') != source:
             raise QueueError('Existing source request identity is incompatible.')
         return value
     if size not in {'patch', 'minor', 'major'} or not title.strip() or not summary.strip():
         raise QueueError('Supply title, summary and patch/minor/major scope.')
-    main = remote_ref(root, remote, 'refs/heads/main')
     if not main:
         raise QueueError('Remote main is missing.')
+    commit_objects(root, remote, [main])
     base = git(root, 'merge-base', main, source)
-    if ancestor(root, source, main):
+    if base == source:
         raise QueueError('This source is already on main; no new delivery was queued.')
     for dependency in dependencies:
         if not re.fullmatch('request_[0-9a-f]{40}', dependency) or not remote_ref(root, remote, PREFIX + dependency):

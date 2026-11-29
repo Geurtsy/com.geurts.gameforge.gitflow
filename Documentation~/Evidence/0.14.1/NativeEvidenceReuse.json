@@ -1,0 +1,36 @@
+{
+  "baseline": "3d084946d08ca2b064e62d1f1daa773c598fddf3",
+  "candidate_version": "0.14.1",
+  "verified_native_diff": [
+    "Editor/GitFlowBrick.cs"
+  ],
+  "version_literal_only": true,
+  "unchanged_dependencies": true,
+  "native_files_verified": 20,
+  "scoped_compile": {
+    "unity_editor": "6000.6.10f1",
+    "scripts": 13,
+    "example": "Tools~/Examples/InspectionExample.cs",
+    "compiler_exit_code": 0,
+    "compiler_diagnostics": 0,
+    "response_hash": "000ebc678bf2f4e766349126b177a6057b6b54fecd3baf62c5cbf50ae5655be1",
+    "inputs": {
+      "Editor/AssemblyInfo.cs": "a6e38c5ea742fe22493bae75e79f4d3b20978218de0d9900c699d209bcfec73b",
+      "Editor/GitFlowBrick.cs": "002695e1a9272680a0e2c21f99d9cdf21d0e911c5fcf6a953dfff41745aec024",
+      "Editor/GitFlowControls.cs": "47c664bf05c0c4b60860ba803fcc7c98ec2308cc9c1ca3a1bcc8610fc32f81d8",
+      "Editor/GitFlowHelp.cs": "3965e6d8787c43da350aee6a2da85462551cb1af06f5c32e216be1665af5bb1d",
+      "Editor/GitFlowHost.cs": "8257c0e7dd98fc68a282661d54cd5dc20518cc1774963c66ce43e60c85c69e42",
+      "Editor/GitFlowInspection.cs": "7c298edc9ba8ec91dced54ebde8b1ee8a894b84a73601dd7e78653384833c4af",
+      "Editor/GitFlowNativeGate.cs": "a3bb3431ecdc5da0422eee4458fab733841b6b808ee9f5e08ec1a4a4bc188e8c",
+      "Editor/GitFlowPresentation.cs": "e7b9b8daf4c8a33363ffc23749347cc211f032b8374f797660c3ea844bbaccbe",
+      "Editor/GitFlowProcess.cs": "e61888cbb17e98d217e17b7a2c5684ea57bab08f79cf26bbedbd2afd669fb065",
+      "Editor/GitFlowQueueConsole.cs": "a931dc99e1e68af47afc32ed9e445d10a8c50252279686c7084dfc70580c3100",
+      "Editor/GitFlowSnapshot.cs": "4f1db5cb9b26d1701d43132c4fc6bc91708944a1a36608fbe19dfd70e7b57b95",
+      "Editor/GitFlowToolDiscovery.cs": "cb310f0bd25b261fc713a556f1e9431db942c0d583d7218933a9e5bf8e33709f",
+      "Editor/GitFlowWindow.cs": "ee45466fec6a1397ebebfede75ca366119efaa5a27d2a8dd1d206191b110f9ea",
+      "Tools~/Examples/InspectionExample.cs": "6ba058130181ece499594d7bad78c173e9c561523fca6b08b1bd23d3d14bf6b0"
+    },
+    "scope": "Replayed strict Unity Editor assembly response for its exact owned source set using locally resolved APIs. The source was isolated. This is not an Editor test run."
+  },
+  "inherited_evidence": "Documentation~/AIUsabilityValidation.json retains the prior exact full compilation and acceptance receipts for unchanged native behavior."
+}

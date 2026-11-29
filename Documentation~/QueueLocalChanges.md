@@ -52,13 +52,15 @@ Automatic repair is disabled until the operator authorizes it. When enabled, it 
 OPTIONAL EXISTING-COMMIT ROUTE
 If you already use a Git client, Submit committed work accepts a clean recorded checkpoint: save Unity, select only task-owned changes and necessary metadata, record a meaningful commit, then fill Title, Implementation summary and Version increment and click Submit exact source once. This is optional; basic Queue local changes creates its own checkpoint.
 
+Submission reads the remote main, exact request, and legacy guard together before writing. GitFlow verifies the submitted ref in a separate read after the push and reconciles an uncertain push by exact source.
+
 An ordinary Git push does not add work to the queue automatically. Direct pushes to main bypass this queue review. Follow the repository's existing branch protection policy; GitFlow does not change hosting permissions or rules.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.0",
+  "packageVersion": "0.14.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
