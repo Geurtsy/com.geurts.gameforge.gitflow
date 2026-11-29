@@ -1,0 +1,16 @@
+{
+  "run": "gitflow-0142-source-bound",
+  "candidate": "54152afc1108d7a578e2e3a6d683fca04960da24",
+  "status": "passed",
+  "diagnostic_policy_version": "native-default-diagnostics-v1",
+  "assemblies": 31,
+  "diagnostics": 0,
+  "inputs_unchanged": true,
+  "policy_copies_unchanged": true,
+  "qualifier_observation": {
+    "modified_ns": 1795958452130467800,
+    "size": 14963,
+    "unchanged": true
+  },
+  "unity": "6000.6.10f1"
+}
