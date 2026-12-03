@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.9 — 2026-12-04
+
+- Count projected queue data incrementally and retain exact response-size checks at the display limit.
+
 ## 0.14.8 — 2026-12-04
 
 - Present each full queue refresh once and retain matching request controls while updating dated evidence and publisher status.

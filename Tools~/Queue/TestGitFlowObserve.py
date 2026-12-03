@@ -221,6 +221,25 @@ class ObservationAcceptance(unittest.TestCase):
         self.assertEqual(before_source, self.fingerprint(self.repository))
         self.assertEqual(before_remote, self.fingerprint(self.remote))
 
+    def test_aggregate_display_bound_keeps_multibyte_records_and_exact_next_offset(self):
+        checks = [dict(name='漢' * 510, warnings=0)] * 3
+        first = self.request(1, checks=checks)
+        queue.git(self.remote, 'update-ref', queue.PREFIX + 'request_' + format(2, '040x'), self.base)
+        last = self.request(3, checks=checks)
+
+        with mock.patch.object(observation, 'MAXIMUM_OUTPUT', 12288):
+            page = observation.observe(queue, self.repository, 'origin', limit=3)
+            self.assertEqual([item['control_commit'] for item in page['requests']], [first])
+            self.assertEqual(page['coverage']['failed'], 1)
+            self.assertEqual(page['coverage']['omitted'], 1)
+            self.assertEqual(page['coverage']['next_offset'], 2)
+            self.assertIn('Aggregate display bound reached; reduce page size.', page['findings'])
+            self.assertLessEqual(len(queue.encoded(page).encode()), observation.MAXIMUM_OUTPUT)
+
+            tail = observation.observe(queue, self.repository, 'origin', offset=2, limit=3)
+            self.assertEqual([item['control_commit'] for item in tail['requests']], [last])
+            self.assertIsNone(tail['coverage']['next_offset'])
+
     def test_malformed_object_shapes_are_reported_without_replacing_original_bytes(self):
         control = self.repository / '.git/gameforge_queue'
         for malformed in ([], None, {'schema': 1, 'policy': {'repair': [], 'checks': [None]}}):
