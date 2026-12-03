@@ -1,4 +1,10 @@
-# GitFlow 0.14.4 validation
+# GitFlow 0.14.5 validation
+
+GitFlow performs one no-follow metadata read for each existing path component. Four paired Windows scans of 5,484 real compiler inputs returned identical canonical paths. Median path-check time fell from 5.33 to 2.07 seconds. Real and dangling Windows directory junctions were refused, including prospective output paths below them. Folder metadata planning with no Editor configured issued zero Git calls per attempt, down from one. [Path performance evidence](Evidence/0.14.5/PathPerformance.json)
+
+The 11 focused host cases exercised folder provenance, candidate revalidation after recovery, and restoration after local-package validation. Unity 6000.6.10f1 imported the exact Git package, compiled the public inspection example, and passed the focused native test. Strict qualification covered 31 assemblies with zero diagnostics. [Source-bound checks](AIUsabilityValidation.json)
+
+## GitFlow 0.14.4 validation
 
 The publisher gathers file metadata from native directory enumeration and checks each directory directly before opening it. Six paired scans of 20,800 members across 8 prepared Unity packages held outside Git produced identical path, size and modification-time observations. Median scan time fell from 1.92 to 0.13 seconds. Windows root and nested junctions and a simulated replacement before descent were refused. [Inventory benchmark](Evidence/0.14.4/PackageInventoryBenchmark.json)
 
@@ -60,7 +66,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.4",
+  "packageVersion": "0.14.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

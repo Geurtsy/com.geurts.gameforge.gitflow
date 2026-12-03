@@ -75,6 +75,12 @@ class FolderMetadataAcceptance(unittest.TestCase):
         path.unlink();self.policy['repair']['native_folder_metadata']=False
         self.assertIsNone(metadata.prepare(q,self.root,self.evidence,self.policy));self.assertEqual(q.git(self.root,'rev-parse','HEAD'),self.head)
 
+    def test_no_configured_editor_does_not_inspect_the_worktree(self):
+        self.policy['native_version_command'] = []
+        with mock.patch.object(q, 'git', side_effect=AssertionError('unexpected Git lookup')):
+            self.assertIsNone(metadata.prepare(q, self.root, self.evidence, self.policy))
+        self.assertFalse((self.evidence / metadata.PLAN).exists())
+
     def test_proof_tamper_unknown_content_and_guid_collisions_never_stage(self):
         plan=self.simulate();proof=q.read_json(self.evidence/metadata.PROOF);original=(self.evidence/metadata.PROOF).read_bytes();first=self.root/plan['paths'][0]['metadata'];raw=first.read_bytes()
         for kind in ('nonce','bytes','unknown','tracked','collision','malformed'):

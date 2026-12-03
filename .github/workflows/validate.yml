@@ -23,10 +23,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
-      - name: Validate native scene conflict recognition
+      - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowSceneRecovery
+        run: python -m unittest -v TestGitFlowSceneRecovery TestGitFlowFolderMetadata
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh

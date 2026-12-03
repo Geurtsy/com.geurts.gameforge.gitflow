@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.5 — 2026-12-03
+
+- Use one no-follow metadata read per path component in publisher path checks.
+- Skip folder metadata worktree inspection when the native policy has no configured Unity Editor.
+
 ## 0.14.4 — 2026-12-03
 
 - Reuse filesystem enumeration metadata for prepared Unity package files and recheck directories before traversal. Preserve complete pre/post validation observations.
