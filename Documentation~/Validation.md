@@ -1,6 +1,6 @@
 # GitFlow 0.14.9 validation
 
-Queue inspection avoids serializing the growing response for every projected request. It uses the exact serialized size near the page limit and retains the final response check.
+Queue inspection avoids serializing the growing response for every projected request. It uses the exact serialized size near the page limit and retains the final response check. A matched 64-request local Git page reduced full-response serialization from 65 passes to 2. Median JSON serialization for the detailed fixture was 51.6 ms before and 7.4 ms after. Coverage, display limits and projected data matched, including multibyte and malformed records. [Projection benchmark](Evidence/0.14.9/ProjectionBenchmark.json) and [current validation record](AIUsabilityValidation.json).
 
 ## GitFlow 0.14.8 validation
 

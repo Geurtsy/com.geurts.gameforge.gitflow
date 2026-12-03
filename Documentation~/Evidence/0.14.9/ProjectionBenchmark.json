@@ -1,0 +1,540 @@
+{
+  "baselineCommit": "d64c0a24e85c3b2f4d30a756fddb5ea97f2f7514",
+  "candidateCommit": "c2948d7bceff3b021ca5580d6bdce56da2c90f58",
+  "pageSize": 64,
+  "observationsPerVariant": 6,
+  "fixtureBytesPreserved": true,
+  "scope": "Matched Windows runs against the same disposable bare local Git repository. Detailed cases add synthetic multibyte check fields to records after real Git object reads. Live HTTPS, user projects and the publisher are outside the benchmark.",
+  "results": {
+    "plain": {
+      "median": {
+        "baseline": {
+          "milliseconds": 2259.7985,
+          "serializationMilliseconds": 14.9825,
+          "completeResponseSerializations": 65.0,
+          "completeResponseBytes": 1198430.0
+        },
+        "candidate": {
+          "milliseconds": 1875.284,
+          "serializationMilliseconds": 2.2903000000000002,
+          "completeResponseSerializations": 2.0,
+          "completeResponseBytes": 37184.0
+        }
+      },
+      "samples": {
+        "baseline": [
+          {
+            "milliseconds": 2855.7682,
+            "serializationMilliseconds": 22.7793,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2474.96,
+            "serializationMilliseconds": 14.9436,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2081.104,
+            "serializationMilliseconds": 15.0214,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2013.3789,
+            "serializationMilliseconds": 13.7409,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2027.3431,
+            "serializationMilliseconds": 14.5502,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2438.493,
+            "serializationMilliseconds": 26.827,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 1198430,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          }
+        ],
+        "candidate": [
+          {
+            "milliseconds": 4893.8737,
+            "serializationMilliseconds": 2.866,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 2988.5914,
+            "serializationMilliseconds": 2.2788,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 1797.63,
+            "serializationMilliseconds": 2.0477,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 1729.2931,
+            "serializationMilliseconds": 2.3279,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 1906.6557,
+            "serializationMilliseconds": 2.3018,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          },
+          {
+            "milliseconds": 1843.9123,
+            "serializationMilliseconds": 2.0914,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 37184,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a"
+          }
+        ]
+      }
+    },
+    "detailed": {
+      "median": {
+        "baseline": {
+          "milliseconds": 2023.87525,
+          "serializationMilliseconds": 51.56445,
+          "completeResponseSerializations": 65.0,
+          "completeResponseBytes": 8940190.0
+        },
+        "candidate": {
+          "milliseconds": 1754.59835,
+          "serializationMilliseconds": 7.3586,
+          "completeResponseSerializations": 2.0,
+          "completeResponseBytes": 275392.0
+        }
+      },
+      "samples": {
+        "baseline": [
+          {
+            "milliseconds": 2080.1514,
+            "serializationMilliseconds": 46.0444,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 1532.5941,
+            "serializationMilliseconds": 49.7515,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 2038.4562,
+            "serializationMilliseconds": 53.833,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 2507.6529,
+            "serializationMilliseconds": 86.5549,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 2009.2943,
+            "serializationMilliseconds": 49.6369,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 1876.8625,
+            "serializationMilliseconds": 53.3774,
+            "completeResponseSerializations": 65,
+            "completeResponseBytes": 8940190,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          }
+        ],
+        "candidate": [
+          {
+            "milliseconds": 1544.5485,
+            "serializationMilliseconds": 6.0515,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 1577.2126,
+            "serializationMilliseconds": 5.7913,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 1801.896,
+            "serializationMilliseconds": 7.5563,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 1707.3007,
+            "serializationMilliseconds": 7.1609,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 2053.2188,
+            "serializationMilliseconds": 9.2283,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          },
+          {
+            "milliseconds": 2158.2986,
+            "serializationMilliseconds": 8.0167,
+            "completeResponseSerializations": 2,
+            "completeResponseBytes": 275392,
+            "gitCalls": [
+              "rev-parse",
+              "config",
+              "init",
+              "ls-remote",
+              "fetch",
+              "cat-file",
+              "cat-file"
+            ],
+            "returned": 64,
+            "failed": 0,
+            "nextOffset": null,
+            "digest": "9ad9099f74ea9c8100e64f2950d391a2242987c8c37530d71cac89df9fcf9c4f"
+          }
+        ]
+      }
+    }
+  },
+  "matchingBoundaryCases": [
+    {
+      "aggregateBound": 11000,
+      "returned": 1,
+      "failed": 0,
+      "nextOffset": 1,
+      "digest": "a5b67b062a36d73ab89b226fbafc854e5d2885c91a32b610f8a1e3b03f43b09c"
+    },
+    {
+      "aggregateBound": 36000,
+      "returned": 8,
+      "failed": 1,
+      "nextOffset": 9,
+      "digest": "0982c4ba5834526e028ab950895e059daf2aaa77525d263dc60a83d766d5d9c2"
+    },
+    {
+      "aggregateBound": 62000,
+      "returned": 14,
+      "failed": 1,
+      "nextOffset": 15,
+      "digest": "38a5a4d70dbcdfb0e099cd8556dc1eb079f3a34ccebebbd123dc20557ecaeb2b"
+    },
+    {
+      "aggregateBound": 786432,
+      "returned": 63,
+      "failed": 1,
+      "nextOffset": null,
+      "digest": "cfa26dd3d7c6b45eb036bd38f89c0648c0c5d330a0cbd06490cc54bfe7360634"
+    }
+  ]
+}
