@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.5",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T13:15:29.002854+00:00",
+  "documentationAuthorityCommit": "5416ae29f0d5d78d100f936d4beed38fb235465a",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.5",
+      "source": "git",
+      "commit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#be54b5e3e882d22fbefc5a2eaccadab964eea1f1"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.ViewerAndApiUseOneObservationForAllPhases"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.5/Native.xml",
+  "queueAcceptance": {
+    "passed": 11,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.5/QueueAcceptance.log",
+    "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+    "scope": "Native folder metadata provenance, blocked recovery, version/gate continuation, and local package restoration in disposable real Git repositories."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.5/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.5/CompilerQualification.json"
+  },
+  "pathPerformanceReport": "Documentation~/Evidence/0.14.5/PathPerformance.json"
+}

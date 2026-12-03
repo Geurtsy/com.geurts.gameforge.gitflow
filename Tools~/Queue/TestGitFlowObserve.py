@@ -109,7 +109,7 @@ class ObservationAcceptance(unittest.TestCase):
         with mock.patch.object(queue, 'process_run', side_effect=transport), self.assertRaises(queue.QueueError):
             observation.observe(queue, self.repository, 'origin')
 
-    def test_publisher_defaults_are_read_only_exact_editor_and_all_tests(self):
+    def test_publisher_defaults_are_read_only_exact_editor_without_test_filter(self):
         project = self.repository / 'ProjectSettings'
         project.mkdir()
         (project / 'ProjectVersion.txt').write_text('m_EditorVersion: 6000.6.3f1\n')
@@ -118,7 +118,7 @@ class ObservationAcceptance(unittest.TestCase):
         editor.write_bytes(b'fixture - never executed')
         before = self.fingerprint(self.repository)
         result = publisher.settings(queue, self.repository, 'origin', str(editor))
-        self.assertEqual(result['test_filter'], '.*')
+        self.assertEqual(result['test_filter'], '')
         self.assertEqual(result['unity'], str(editor))
         self.assertLessEqual(len(result['workspace_root']) + 220, 259)
         self.assertFalse(Path(result['workspace_root']).exists())
