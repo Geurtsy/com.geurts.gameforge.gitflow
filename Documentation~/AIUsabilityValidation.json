@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.4",
+  "packageVersion": "0.14.5",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T13:00:57.563356+00:00",
-  "documentationAuthorityCommit": "cc31112cb8b70548026122efd2a335855f604f82",
+  "recordedUtc": "2026-12-03T13:15:29.002854+00:00",
+  "documentationAuthorityCommit": "5416ae29f0d5d78d100f936d4beed38fb235465a",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "6daa3f1ca6053ba3189829e08d34cae803384549",
+  "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.4",
+      "version": "0.14.5",
       "source": "git",
-      "commit": "6daa3f1ca6053ba3189829e08d34cae803384549",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6daa3f1ca6053ba3189829e08d34cae803384549"
+      "commit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#be54b5e3e882d22fbefc5a2eaccadab964eea1f1"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -43,23 +43,23 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.4/Native.xml",
+  "testResult": "Documentation~/Evidence/0.14.5/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 11,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.4/QueueAcceptance.log",
-    "testedSourceCommit": "6daa3f1ca6053ba3189829e08d34cae803384549",
-    "scope": "Real-Git temporary Unity dependency selection, nested-source changes, failure, version drift and byte restoration."
+    "report": "Documentation~/Evidence/0.14.5/QueueAcceptance.log",
+    "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+    "scope": "Native folder metadata provenance, blocked recovery, version/gate continuation, and local package restoration in disposable real Git repositories."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.4/Compiler.json"
+    "report": "Documentation~/Evidence/0.14.5/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.4/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.14.5/CompilerQualification.json"
   },
-  "packageInventoryBenchmark": "Documentation~/Evidence/0.14.4/PackageInventoryBenchmark.json"
+  "pathPerformanceReport": "Documentation~/Evidence/0.14.5/PathPerformance.json"
 }

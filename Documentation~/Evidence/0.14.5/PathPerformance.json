@@ -1,0 +1,60 @@
+{
+  "pathCount": 5484,
+  "pathSamplesSeconds": {
+    "published": [
+      5.152392100004363,
+      4.965772999988985,
+      5.501211100010551,
+      5.876636000000872
+    ],
+    "candidate": [
+      2.181247499989695,
+      1.953988399996888,
+      1.945495399995707,
+      2.2168682999908924
+    ]
+  },
+  "pathMedianSeconds": {
+    "published": 5.326801600007457,
+    "candidate": 2.0676179499932914
+  },
+  "nativePlanWithoutEditor": {
+    "samplesSeconds": {
+      "published": [
+        0.10574369999812916,
+        0.09591720000025816,
+        0.09959569999773521,
+        0.10056439999607392,
+        0.08761370000138413,
+        0.08059069998853374,
+        0.08785670000361279,
+        0.08900600000924896
+      ],
+      "candidate": [
+        7.499998901039362e-06,
+        4.0000013541430235e-06,
+        8.200004231184721e-06,
+        3.7999998312443495e-06,
+        7.399998139590025e-06,
+        3.2999960239976645e-06,
+        6.300004315562546e-06,
+        2.7000060072168708e-06
+      ]
+    },
+    "medianSeconds": {
+      "published": 0.09246160000475356,
+      "candidate": 5.150002834852785e-06
+    },
+    "gitCallsPerRun": {
+      "published": 1,
+      "candidate": 0
+    }
+  },
+  "realWindowsJunctionRejected": true,
+  "danglingWindowsJunctionRejected": true,
+  "ordinaryAndProspectivePathsPreserved": true,
+  "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+  "baselineCommit": "1ac2b128c805cc133804ae1b28fcb8801eaf5a55",
+  "scope": "Four alternating pairs over unchanged compiler input paths on Windows. Eight pairs compare native metadata planning without an Editor on a disposable Git repository.",
+  "limits": "Path validation and the no-Editor planner branch only. Total queue and compiler timings are outside the benchmark."
+}

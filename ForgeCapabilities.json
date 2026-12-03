@@ -167,7 +167,7 @@
   "schemaVersion": "1.0.0",
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Git-resolved Unity 6000.6.10f1 rebuild and strict compiler replay, native queue inspection, real-Git local package preservation and matched publisher inventory timing.",
+    "scope": "Git-resolved Unity 6000.6.10f1 rebuild and strict compiler replay, native queue inspection, matched path timings, Windows junction refusals, and real-Git metadata recovery and local package preservation.",
     "unverified": [
       "No rendered/physical checks, new whole-game certification, paid inference or legacy migration. Development tests do not install or start a consumer publisher."
     ],
