@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.3",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T09:41:53.939910+00:00",
+  "documentationAuthorityCommit": "16c07dfbc33c2ca22412014dfc4ae0339d006163",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "04761b9ef8c0c5daaf0b9e46eda88e402b2fab28",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.3",
+      "source": "git",
+      "commit": "04761b9ef8c0c5daaf0b9e46eda88e402b2fab28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#04761b9ef8c0c5daaf0b9e46eda88e402b2fab28"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.CancellationContainsStalledHttpsHelperAndCleansObjects",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.FailedUnavailableAndMalformedProcessorEvidenceRemainVisible",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.GodDiscoveryAndDispatchMatchImplementedDeclaration",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.MalformedAndFutureRecordsStayActionable",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.MissingAndDisposedInspectionCleanUp",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.NativeSavedInspectorChangeQueuesAndPreservesWorkingState",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.RepeatedRefreshPreservesFilesIndexesRefsAndPublisherSentinel",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.RestoredPanelPreferencesPreserveOwnedBytesWithoutStartingHost",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.StoppedAndStaleHealthNeverInventLeaseExpiry",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.ViewerAndApiUseOneObservationForAllPhases"
+  ],
+  "examplesCompiled": true,
+  "testResult": "Documentation~/Evidence/0.14.3/Native.xml",
+  "integrationRecipes": [],
+  "queueAcceptance": {
+    "passed": 13,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.3/QueueAcceptance.log",
+    "testedSourceCommit": "d11fa8002f83d72def40f640cdd9ffa3f91eb9d0",
+    "identicalObservationInputsAtCandidate": true,
+    "scope": "Disposable Git observation, bounded page read, malformed/oversized record isolation, and read-only preservation."
+  },
+  "scopedCommitAcceptance": {
+    "passed": 3,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.3/CommitAcceptance.log",
+    "windowsAliasQualification": "Documentation~/Evidence/0.14.3/WindowsAliasQualification.json"
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.3/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.3/CompilerQualification.json"
+  },
+  "observationBenchmark": {
+    "baselineCommit": "e2f060d314a9572f6c14d4f3387a7b6602b5b05b",
+    "candidateCommit": "47fccbfe9a75ef176ae086e53388344b95129369",
+    "pageSize": 64,
+    "readOnlyPreservationVerified": true,
+    "scope": "Three matched pairs against the same local bare Git repository. Credential transport and live publisher operations were outside the benchmark.",
+    "samples": {
+      "baseline": [
+        {
+          "seconds": 10.33812260000559,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 133,
+          "blobReads": 128,
+          "remoteReads": 2
+        },
+        {
+          "seconds": 10.372516499992344,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 133,
+          "blobReads": 128,
+          "remoteReads": 2
+        },
+        {
+          "seconds": 10.546879700006684,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 133,
+          "blobReads": 128,
+          "remoteReads": 2
+        }
+      ],
+      "candidate": [
+        {
+          "seconds": 1.0263267999980599,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 7,
+          "blobReads": 2,
+          "remoteReads": 2
+        },
+        {
+          "seconds": 1.1190537000074983,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 7,
+          "blobReads": 2,
+          "remoteReads": 2
+        },
+        {
+          "seconds": 1.1069610999984434,
+          "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+          "git": 7,
+          "blobReads": 2,
+          "remoteReads": 2
+        }
+      ]
+    },
+    "baselineMedianSeconds": 10.372516499992344,
+    "candidateMedianSeconds": 1.1069610999984434,
+    "observationInputsUnchangedAtCandidate": "04761b9ef8c0c5daaf0b9e46eda88e402b2fab28"
+  },
+  "limits": [
+    "Matched benchmarks use a local bare Git remote. Private HTTPS is covered by controlled credential/transport tests, not timed over a live network.",
+    "The native Editor authoring and queue operations use isolated fixtures. The shared publisher and live Unity projects are outside this validation."
+  ]
+}
