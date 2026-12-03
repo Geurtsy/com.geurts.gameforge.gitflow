@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.7 — 2026-12-03
+
+- Disclose the actual automatic repair retry window and account use in the publisher setup and start controls. Show the selected model and reasoning effort for new Unity policies.
+
 ## 0.14.6 — 2026-12-03
 
 - Configure new Unity publishers with mandatory zero-warning compilation and an optional, explicitly selected Edit Mode filter. Retain the required checks in existing publisher policies.

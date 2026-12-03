@@ -1,6 +1,10 @@
-# GitFlow 0.14.6 validation
+# GitFlow 0.14.7 validation
 
-GitFlow keeps the native zero-warning compilation gate for every new Unity publisher. Select an Edit Mode filter when project requirements call for functional coverage. The required test gate uses that filter exactly. See the [current source-bound checks](AIUsabilityValidation.json).
+Publisher confirmations describe repair scope, account allowance and the original three-hour retry window. Native checks cover disabled, new and saved repair policies. Controlled Git fixtures cover retries past three no-progress attempts and durable budget expiration. See the [source-bound checks](AIUsabilityValidation.json).
+
+## GitFlow 0.14.6 validation
+
+GitFlow keeps the native zero-warning compilation gate for every new Unity publisher. Select an Edit Mode filter when project requirements call for functional coverage. The required test gate uses that filter exactly. See the [0.14.6 source-bound checks](History/AIUsabilityValidation-0.14.6.json).
 
 ## GitFlow 0.14.5 validation
 
@@ -70,7 +74,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.6",
+  "packageVersion": "0.14.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
