@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.0737114">
+  <test-suite type="TestSuite" id="1000" name="GFT610" fullname="GFT610" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.073711" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1032" name="Geurts.GameForge.GitFlow.Editor.Tests.dll" fullname="F:/Projects/GFF147/Library/ScriptAssemblies/Geurts.GameForge.GitFlow.Editor.Tests.dll" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.056743" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31392" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1033" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.055553" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1034" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.054825" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1035" name="GitFlow" fullname="Geurts.GameForge.GitFlow" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.054014" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1036" name="Tests" fullname="Geurts.GameForge.GitFlow.Tests" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.053236" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1001" name="GitFlowHelpTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.045190" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1002" name="RepairConfirmationMatchesSelectedPolicy" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests.RepairConfirmationMatchesSelectedPolicy" methodname="RepairConfirmationMatchesSelectedPolicy" classname="Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests" runstate="Runnable" seed="206122136" result="Passed" start-time="2026-12-03 14:07:22Z" end-time="2026-12-03 14:07:22Z" duration="0.021138" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: F:\Projects\GFG147E\native\Results.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -167,7 +167,7 @@
   "schemaVersion": "1.0.0",
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Git-resolved Unity 6000.6.10f1 full zero-warning rebuild and compiler replay, native publisher check selection, and disposable Git policy preservation.",
+    "scope": "Git-resolved Unity 6000.6.10f1 full zero-warning rebuild and compiler replay, native repair disclosure, and controlled retry, budget, and review verification.",
     "unverified": [
       "No rendered/physical checks, new whole-game certification, paid inference or legacy migration. Development tests do not install or start a consumer publisher."
     ],
