@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.10 — 2026-12-04
+
+- Report the correct package version from the registered GitFlow brick and check its manifest parity during release validation.
+
 ## 0.14.9 — 2026-12-04
 
 - Count projected queue data incrementally and retain exact response-size checks at the display limit.

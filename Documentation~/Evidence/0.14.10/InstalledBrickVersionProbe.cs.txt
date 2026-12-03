@@ -1,0 +1,63 @@
+// IMPORTANT: Follow the active Geurts technical, code, lifecycle and folder techniques.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using UnityEditor.PackageManager;
+using UnityEngine;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Checks the actual registered brick instances against the full immutable Unity package set.</summary>
+    public sealed class InstalledBrickVersionProbe
+    {
+        private static readonly HashSet<string> Independent = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "com.geurts.gameforge.bigbang", "com.geurts.gameforge.compatibility", "com.geurts.gameforge.documentation"
+        };
+
+        /// <summary>Compares loaded registry versions to 17 resolved package records in a disposable Editor.</summary>
+        [Test]
+        public void AllRegisteredVersionsMatchUnityPackages()
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ForgeCohortValidation.marker"), Is.True);
+            var installed = PackageInfo.GetAllRegisteredPackages()
+                .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal))
+                .OrderBy(package => package.name, StringComparer.Ordinal).ToArray();
+            Assert.That(installed.Length, Is.EqualTo(17));
+            if (BrickHost.Current == null) BrickHost.Initialize();
+            var actual = BrickHost.Current.Registrations.Select(row => row.Brick).ToArray();
+            Assert.That(actual.Select(brick => brick.Id), Is.EquivalentTo(installed.Select(package => package.name).Except(Independent)));
+            var report = new Report();
+            var mismatches = new List<string>();
+            foreach (var package in installed)
+            {
+                Assert.That(package.source, Is.EqualTo(PackageSource.Git), package.name);
+                var row = BrickHost.Current.Find(package.name);
+                report.packages.Add(new Entry
+                {
+                    identity = package.name, packageVersion = package.version, gitCommit = package.git.hash,
+                    registeredVersion = row?.Brick.Version, independent = Independent.Contains(package.name)
+                });
+                if (row != null && !string.Equals(row.Brick.Version, package.version, StringComparison.Ordinal))
+                    mismatches.Add(package.name + " expected " + package.version + " but reported " + row.Brick.Version);
+            }
+            File.WriteAllText("Evidence/RegisteredVersions.json", JsonUtility.ToJson(report, true));
+            Assert.That(mismatches, Is.Empty);
+        }
+
+        /// <summary>Retains the version evidence for all packages resolved in the fixture.</summary>
+        [Serializable]
+        private sealed class Report { public List<Entry> packages = new List<Entry>(); }
+
+        /// <summary>Records one package manifest and its optional registered brick version.</summary>
+        [Serializable]
+        private sealed class Entry
+        {
+            public string identity, packageVersion, gitCommit, registeredVersion;
+            public bool independent;
+        }
+    }
+}

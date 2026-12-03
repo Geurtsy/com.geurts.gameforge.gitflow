@@ -30,6 +30,16 @@ namespace Geurts.GameForge.GitFlow.Tests
                 { "python.exe", "GitFlowUnity.py", "run-tests", "--unity", "Unity.exe", "--run", "{run}", "--candidate", "{candidate}", "--test-filter", filter }));
         }
 
+        /// <summary>Checks the GitFlow brick version against the exact installed Unity package.</summary>
+        [Test]
+        public void BrickReportsItsResolvedPackageVersion()
+        {
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(GitFlowBrick).Assembly);
+            Assert.That(package, Is.Not.Null);
+            Assert.That(package.name, Is.EqualTo(GitFlowBrick.PackageId));
+            Assert.That(new GitFlowBrick().Version, Is.EqualTo(package.version));
+        }
+
         /// <summary>Unknown fields and raw error/diagnostic payloads must not become selectable panel output.</summary>
         [Test]
         public void ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues()
