@@ -28,10 +28,10 @@ GitFlow now commits the included saved changes on your current branch before sub
 FIRST-TIME SETUP
 Enable GitFlow in God. In Queue host and local Codex, choose installed Python, this project's repository folder and its existing remote (normally origin). Choose Capture Scope, then Save project and model preferences. You can leave model selection empty for ordinary queue use.
 
-Your queue operator configures the background program once using Operator - Configure and start publisher. It needs a short new workspace location, the installed Unity Editor and required project tests. Model discovery is only needed for model features. The queue does not migrate an existing older queue automatically. A start request needs a subsequent status check before it is considered ready.
+Your queue operator configures the background program once using Operator - Configure and start publisher. It needs a short new workspace location and the installed Unity Editor. Model discovery is only needed for model features. The queue does not migrate an existing older queue automatically. A start request needs a subsequent status check before it is considered ready.
 
 QUICK START AND QUEUE PANEL
-In Operator - Configure and start publisher, click Auto-fill fields and start processor. Review the detected workspace, Unity executable and required tests, then confirm. Existing publisher settings are retained. New publishers require all Edit Mode tests; missing tests or failed checks stop publication. The initial queue version record must already be committed on main.
+In Operator - Configure and start publisher, click Auto-fill fields and start processor. Review the detected workspace, Unity executable and checks, then confirm. Every new publisher requires zero-warning compilation. If the project calls for Edit Mode tests, enter the relevant filter before starting setup. A supplied filter becomes a required gate. Existing publishers retain their policy. The initial queue version record must already be committed on main.
 
 Refresh Queue Panel shows every modern queue item and its status. It says No active items in Queue when complete inspection finds none, and says when the local publisher is not started or not running. Enable Live queue updates for refreshes every 15 seconds while this view stays open, or refresh manually. A legacy or unreadable queue is reported explicitly and never displayed as empty.
 
@@ -60,7 +60,7 @@ An ordinary Git push does not add work to the queue automatically. Direct pushes
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.5",
+  "packageVersion": "0.14.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

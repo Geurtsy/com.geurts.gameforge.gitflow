@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.6 — 2026-12-03
+
+- Configure new Unity publishers with mandatory zero-warning compilation and an optional, explicitly selected Edit Mode filter. Retain the required checks in existing publisher policies.
+
 ## 0.14.5 — 2026-12-03
 
 - Use one no-follow metadata read per path component in publisher path checks.

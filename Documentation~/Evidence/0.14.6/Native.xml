@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.0937654">
+  <test-suite type="TestSuite" id="1000" name="GFT610" fullname="GFT610" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.093765" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1031" name="Geurts.GameForge.GitFlow.Editor.Tests.dll" fullname="F:/Projects/GFF146/Library/ScriptAssemblies/Geurts.GameForge.GitFlow.Editor.Tests.dll" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.077324" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="104024" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1032" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.075470" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1033" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.073962" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1034" name="GitFlow" fullname="Geurts.GameForge.GitFlow" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.072374" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1035" name="Tests" fullname="Geurts.GameForge.GitFlow.Tests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.070745" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1014" name="GitFlowPresentationTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.067167" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1019" name="PublisherChecksUseOnlyTheSelectedTestFilter" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.059824" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1015" name="PublisherChecksUseOnlyTheSelectedTestFilter(null,1)" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(null,1)" methodname="PublisherChecksUseOnlyTheSelectedTestFilter" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="1634265350" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.039724" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1016" name="PublisherChecksUseOnlyTheSelectedTestFilter(&quot; &quot;,1)" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(&quot; &quot;,1)" methodname="PublisherChecksUseOnlyTheSelectedTestFilter" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="263331945" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.000475" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1017" name="PublisherChecksUseOnlyTheSelectedTestFilter(&quot;Game.Tests.Saves&quot;,2)" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(&quot;Game.Tests.Saves&quot;,2)" methodname="PublisherChecksUseOnlyTheSelectedTestFilter" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="85301133" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.000276" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1018" name="PublisherChecksUseOnlyTheSelectedTestFilter(&quot;.*&quot;,2)" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(&quot;.*&quot;,2)" methodname="PublisherChecksUseOnlyTheSelectedTestFilter" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="2043970899" result="Passed" start-time="2026-12-03 13:53:53Z" end-time="2026-12-03 13:53:53Z" duration="0.000244" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: F:\Projects\GFG146E\native\Results.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,6 +1,6 @@
 # GitFlow queue console and selected-repository setup
 
-Version 0.9.0 retains the queue console and selected-repository setup and adds [project-wide reviewed repair](AIUsability.md#project-repair-and-remaining-safeguards). Disposable native projects and a local queue have been exercised; no live game or production publisher was changed. Use the Catalogue for released installation targets, not this candidate branch.
+Use the queue console to inspect requests, configure a publisher for the selected repository, and review the checks it requires. Follow the Catalogue for released installation targets. See [project-wide reviewed repair](AIUsability.md#project-repair-and-remaining-safeguards) for the optional repair workflow.
 
 ## Private HTTPS repositories
 
@@ -21,7 +21,7 @@ The console is a selectable read-only panel, not a shell, runtime Quantum Consol
 
 Inspect first. A recorded configuration shows its workspace, policy hash, required-check descriptors, repair enablement and whether the installed runner matches. These are recorded facts only: workspace ownership, tools, Commandments readiness, active service ownership and eligibility are not certified by this read. A damaged configuration is retained and reported; no defaults overwrite it.
 
-For a new Unity repository, select **Auto-fill fields and start processor**. It discovers installed Python, fills a deterministic short drive-root workspace and the project's exact installed Unity version, and selects `.*` (every Edit Mode test). It does not infer a narrower required suite. No matching tests, any skipped test or compiler warning/error blocks publication. Review the filled values in its single confirmation, which authorizes configuration and startup together. The initial semantic-version record must already be committed on remote main; the existing create-record control remains available. Missing Editor/version evidence or an occupied suggested root requires the visible manual controls; no content is overwritten.
+For a new Unity repository, select **Auto-fill fields and start processor**. It discovers installed Python, fills a deterministic short drive-root workspace and the project's exact installed Unity version, and displays your optional Edit Mode filter. Zero-warning compilation is always required. For functional coverage, enter the project-selected filter before auto-fill, or use the manual controls after filling the fields. A supplied filter is required to run and pass without skips. An empty field configures compilation alone. Review the filled values in its single confirmation, which authorizes configuration and startup together. The initial semantic-version record must already be committed on remote main; the existing create-record control remains available. Missing Editor/version evidence or an occupied suggested root requires the visible manual controls; no content is overwritten.
 
 For an already configured publisher, the button fills the recorded values and retains its exact required policy, root, remote, repair model/budget and evidence. An already running local process is not launched again. Confirmation is bound to the recorded configuration identity; policy drift cannot clear a stop marker or start an unreviewed configuration. A stopped service is prepared through the existing guarded resume operation before startup; blocked requests still require exact continuation. A changed installed runner must first use the existing stopped-owner adoption workflow. The button never upgrades a runner or migrates a legacy queue. Automatic repair stays disabled unless currently explicitly authorized through the existing toggle and confirmation; no model is selected automatically.
 
@@ -65,7 +65,7 @@ Focused disposable regressions cover a 140-request queue, page navigation, repea
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.5",
+  "packageVersion": "0.14.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

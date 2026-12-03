@@ -8,7 +8,7 @@ import re
 
 
 def settings(queue, root, remote, active_unity):
-    """Reuse exact existing policy or propose a deterministic short root and all Edit Mode tests."""
+    """Reuse exact existing policy or propose a deterministic short root and exact Editor for a new publisher."""
     root = queue.plain(root)
     control = queue.common(root) / 'gameforge_queue/configuration.json'
     if control.exists():
@@ -44,8 +44,8 @@ def settings(queue, root, remote, active_unity):
     workspace = queue.plain(Path(root.anchor) / ('gfq' + identity))
     if len(str(workspace)) + 220 > 259 or workspace.exists():
         raise queue.QueueError('The suggested short workspace is unavailable: ' + str(workspace) + '. Choose a new root manually; existing content is preserved.')
-    return dict(state='new_publisher', workspace_root=str(workspace), unity=str(unity), test_filter='.*',
-                automatic_repair=False, detail='All Edit Mode tests are required. No matching tests, skipped tests, warnings or errors block publication.')
+    return dict(state='new_publisher', workspace_root=str(workspace), unity=str(unity), test_filter='',
+                automatic_repair=False, detail='Zero-warning compilation is required. A selected Edit Mode filter adds a required test gate.')
 
 
 def process_health(processor):

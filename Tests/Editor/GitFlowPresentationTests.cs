@@ -10,6 +10,26 @@ namespace Geurts.GameForge.GitFlow.Tests
     /// <summary>Focused regressions for material raw-data leakage, bounded output and dated snapshot preservation risks.</summary>
     public sealed class GitFlowPresentationTests
     {
+        /// <summary>Keeps compilation mandatory and carries a selected filter unchanged into a required final test gate.</summary>
+        /// <param name="filter">The operator's test selection, or a blank field.</param>
+        /// <param name="checkCount">Expected count of required publisher checks.</param>
+        [TestCase(null, 1)]
+        [TestCase(" ", 1)]
+        [TestCase("Game.Tests.Saves", 2)]
+        [TestCase(".*", 2)]
+        public void PublisherChecksUseOnlyTheSelectedTestFilter(string filter, int checkCount)
+        {
+            var checks = GitFlowHost.CreateUnityChecks("python.exe", "GitFlowUnity.py", new[] { "--unity", "Unity.exe" }, filter);
+            Assert.That(checks.Count, Is.EqualTo(checkCount));
+            Assert.That((string)checks[0]["kind"], Is.EqualTo("compilation"));
+            Assert.That(checks[0]["command"].Values<string>(), Is.EqualTo(new[]
+                { "python.exe", "GitFlowUnity.py", "compile-project", "--unity", "Unity.exe", "--run", "{run}", "--candidate", "{candidate}" }));
+            if (checkCount == 1) return;
+            Assert.That((string)checks[1]["kind"], Is.EqualTo("final"));
+            Assert.That(checks[1]["command"].Values<string>(), Is.EqualTo(new[]
+                { "python.exe", "GitFlowUnity.py", "run-tests", "--unity", "Unity.exe", "--run", "{run}", "--candidate", "{candidate}", "--test-filter", filter }));
+        }
+
         /// <summary>Unknown fields and raw error/diagnostic payloads must not become selectable panel output.</summary>
         [Test]
         public void ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues()

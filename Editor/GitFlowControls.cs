@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -162,9 +162,9 @@ namespace Geurts.GameForge.GitFlow.Editor
             });
             var publisher = new Foldout { text = "Operator â€” Configure and start publisher", value = false }; group.Add(publisher);
             var workspace = new TextField("New short workspace root"); var unity = new TextField("Installed Unity executable");
-            var tests = new TextField("Required project test filter"); var repair = new Toggle("Authorize automatic source repair for up to three hours");
+            var tests = new TextField("Edit Mode test filter (optional)"); var repair = new Toggle("Authorize automatic source repair for up to three hours");
             publisher.Add(workspace); publisher.Add(unity); publisher.Add(tests); publisher.Add(repair);
-            publisher.Add(new HelpBox("Configure one new short root per repository. Failed checks stop publication. Automatic repair is disabled until authorized here. It uses the selected local Codex model and account allowance for up to three hours from its original start, stopping after three consecutive attempts without progress. It retains all attempts and cannot alter protected validation/native files or skip checks. No player build is created.", HelpBoxMessageType.Info));
+            publisher.Add(new HelpBox("Configure one new short root per repository. Every new publisher requires zero-warning compilation. When the project requires functional checks, enter the relevant Edit Mode filter. Required check failures stop publication. Automatic repair is disabled until authorized here. It uses the selected local Codex model and account allowance for up to three hours from its original start, stopping after three consecutive attempts without progress. It retains all attempts and cannot alter protected validation/native files or skip checks. No player build is created.", HelpBoxMessageType.Info));
             Button(publisher, "Auto-fill fields and start processor", async () =>
             {
                 // Discover existing tools only. Never install tools or select a paid model on the user's behalf.
@@ -177,7 +177,8 @@ namespace Geurts.GameForge.GitFlow.Editor
                 bool existing = (string)detected["state"] == "configured";
                 workspace.value = (string)detected["workspace_root"];
                 unity.value = (string)detected["unity"];
-                tests.value = (string)detected["test_filter"];
+                string testFilter = existing ? (string)detected["test_filter"] : tests.value;
+                string testScope = string.IsNullOrWhiteSpace(testFilter) ? "None selected. Zero-warning compilation is required." : testFilter;
                 if (existing) repair.value = (bool?)detected["automatic_repair"] ?? false;
                 _tree.UpdateTree(); _configurationView.MarkDirtyRepaint();
                 if (existing && (string)detected["process_health"] == "running")
@@ -187,15 +188,15 @@ namespace Geurts.GameForge.GitFlow.Editor
                 }
                 string repairNotice = repair.value ? "\nAutomatic Codex repair uses account allowance for its original three-hour budget. Model: " + (existing ? "retained from existing policy" : _actionPreferences.Model) + "; effort: " + (existing ? "retained from existing policy" : _actionPreferences.ReasoningEffort) : "\nAutomatic repair is disabled.";
                 if (!EditorUtility.DisplayDialog("Start GitFlow processor", "Repository: " + _actionPreferences.Repository + "\nRemote: " + _actionPreferences.Remote +
-                    "\nWorkspace: " + workspace.value + "\nUnity: " + unity.value + "\nRequired tests: " + tests.value + repairNotice +
+                    "\nWorkspace: " + workspace.value + "\nUnity: " + unity.value + "\nEdit Mode tests: " + testScope + repairNotice +
                     (existing ? "\n\nKeep the existing validation policy and start its processor. Blocked requests and evidence are preserved." :
-                        "\n\nConfigure this new publisher and start it. .* requires every Edit Mode test. Required failures stop publication. The initial queue version record must already be committed on remote main."), "Start processor", "Cancel"))
+                        "\n\nConfigure this new publisher and start it. A supplied test filter is a required gate. Required failures stop publication. The initial queue version record must already be committed on remote main."), "Start processor", "Cancel"))
                     return new JObject { ["state"] = "cancelled", ["detail"] = "Fields filled. No publisher was configured or started." };
                 // Existing configuration is never overwritten or silently upgraded. New setup uses the same strict host API.
                 string expectedIdentity = (string)detected["configuration_identity"];
                 if (!existing)
                 {
-                    JObject configured = await Host().ConfigureUnityAsync(_actionPreferences, workspace.value, unity.value, tests.value, repair.value, _requestCancellation.Token);
+                    JObject configured = await Host().ConfigureUnityAsync(_actionPreferences, workspace.value, unity.value, testFilter, repair.value, _requestCancellation.Token);
                     expectedIdentity = (string)configured["configuration_identity"];
                 }
                 if (string.IsNullOrEmpty(expectedIdentity)) throw new InvalidOperationException("Publisher setup returned no configuration identity. Inspect its retained records before starting.");
@@ -217,9 +218,10 @@ namespace Geurts.GameForge.GitFlow.Editor
             });
             Button(publisher, "Configure this new publisher", async () =>
             {
-                if (!EditorUtility.DisplayDialog("Configure GitFlow publisher", "Reserve " + workspace.value + " for one reusable publisher of " + _configuration.Repository + "?\nRequired test filter: " + tests.value +
+                string testScope = string.IsNullOrWhiteSpace(tests.value) ? "None selected. Zero-warning compilation is required." : tests.value;
+                if (!EditorUtility.DisplayDialog("Configure GitFlow publisher", "Reserve " + workspace.value + " for one reusable publisher of " + _configuration.Repository + "?\nEdit Mode tests: " + testScope +
                     (repair.value ? "\n\nAutomatic local Codex repair is authorized for up to three hours from its original first attempt, stopping after three consecutive attempts without progress. Restarts and model changes do not reset the clock. Model: " + _configuration.Model + "; effort: " + _configuration.ReasoningEffort + ". Source context is sent using account allowance." : "\nAutomatic repair remains disabled.") +
-                    "\n\nNo skip or validation bypass exists. Configuration does not start the publisher.", "Configure", "Cancel")) return new JObject { ["state"] = "cancelled" };
+                    "\n\nRequired checks stop publication on failure. Configuration leaves the publisher stopped.", "Configure", "Cancel")) return new JObject { ["state"] = "cancelled" };
                 return await Host().ConfigureUnityAsync(_actionPreferences, workspace.value, unity.value, tests.value, repair.value, _requestCancellation.Token);
             });
             Button(publisher, "Start configured background publisher", () =>

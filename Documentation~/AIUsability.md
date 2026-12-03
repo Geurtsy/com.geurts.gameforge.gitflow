@@ -88,7 +88,7 @@ For explicit snapshot-only use, `queue-local-changes --snapshot-only --scope Ass
 
 ## Publisher defaults and complete queue display
 
-Use the UI's Auto-fill fields and start processor button for combined confirmed setup/start, and Refresh Queue Panel for all modern pages. Live queue updates is default-off, view-owned and read-only. The shared host's `ExecuteQueueAsync(preferences, new[] { "publisher-settings", "--unity", installedUnity }, cancellation: token)` reads defaults or validates/reuses the existing policy. It performs no setup or launch. New defaults require every Edit Mode test (`.*`); existing custom policy commands remain unchanged.
+Use the UI's Auto-fill fields and start processor button for combined confirmed setup/start, and Refresh Queue Panel for all modern pages. Live queue updates is default-off, view-owned and read-only. The shared host's `ExecuteQueueAsync(preferences, new[] { "publisher-settings", "--unity", installedUnity }, cancellation: token)` reads defaults or validates/reuses the existing policy. It performs no setup or launch. New defaults require native zero-warning compilation. Enter the Edit Mode filter selected for the project when functional coverage is required. A supplied filter becomes a required final gate. Existing policies retain all configured checks.
 
 `ConfigureUnityAsync` returns `configuration_identity` after successful new configuration. Existing defaults return that same digest. `StartPublisher(preferences, expectedConfiguration)` is the additive bound-start overload; the original one-argument API remains available. For an existing stopped owner, execute `resume-service --operator --expected-configuration <digest>` before the bound start. Both resume and service startup compare the reviewed identity under the existing exclusive guard; a changed policy preserves the stop marker and cannot start. No runner adoption, legacy migration, model choice or gate reduction is implied. Startup dispatch is not readiness; inspect afterward. Modern `inspect --offset <n> --limit 64` pages expose `coverage.queue_identity`; collect all pages only while that identity agrees, otherwise report partial and refresh again. UI and API use these same commands and guards.
 
@@ -196,7 +196,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.5",
+  "packageVersion": "0.14.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

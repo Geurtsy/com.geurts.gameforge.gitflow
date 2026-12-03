@@ -71,21 +71,20 @@ namespace Geurts.GameForge.GitFlow.Editor
             => RunAsync(preferences.PythonExecutable, "GitFlowModels.py", new[] { "--executable", preferences.CodexExecutable, "diagnose", "--model", preferences.Model,
                 "--effort", preferences.ReasoningEffort, "--context", contextPath, "--authorize-diagnosis" }, 650, cancellation);
 
-        /// <summary>Configures a new exclusive Unity publisher using native version APIs and required project-selected tests.</summary>
+        /// <summary>Configures a new exclusive Unity publisher with native zero-warning compilation and any project-selected tests.</summary>
+        /// <param name="preferences">Selected repository, remote, and local tools.</param>
+        /// <param name="workspace">New short workspace reserved for this publisher.</param>
+        /// <param name="unity">Installed Unity executable for this project.</param>
+        /// <param name="testFilter">Optional Edit Mode filter. A supplied filter becomes a required gate.</param>
+        /// <param name="automaticRepair">Whether the operator authorized automatic source repair.</param>
+        /// <param name="cancellation">Cancellation for the configuration client.</param>
+        /// <returns>The configuration response, including its reviewed identity.</returns>
         public async Task<JObject> ConfigureUnityAsync(GitFlowPreferences preferences, string workspace, string unity, string testFilter, bool automaticRepair, CancellationToken cancellation = default)
         {
-            if (!File.Exists(unity) || string.IsNullOrWhiteSpace(testFilter)) throw new ArgumentException("Select the installed Unity Editor and a required project test filter.");
+            if (!File.Exists(unity)) throw new ArgumentException("Select the installed Unity Editor.");
             string adapter = Path.Combine(_package, "Tools~", "Queue", "GitFlowUnity.py");
             var common = new[] { "--repository", "{repository}", "--unity", unity, "--evidence", "{evidence}" };
-            var checks = new JArray();
-            foreach (string action in new[] { "compile-project", "run-tests" })
-            {
-                var command = new List<string> { preferences.PythonExecutable, adapter, action };
-                command.AddRange(common); command.AddRange(new[] { "--run", "{run}", "--candidate", "{candidate}" });
-                if (action == "run-tests") command.AddRange(new[] { "--test-filter", testFilter });
-                checks.Add(new JObject { ["name"] = action == "compile-project" ? "compile_project" : "validate_project", ["kind"] = action == "compile-project" ? "compilation" : "final",
-                    ["command"] = new JArray(command), ["inputs"] = new JArray("."), ["timeout_seconds"] = 7200 });
-            }
+            var checks = CreateUnityChecks(preferences.PythonExecutable, adapter, common, testFilter);
             var versionCommand = new List<string> { preferences.PythonExecutable, adapter, "synchronize-version" };
             versionCommand.AddRange(common); versionCommand.AddRange(new[] { "--version", "{version}" });
             var policy = new JObject { ["schema"] = 1, ["version_file"] = "ProjectSettings/GeurtsGameForgeQueueVersion.txt", ["checks"] = checks,
@@ -99,6 +98,35 @@ namespace Geurts.GameForge.GitFlow.Editor
                 return await ExecuteQueueAsync(preferences, new[] { "configure", "--operator", "--workspace-root", workspace, "--policy", temporary }, 60, cancellation);
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+
+        /// <summary>Builds the required compilation check and adds a final test check when a filter was supplied.</summary>
+        /// <param name="python">Selected Python executable.</param>
+        /// <param name="adapter">Path to the owning native Unity adapter.</param>
+        /// <param name="common">Repository, Editor, and evidence arguments shared by the checks.</param>
+        /// <param name="testFilter">Optional project-selected Edit Mode test filter.</param>
+        /// <returns>Required checks for the new publisher policy.</returns>
+        internal static JArray CreateUnityChecks(string python, string adapter, string[] common, string testFilter)
+        {
+            var checks = new JArray();
+            var actions = string.IsNullOrWhiteSpace(testFilter) ? new[] { "compile-project" } : new[] { "compile-project", "run-tests" };
+            foreach (string action in actions)
+            {
+                bool compilation = action == "compile-project";
+                var command = new List<string> { python, adapter, action };
+                command.AddRange(common);
+                command.AddRange(new[] { "--run", "{run}", "--candidate", "{candidate}" });
+                if (!compilation) command.AddRange(new[] { "--test-filter", testFilter });
+                checks.Add(new JObject
+                {
+                    ["name"] = compilation ? "compile_project" : "validate_project",
+                    ["kind"] = compilation ? "compilation" : "final",
+                    ["command"] = new JArray(command),
+                    ["inputs"] = new JArray("."),
+                    ["timeout_seconds"] = 7200
+                });
+            }
+            return checks;
         }
 
         /// <summary>Returns the exact raw identity of an explicitly selected regular policy without executing it.</summary>
