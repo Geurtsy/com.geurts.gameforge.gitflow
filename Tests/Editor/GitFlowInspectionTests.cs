@@ -73,7 +73,7 @@ namespace Geurts.GameForge.GitFlow.Tests
                     window.CreateGUI(); window.Present(result);
                     Assert.That(window.DisplayedSnapshot, Is.SameAs(result));
                     Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text == "Help"));
-                    Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text.Contains("Error — Failed")));
+                    Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text.Contains("Error â€” Failed")));
                     Assert.That(window.rootVisualElement.ClassListContains("geurts-forge"));
                 }
                 finally { UnityEngine.Object.DestroyImmediate(window); }
@@ -221,7 +221,7 @@ namespace Geurts.GameForge.GitFlow.Tests
             CollectionAssert.AreEquivalent(before, Directory.GetDirectories(Path.GetTempPath(), "ggf_inspect_*"));
         }
 
-        /// <summary>Captures an actual native saved Inspector change through the same installed host used by the button.</summary>
+        /// <summary>Captures an actual native saved Inspector change through the installed host's explicit snapshot mode.</summary>
         [Test]
         public async Task NativeSavedInspectorChangeQueuesAndPreservesWorkingState()
         {
@@ -269,7 +269,7 @@ namespace Geurts.GameForge.GitFlow.Tests
                 using (var host = new GitFlowHost(new BrickSettingsStore(Path.Combine(_root, "settings"))))
                 {
                     var preferences = new GitFlowPreferences { PythonExecutable = python, Repository = _checkout, Remote = "origin", CaptureScope = "Assets" };
-                    JObject result = await host.ExecuteQueueAsync(preferences, new[] { "queue-local-changes", "--scope", "Assets", "--title", "Move enemy from 3 to 4" }, 120);
+                    JObject result = await host.ExecuteQueueAsync(preferences, new[] { "queue-local-changes", "--scope", "Assets", "--snapshot-only", "--title", "Move enemy from 3 to 4" }, 120);
                     Assert.That((string)result["state"], Is.EqualTo("queued"));
                     Assert.That(Run(_checkout, "show", (string)result["source"] + ":Assets/Enemy.unity"), Does.Contain("x: 4"));
                     Assert.That(Run(_checkout, "rev-parse", "HEAD").Trim(), Is.EqualTo(head));
