@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.4",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T13:00:57.563356+00:00",
+  "documentationAuthorityCommit": "cc31112cb8b70548026122efd2a335855f604f82",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "6daa3f1ca6053ba3189829e08d34cae803384549",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.4",
+      "source": "git",
+      "commit": "6daa3f1ca6053ba3189829e08d34cae803384549",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6daa3f1ca6053ba3189829e08d34cae803384549"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.ViewerAndApiUseOneObservationForAllPhases"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.4/Native.xml",
+  "queueAcceptance": {
+    "passed": 4,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.4/QueueAcceptance.log",
+    "testedSourceCommit": "6daa3f1ca6053ba3189829e08d34cae803384549",
+    "scope": "Real-Git temporary Unity dependency selection, nested-source changes, failure, version drift and byte restoration."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.4/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.4/CompilerQualification.json"
+  },
+  "packageInventoryBenchmark": "Documentation~/Evidence/0.14.4/PackageInventoryBenchmark.json"
+}

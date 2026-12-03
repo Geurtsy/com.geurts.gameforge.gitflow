@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import stat
 import subprocess
 import sys
 import time
@@ -157,8 +158,13 @@ def plain(path):
     path = Path(os.path.abspath(path))
     if len(str(path)) > 259:
         raise QueueError('Path exceeds 259 characters: ' + str(path))
-    for current in [path, *path.parents]:
-        if current.is_symlink() or current.exists() and getattr(current.lstat(), 'st_file_attributes', 0) & 0x400:
+    for current in (path, *path.parents):
+        try:
+            state = current.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            # A future output may not exist, but its existing parents still matter.
+            continue
+        if stat.S_ISLNK(state.st_mode) or getattr(state, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise QueueError('Reparse/link path is not an owned ordinary directory: ' + str(current))
     return path
 

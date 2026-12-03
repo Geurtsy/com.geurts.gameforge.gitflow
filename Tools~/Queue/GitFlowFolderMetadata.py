@@ -48,14 +48,15 @@ def prepare(q, workspace, folder, policy, allowed_tracked=()):
     settings = policy.get('repair', {}) if policy else {}
     if settings.get('enabled') is not True or settings.get('native_folder_metadata', True) is False:
         return None
+    editor_paths = [command[index + 1] for command in
+        [policy.get('native_version_command', []), *[item['command'] for item in policy.get('checks', [])]]
+        for index, arg in enumerate(command[:-1]) if arg == '--unity']
+    if not editor_paths:
+        return None
     # Pre-existing untracked content is never attributed to a later native invocation.
     if untracked(q, workspace):
         return None
-    editors = sorted({str(q.plain(command[index + 1])) for command in
-        [policy.get('native_version_command', []), *[item['command'] for item in policy.get('checks', [])]]
-        for index, arg in enumerate(command[:-1]) if arg == '--unity'})
-    if not editors:
-        return None
+    editors = sorted({str(q.plain(path)) for path in editor_paths})
     head = q.git(workspace, 'rev-parse', 'HEAD')
     tree = q.run(['git', 'ls-tree', '-r', '-t', '-z', head], workspace).decode('utf-8')
     entries = {}
