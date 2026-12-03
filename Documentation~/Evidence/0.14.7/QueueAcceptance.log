@@ -1,0 +1,8 @@
+test_more_than_three_no_progress_attempts_keep_original_budget (TestGitFlowRepairWorkspace.ProjectRepairAcceptance.test_more_than_three_no_progress_attempts_keep_original_budget) ... ok
+test_interrupted_and_expired_repairs_cannot_restart_the_clock (TestGitFlowRepairWorkspace.ProjectRepairAcceptance.test_interrupted_and_expired_repairs_cannot_restart_the_clock) ... ok
+test_independent_review_rejection_keeps_candidate_and_artifacts (TestGitFlowRepairWorkspace.ProjectRepairAcceptance.test_independent_review_rejection_keeps_candidate_and_artifacts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 39.919s
+
+OK

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.6",
+  "packageVersion": "0.14.7",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T13:55:36.900628+00:00",
-  "documentationAuthorityCommit": "6d8f7f6d5f3ad638e6f44b124e837c05ae4f3fcb",
+  "recordedUtc": "2026-12-03T14:08:42.947633+00:00",
+  "documentationAuthorityCommit": "6fc910de03c86ca5deb9298ee3ce451563f841c5",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
+  "testedSourceCommit": "71b814599a30c03359ac8dce8e723161fe67c745",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.6",
+      "version": "0.14.7",
       "source": "git",
-      "commit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#18c3fa598d41f948f5ed87b0baf7036188f8c193"
+      "commit": "71b814599a30c03359ac8dce8e723161fe67c745",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#71b814599a30c03359ac8dce8e723161fe67c745"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -35,44 +35,40 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 4,
+  "passed": 1,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(null,1)",
-    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\" \",1)",
-    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\"Game.Tests.Saves\",2)",
-    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\".*\",2)"
+    "Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests.RepairConfirmationMatchesSelectedPolicy"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.6/Native.xml",
+  "testResult": "Documentation~/Evidence/0.14.7/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.6/QueueAcceptance.log",
-    "testedSourceCommit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
-    "scope": "Read-only publisher defaults, exact existing configuration and stale-runner preservation, and required final gate applicability in disposable Git repositories."
+    "report": "Documentation~/Evidence/0.14.7/QueueAcceptance.log",
+    "testedSourceCommit": "71b814599a30c03359ac8dce8e723161fe67c745",
+    "scope": "Controlled no-progress retries beyond three attempts, interrupted and expired budget preservation, and independent review rejection in disposable Git repositories."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.6/Compiler.json"
+    "report": "Documentation~/Evidence/0.14.7/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.6/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.14.7/CompilerQualification.json"
   },
-  "publisherSetup": {
-    "requiredCompilation": true,
-    "implicitTestFilter": false,
-    "requiresSuppliedTestFilter": true,
-    "cases": [
-      "blank",
-      "whitespace",
-      "focused filter",
-      "explicit full suite"
-    ]
+  "repairDisclosure": {
+    "clock": "Original three-hour retry window from the first attempt",
+    "policyCases": [
+      "disabled",
+      "new policy",
+      "saved policy"
+    ],
+    "liveModelCalls": 0,
+    "livePublisherActions": 0
   }
 }
