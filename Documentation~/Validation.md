@@ -1,6 +1,10 @@
-# GitFlow 0.14.7 validation
+# GitFlow 0.14.8 validation
 
-Publisher confirmations describe repair scope, account allowance and the original three-hour retry window. Native checks cover disabled, new and saved repair policies. Controlled Git fixtures cover retries past three no-progress attempts and durable budget expiration. See the [source-bound checks](AIUsabilityValidation.json).
+Matching refresh results retain existing request controls while updating observation time, publisher health and findings. Changed requests, coverage or repository still update the affected panel. The full refresh presents its result once. See the [current validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.14.7 validation
+
+Publisher confirmations describe repair scope, account allowance and the original three-hour retry window. Native checks cover disabled, new and saved repair policies. Controlled Git fixtures cover retries past three no-progress attempts and durable budget expiration. See the [0.14.7 source-bound checks](History/AIUsabilityValidation-0.14.7.json).
 
 ## GitFlow 0.14.6 validation
 
@@ -74,7 +78,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.7",
+  "packageVersion": "0.14.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

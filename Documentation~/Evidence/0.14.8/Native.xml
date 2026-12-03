@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:09Z" duration="2.9661212">
+  <test-suite type="TestSuite" id="1000" name="GFT610" fullname="GFT610" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:09Z" duration="2.966121" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1035" name="Geurts.GameForge.GitFlow.Editor.Tests.dll" fullname="F:/Projects/GFF148/Library/ScriptAssemblies/Geurts.GameForge.GitFlow.Editor.Tests.dll" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:09Z" duration="2.936998" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="76088" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1036" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:09Z" duration="2.932159" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1037" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:09Z" duration="2.930239" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1038" name="GitFlow" fullname="Geurts.GameForge.GitFlow" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:07Z" duration="1.501008" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1039" name="Tests" fullname="Geurts.GameForge.GitFlow.Tests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:07Z" duration="1.483071" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1015" name="GitFlowPresentationTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:07Z" duration="1.474383" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1023" name="ConsolePreservesDatedScopeAndBoundsRepeatedLocalEvents" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.ConsolePreservesDatedScopeAndBoundsRepeatedLocalEvents" methodname="ConsolePreservesDatedScopeAndBoundsRepeatedLocalEvents" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="1514792196" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:06Z" duration="0.540935" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1021" name="ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues" methodname="ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="997911044" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:06Z" duration="0.026733" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1025" name="QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses" methodname="QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="707293253" result="Passed" start-time="2026-12-03 17:19:06Z" end-time="2026-12-03 17:19:07Z" duration="0.765719" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1024" name="QueueRefreshRetainsUnchangedRowsAndUpdatesStatus" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.QueueRefreshRetainsUnchangedRowsAndUpdatesStatus" methodname="QueueRefreshRetainsUnchangedRowsAndUpdatesStatus" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="1605529757" result="Passed" start-time="2026-12-03 17:19:07Z" end-time="2026-12-03 17:19:07Z" duration="0.097290" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1040" name="Validation" fullname="Geurts.GameForge.Validation" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-03 17:19:07Z" end-time="2026-12-03 17:19:09Z" duration="1.425330" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1033" name="QueueRefreshProbe" fullname="Geurts.GameForge.Validation.QueueRefreshProbe" classname="Geurts.GameForge.Validation.QueueRefreshProbe" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-03 17:19:07Z" end-time="2026-12-03 17:19:09Z" duration="1.394670" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1034" name="MeasureMatchingQueuePresentation" fullname="Geurts.GameForge.Validation.QueueRefreshProbe.MeasureMatchingQueuePresentation" methodname="MeasureMatchingQueuePresentation" classname="Geurts.GameForge.Validation.QueueRefreshProbe" runstate="Runnable" seed="947255403" result="Passed" start-time="2026-12-03 17:19:07Z" end-time="2026-12-03 17:19:09Z" duration="1.392586" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: F:\Projects\GFG148E\native\Results.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -67,10 +67,12 @@ namespace Geurts.GameForge.GitFlow.Editor
         {
             Record(GitFlowPresentation.Summary(result));
             if (!(result["coverage"] is JObject)) return;
+            bool itemsChanged = !SameQueueItems(LastObservation, result);
             LastObservation = (JObject)result.DeepClone();
             _snapshot.Clear(); _summary.text = GitFlowPresentation.Text((string)result["repository"]) + " | " + GitFlowPresentation.Text((string)result["remote"]) +
                 "\nObserved UTC: " + GitFlowPresentation.Text((string)result["completed_utc"]) + "\n" + GitFlowPresentation.Summary(result);
-            PresentItems(result);
+            PresentPublisher(result);
+            if (itemsChanged) PresentItems(result);
             Add(_snapshot, "Observed scope and freshness", new JObject { ["repository"] = result["repository"], ["remote"] = result["remote"],
                 ["started_utc"] = result["started_utc"], ["completed_utc"] = result["completed_utc"], ["observation"] = result["observation"], ["coverage"] = result["coverage"] }, true);
             Add(_snapshot, "Setup, shared lease and recorded processor", new JObject { ["setup"] = result["setup"], ["owner"] = result["owner"],
@@ -84,15 +86,35 @@ namespace Geurts.GameForge.GitFlow.Editor
             _snapshot.Add(new Label("Expand a queue item above for its labelled request, source, dependency and validation fields."));
         }
 
-        /// <summary>Shows every returned item with readable state and keeps empty, stopped and unavailable states distinct.</summary>
-        private void PresentItems(JObject result)
+        /// <summary>Checks the selected queue and every field that controls item rows, counts and coverage warnings.</summary>
+        /// <param name="previous">The console's frozen prior observation.</param>
+        /// <param name="current">The newly received dated observation.</param>
+        /// <returns>True when the existing queue rows and their status remain accurate.</returns>
+        private static bool SameQueueItems(JObject previous, JObject current) =>
+            previous != null &&
+            JToken.DeepEquals(previous["repository"], current["repository"]) &&
+            JToken.DeepEquals(previous["remote"], current["remote"]) &&
+            JToken.DeepEquals(previous["requests"], current["requests"]) &&
+            JToken.DeepEquals(previous["coverage"], current["coverage"]) &&
+            JToken.DeepEquals(previous["findings"], current["findings"]) &&
+            JToken.DeepEquals(previous["legacy"]?["state"], current["legacy"]?["state"]);
+
+        /// <summary>Refreshes observed publisher health even when the queue rows can be retained.</summary>
+        /// <param name="result">The current dated observation.</param>
+        private void PresentPublisher(JObject result)
         {
-            _items.Clear();
             string health = (string)result["recorded_processor"]?["process_health"];
             string phase = (string)result["recorded_processor"]?["state"];
             _publisher.text = health == "not_started" ? "Publisher not started on this computer." : health == "not_running" ? "Publisher is not running on this computer." :
                 health == "running" ? "Publisher running - " + GitFlowPresentation.Text(phase) + " (local process observed)." :
                 phase == "stopped" ? "Publisher stopped." : "Publisher status unavailable. Refresh or inspect the retained processor evidence.";
+        }
+
+        /// <summary>Shows rows and counts when request data, queue identity or completeness changes.</summary>
+        /// <param name="result">The current dated observation.</param>
+        private void PresentItems(JObject result)
+        {
+            _items.Clear();
             var requests = (result["requests"] as JArray ?? new JArray()).OfType<JObject>().ToArray();
             bool complete = (int?)result["coverage"]?["offset"] == 0 && (int?)result["coverage"]?["failed"] == 0 &&
                 (int?)result["coverage"]?["omitted"] == 0 && (int?)result["coverage"]?["advertised"] == requests.Length &&

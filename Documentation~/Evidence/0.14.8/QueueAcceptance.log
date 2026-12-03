@@ -1,0 +1,7 @@
+test_large_pages_and_repeated_reads_preserve_selected_checkout_and_remote (TestGitFlowObserve.ObservationAcceptance.test_large_pages_and_repeated_reads_preserve_selected_checkout_and_remote) ... ok
+test_batched_page_retains_valid_neighbors_of_missing_and_oversized_records (TestGitFlowObserve.ObservationAcceptance.test_batched_page_retains_valid_neighbors_of_missing_and_oversized_records) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 106.153s
+
+OK
