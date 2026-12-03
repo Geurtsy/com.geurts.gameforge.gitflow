@@ -43,7 +43,7 @@ Modern inspect defaults to 16 requests; the direct CLI accepts --offset and --li
 
 The adapter uses a temporary bare object store and fixed Git reads, with hooks, external/SSH transports, HTTP redirects and caller GIT_* overrides disabled. A separate noninteractive credential lookup uses the selected repositoryÃ¢â‚¬â„¢s normal Git helper; credentials are scoped to the selected HTTPS authority in child-process memory and never stored in URLs, reports or temporary configuration. It supports public/private HTTPS using existing saved Git credentials, without embedded credentials or sign-in prompts, and absolute local remotes. Selected checkout HEAD, index, working files, FETCH_HEAD and object store are not changed by observation. It queries Windows process lifetime without ownership lock acquisition, lease renewal or takeover. A PID created after the recorded observation is stale/reused. Access denial or malformed evidence remains Unknown. This verifies only the observed local process, never shared lease ownership or expiry. A single lease object does not prove continued ownership.
 
-There is one 45-second observation deadline. Declared control blobs are preflighted to one MiB before reading. Displayed request details are limited to 24 KiB each, nested lists to the latest 16 entries, string values to 512 characters and the aggregate JSON response to 768 KiB. The UI applies an independent 49,152-character projection bound and visible omission markers. These are display/control limits, not network pack/memory quotas: subprocess output is buffered before its post-read one-MiB check, and a remote can send a large Git pack before the deadline. Large or untrusted remote-resource acceptance remains unverified.
+There is one 45-second observation deadline. Declared control blobs are preflighted to one MiB before reading. Displayed request details are limited to 24 KiB each, nested lists to the latest 16 entries, string values to 512 characters and the aggregate JSON response to 768 KiB. The UI applies an independent 49,152-character projection bound and visible omission markers. Large pages use a running display byte estimate and measure the exact encoded response near the limit. These are display/control limits, not network pack/memory quotas: subprocess output is buffered before its post-read one-MiB check, and a remote can send a large Git pack before the deadline. Large or untrusted remote-resource acceptance remains unverified.
 
 Commands, credentials, unknown fields and raw diagnostics/proposals are not dumped into the UI. Known diagnostic counts are numeric only. Failure presentation retains the reported phase, a fixed safe explanation, request/control identity and owner next step; recorded check folders remain selectable where supplied. Raw failure details must be read through the owning evidence workflow. Credential-like text and remote URLs are additionally redacted in displayed ordinary fields; this is not a promise to detect every possible secret placed in an authored title.
 
@@ -65,7 +65,7 @@ Focused disposable regressions cover a 140-request queue, page navigation, repea
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.8",
+  "packageVersion": "0.14.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

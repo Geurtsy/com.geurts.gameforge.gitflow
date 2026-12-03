@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.8",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T17:21:35.955163+00:00",
+  "documentationAuthorityCommit": "b55da0795323a77b6b1231f5a312173bbd504c6e",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "239ff11b8b9c292d9b9327c7e1380ecb91a83f90",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.8",
+      "source": "git",
+      "commit": "239ff11b8b9c292d9b9327c7e1380ecb91a83f90",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#239ff11b8b9c292d9b9327c7e1380ecb91a83f90"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.ConsolePreservesDatedScopeAndBoundsRepeatedLocalEvents",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.QueueRefreshRetainsUnchangedRowsAndUpdatesStatus",
+    "Geurts.GameForge.Validation.QueueRefreshProbe.MeasureMatchingQueuePresentation"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.8/Native.xml",
+  "queueAcceptance": {
+    "passed": 2,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.8/QueueAcceptance.log",
+    "testedSourceCommit": "239ff11b8b9c292d9b9327c7e1380ecb91a83f90",
+    "scope": "Read-only pagination, stable input preservation and handling of adjacent missing or oversized records in disposable Git repositories."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.8/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.8/CompilerQualification.json"
+  },
+  "matchingQueueRefresh": {
+    "baselineCommit": "e17e542cdd67cdb6a292ad4aecb26d5a017cd224",
+    "requestsPerObservation": 140,
+    "refreshesPerSample": 4,
+    "warmSamples": 7,
+    "baselineMedianAllocationEvents": 639069,
+    "candidateMedianAllocationEvents": 40879,
+    "baselineMedianMilliseconds": 2416.1957,
+    "candidateMedianMilliseconds": 54.6807,
+    "baselineSamples": [
+      {
+        "allocationEvents": 639054,
+        "elapsedMilliseconds": 2813.7464
+      },
+      {
+        "allocationEvents": 639089,
+        "elapsedMilliseconds": 2416.1957
+      },
+      {
+        "allocationEvents": 639035,
+        "elapsedMilliseconds": 2216.1236
+      },
+      {
+        "allocationEvents": 639098,
+        "elapsedMilliseconds": 2295.2313
+      },
+      {
+        "allocationEvents": 639066,
+        "elapsedMilliseconds": 2220.6811
+      },
+      {
+        "allocationEvents": 639069,
+        "elapsedMilliseconds": 2462.3093
+      },
+      {
+        "allocationEvents": 639102,
+        "elapsedMilliseconds": 2419.206
+      }
+    ],
+    "candidateSamples": [
+      {
+        "allocationEvents": 40869,
+        "elapsedMilliseconds": 48.1878
+      },
+      {
+        "allocationEvents": 40871,
+        "elapsedMilliseconds": 54.6807
+      },
+      {
+        "allocationEvents": 40876,
+        "elapsedMilliseconds": 122.5174
+      },
+      {
+        "allocationEvents": 40908,
+        "elapsedMilliseconds": 67.5773
+      },
+      {
+        "allocationEvents": 40879,
+        "elapsedMilliseconds": 50.2512
+      },
+      {
+        "allocationEvents": 40879,
+        "elapsedMilliseconds": 49.9322
+      },
+      {
+        "allocationEvents": 40916,
+        "elapsedMilliseconds": 72.1803
+      }
+    ],
+    "scope": "Same mixed active and integrated request observations in two sequential isolated Editors. Measures Unity console presentation on the current thread, including dated details and display history, without real Git reads."
+  },
+  "limits": [
+    "No live repository, publisher, credential prompt, frame rendering, consumer installation or physical input was used."
+  ]
+}

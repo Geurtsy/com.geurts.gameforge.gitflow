@@ -256,8 +256,12 @@ def observe(q, root, remote, offset=0, limit=16):
             if identities:
                 read(temporary, 'fetch', '--no-tags', '--no-write-fetch-head', '--depth=1', url, *identities)
             page_blobs = read_page_blobs(q, read_bytes, temporary, [identity for _, identity in page])
+            metadata_bytes = len(q.encoded(result).encode())
+            empty_requests_bytes = len(q.encoded({'requests': []}).encode())
+            request_bytes = 0
             for (name, identity), content in zip(page, page_blobs):
                 try:
+                    findings_before = len(result['findings'])
                     if content is None:
                         raise ValueError('Request blob missing, oversized or unverified.')
                     value = object_json(content.decode('utf-8-sig'))
@@ -270,17 +274,26 @@ def observe(q, root, remote, offset=0, limit=16):
                     item = projection(value)
                     item['control_commit'] = identity
                     item['evidence_scope'] = 'Reported fields only; commands/raw diagnostics omitted; lists limited to latest 16 entries. Validation, receipt artifacts and current-main ancestry not independently verified.'
-                    if len(q.encoded(item).encode()) > 24576:
+                    item_bytes = len(q.encoded(item).encode())
+                    if item_bytes > 24576:
                         item = {key: item.get(key) for key in ('id', 'state', 'source', 'control_commit', 'version', 'main_commit')}
                         item['evidence_scope'] = 'Request details exceed display bound; retained original record was not changed.'
                         result['findings'].append('Oversize request details omitted: ' + value['id'])
-                    if len(q.encoded(result).encode()) + len(q.encoded(item).encode()) > MAXIMUM_OUTPUT - 4096:
+                        item_bytes = len(q.encoded(item).encode())
+                    if len(result['findings']) != findings_before:
+                        metadata_bytes = len(q.encoded(dict(result, requests=[])).encode())
+                    # A one-record list includes framing shared with adjacent records. Summing
+                    # those sizes overestimates the page, so check the exact size near the limit.
+                    if (metadata_bytes + request_bytes + item_bytes > MAXIMUM_OUTPUT - 4096
+                            and len(q.encoded(result).encode()) + item_bytes > MAXIMUM_OUTPUT - 4096):
                         result['findings'].append('Aggregate display bound reached; reduce page size.')
                         break
+                    request_bytes += len(q.encoded({'requests': [item]}).encode()) - empty_requests_bytes
                     result['requests'].append(item)
                 except (OSError, ValueError, TypeError, q.QueueError, subprocess.TimeoutExpired):
                     result['coverage']['failed'] += 1
                     result['findings'].append('Request unreadable or unsupported at control ' + identity + '; original record preserved.')
+                    metadata_bytes = len(q.encoded(dict(result, requests=[])).encode())
             if q.LOCK not in refs:
                 result['owner'] = dict(state='absent', process_health='unknown', reason='No modern shared lease was advertised. This does not authorize acquisition or prove another processor stopped.')
             if q.LOCK in refs:

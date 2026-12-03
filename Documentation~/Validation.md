@@ -1,6 +1,10 @@
-# GitFlow 0.14.8 validation
+# GitFlow 0.14.9 validation
 
-Matching refresh results retain existing request controls while updating observation time, publisher health and findings. Changed requests, coverage or repository still update the affected panel. The full refresh presents its result once. See the [current validation record](AIUsabilityValidation.json).
+Queue inspection avoids serializing the growing response for every projected request. It uses the exact serialized size near the page limit and retains the final response check.
+
+## GitFlow 0.14.8 validation
+
+Matching refresh results retain existing request controls while updating observation time, publisher health and findings. Changed requests, coverage or repository still update the affected panel. The full refresh presents its result once. See the [0.14.8 source-bound checks](History/AIUsabilityValidation-0.14.8.json).
 
 ## GitFlow 0.14.7 validation
 
@@ -78,7 +82,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.8",
+  "packageVersion": "0.14.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
