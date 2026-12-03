@@ -1,0 +1,8 @@
+test_publisher_defaults_are_read_only_exact_editor_without_test_filter (TestGitFlowObserve.ObservationAcceptance.test_publisher_defaults_are_read_only_exact_editor_without_test_filter) ... ok
+test_existing_publisher_policy_is_retained_and_stale_runner_refused (TestGitFlowObserve.ObservationAcceptance.test_existing_publisher_policy_is_retained_and_stale_runner_refused) ... ok
+test_documentation_final_gate_remains_required_unless_explicitly_code_only (TestGitFlowQueue.QueueAcceptance.test_documentation_final_gate_remains_required_unless_explicitly_code_only) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 33.003s
+
+OK

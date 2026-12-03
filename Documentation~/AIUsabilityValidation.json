@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.5",
+  "packageVersion": "0.14.6",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T13:15:29.002854+00:00",
-  "documentationAuthorityCommit": "5416ae29f0d5d78d100f936d4beed38fb235465a",
+  "recordedUtc": "2026-12-03T13:55:36.900628+00:00",
+  "documentationAuthorityCommit": "6d8f7f6d5f3ad638e6f44b124e837c05ae4f3fcb",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
+  "testedSourceCommit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.5",
+      "version": "0.14.6",
       "source": "git",
-      "commit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#be54b5e3e882d22fbefc5a2eaccadab964eea1f1"
+      "commit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#18c3fa598d41f948f5ed87b0baf7036188f8c193"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -35,31 +35,44 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 1,
+  "passed": 4,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.ViewerAndApiUseOneObservationForAllPhases"
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(null,1)",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\" \",1)",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\"Game.Tests.Saves\",2)",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.PublisherChecksUseOnlyTheSelectedTestFilter(\".*\",2)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.5/Native.xml",
+  "testResult": "Documentation~/Evidence/0.14.6/Native.xml",
   "queueAcceptance": {
-    "passed": 11,
+    "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.5/QueueAcceptance.log",
-    "testedSourceCommit": "be54b5e3e882d22fbefc5a2eaccadab964eea1f1",
-    "scope": "Native folder metadata provenance, blocked recovery, version/gate continuation, and local package restoration in disposable real Git repositories."
+    "report": "Documentation~/Evidence/0.14.6/QueueAcceptance.log",
+    "testedSourceCommit": "18c3fa598d41f948f5ed87b0baf7036188f8c193",
+    "scope": "Read-only publisher defaults, exact existing configuration and stale-runner preservation, and required final gate applicability in disposable Git repositories."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.5/Compiler.json"
+    "report": "Documentation~/Evidence/0.14.6/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.5/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.14.6/CompilerQualification.json"
   },
-  "pathPerformanceReport": "Documentation~/Evidence/0.14.5/PathPerformance.json"
+  "publisherSetup": {
+    "requiredCompilation": true,
+    "implicitTestFilter": false,
+    "requiresSuppliedTestFilter": true,
+    "cases": [
+      "blank",
+      "whitespace",
+      "focused filter",
+      "explicit full suite"
+    ]
+  }
 }
