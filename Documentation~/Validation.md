@@ -1,4 +1,4 @@
-# GitFlow 0.14.2 validation
+# GitFlow 0.14.3 validation
 
 Unity 6000.6.10f1 resolves the exact GitFlow candidate from Git. The read-only queue inspection checks exercise isolated repositories. The evidence links the compiler replay and records the tested dependency profile.
 
@@ -48,7 +48,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.2",
+  "packageVersion": "0.14.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.3 — 2026-12-03
+
+- Batch size and content reads for the displayed queue page. Keep exact control identities, per-record bounds and partial results when individual requests are unreadable.
+
 ## 0.14.2 — 2026-11-29
 
 - Qualify GitFlow from its exact Git source on Unity 6000.6.10f1 and require matching release evidence.
