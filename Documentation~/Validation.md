@@ -1,6 +1,10 @@
-# GitFlow 0.14.9 validation
+# GitFlow 0.14.10 validation
 
-Queue inspection avoids serializing the growing response for every projected request. It uses the exact serialized size near the page limit and retains the final response check. A matched 64-request local Git page reduced full-response serialization from 65 passes to 2. Median JSON serialization for the detailed fixture was 51.6 ms before and 7.4 ms after. Coverage, display limits and projected data matched, including multibyte and malformed records. [Projection benchmark](Evidence/0.14.9/ProjectionBenchmark.json) and [current validation record](AIUsabilityValidation.json).
+The loaded GitFlow brick reports its exact Unity package version. The release gate rejects a different version literal.
+
+## GitFlow 0.14.9 validation
+
+Queue inspection avoids serializing the growing response for every projected request. It uses the exact serialized size near the page limit and retains the final response check. A matched 64-request local Git page reduced full-response serialization from 65 passes to 2. Median JSON serialization for the detailed fixture was 51.6 ms before and 7.4 ms after. Coverage, display limits and projected data matched, including multibyte and malformed records. [Projection benchmark](Evidence/0.14.9/ProjectionBenchmark.json) and [0.14.9 validation record](History/AIUsabilityValidation-0.14.9.json).
 
 ## GitFlow 0.14.8 validation
 
@@ -82,7 +86,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.9",
+  "packageVersion": "0.14.10",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

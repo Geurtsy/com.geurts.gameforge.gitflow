@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.9",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T20:07:04.922381+00:00",
+  "documentationAuthorityCommit": "d487e5028e479f8f2f757e030b8c4deac808f89a",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "c2948d7bceff3b021ca5580d6bdce56da2c90f58",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.9",
+      "source": "git",
+      "commit": "c2948d7bceff3b021ca5580d6bdce56da2c90f58",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#c2948d7bceff3b021ca5580d6bdce56da2c90f58"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.ProjectionWithholdsRawDiagnosticsAndCredentialLikeValues",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.9/Native.xml",
+  "queueAcceptance": {
+    "passed": 4,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.9/QueueAcceptance.log",
+    "testedSourceCommit": "c2948d7bceff3b021ca5580d6bdce56da2c90f58",
+    "scope": "Read-only pagination, multibyte sizing and resume offsets, malformed/oversized record handling, and credential-scoped observation in disposable Git repositories."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.9/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.9/CompilerQualification.json"
+  },
+  "observationProjection": {
+    "report": "Documentation~/Evidence/0.14.9/ProjectionBenchmark.json",
+    "baselineCommit": "d64c0a24e85c3b2f4d30a756fddb5ea97f2f7514",
+    "pageSize": 64,
+    "baselineCompleteSerializations": 65,
+    "candidateCompleteSerializations": 2,
+    "baselineSerializationMilliseconds": 51.56445,
+    "candidateSerializationMilliseconds": 7.3586
+  },
+  "limits": [
+    "No live repository, publisher, credential prompt, frame rendering, consumer installation or physical input was used."
+  ]
+}

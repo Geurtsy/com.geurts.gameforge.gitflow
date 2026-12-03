@@ -24,6 +24,9 @@ function Resolve-Owned([string]$Relative) {
     return $path
 }
 $package = Read-Json 'package.json'
+$brick = [IO.File]::ReadAllText((Resolve-Owned 'Editor/GitFlowBrick.cs'))
+$declaredVersion = [regex]::Match($brick, '(?m)^[ \t]*public string Version => "([^"\r\n]+)";[ \t]*\r?$')
+Require ($declaredVersion.Success -and $declaredVersion.Groups[1].Value -ceq [string]$package.version) 'GitFlow brick version must match package.json.'
 $capability = Read-Json 'ForgeCapabilities.json'
 $documents = Read-Json 'ReleaseDocumentation.json'
 Require ($capability.schemaVersion -eq '1.0.0' -and $documents.schemaVersion -eq '1.0.0') 'Unsupported release metadata schema.'
