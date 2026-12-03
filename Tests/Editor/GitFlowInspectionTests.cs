@@ -73,7 +73,7 @@ namespace Geurts.GameForge.GitFlow.Tests
                     window.CreateGUI(); window.Present(result);
                     Assert.That(window.DisplayedSnapshot, Is.SameAs(result));
                     Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text == "Help"));
-                    Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text.Contains("Error â€” Failed")));
+                    Assert.That(window.rootVisualElement.Query<Foldout>().ToList().Any(value => value.text.Contains("Error — Failed")));
                     Assert.That(window.rootVisualElement.ClassListContains("geurts-forge"));
                 }
                 finally { UnityEngine.Object.DestroyImmediate(window); }
