@@ -1,6 +1,6 @@
 # GitFlow queue console and selected-repository setup
 
-Version 0.9.0 retains the queue console and selected-repository setup and adds [project-wide reviewed repair](AIUsability.md#project-repair-and-remaining-safeguards). Disposable native projects and a local queue have been exercised; no live game or production publisher was changed. Use the Catalogue for released installation targets, not this candidate branch.
+Use the queue console to inspect requests, configure a publisher for the selected repository, and review the checks it requires. Follow the Catalogue for released installation targets. See [project-wide reviewed repair](AIUsability.md#project-repair-and-remaining-safeguards) for the optional repair workflow.
 
 ## Private HTTPS repositories
 
