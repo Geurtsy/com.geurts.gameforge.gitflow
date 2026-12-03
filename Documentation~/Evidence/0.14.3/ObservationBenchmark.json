@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "e2f060d314a9572f6c14d4f3387a7b6602b5b05b",
+  "candidateCommit": "47fccbfe9a75ef176ae086e53388344b95129369",
+  "pageSize": 64,
+  "readOnlyPreservationVerified": true,
+  "scope": "Three matched pairs against the same local bare Git repository. Credential transport and live publisher operations were outside the benchmark.",
+  "samples": {
+    "baseline": [
+      {
+        "seconds": 10.33812260000559,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 133,
+        "blobReads": 128,
+        "remoteReads": 2
+      },
+      {
+        "seconds": 10.372516499992344,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 133,
+        "blobReads": 128,
+        "remoteReads": 2
+      },
+      {
+        "seconds": 10.546879700006684,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 133,
+        "blobReads": 128,
+        "remoteReads": 2
+      }
+    ],
+    "candidate": [
+      {
+        "seconds": 1.0263267999980599,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 7,
+        "blobReads": 2,
+        "remoteReads": 2
+      },
+      {
+        "seconds": 1.1190537000074983,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 7,
+        "blobReads": 2,
+        "remoteReads": 2
+      },
+      {
+        "seconds": 1.1069610999984434,
+        "resultDigest": "e828fffe03229c521c0173ea01a085d6ebc71829b3f7fb7fc245a3a2d6b9425a",
+        "git": 7,
+        "blobReads": 2,
+        "remoteReads": 2
+      }
+    ]
+  },
+  "baselineMedianSeconds": 10.372516499992344,
+  "candidateMedianSeconds": 1.1069610999984434,
+  "observationInputsUnchangedAtCandidate": "04761b9ef8c0c5daaf0b9e46eda88e402b2fab28"
+}

@@ -1,0 +1,8 @@
+test_scoped_default_advances_branch_and_preserves_unrelated_staging (TestGitFlowCommit.CommitBeforeQueueAcceptance.test_scoped_default_advances_branch_and_preserves_unrelated_staging) ... ok
+test_nested_project_scoped_commit_preserves_repository_paths (TestGitFlowCommit.CommitBeforeQueueAcceptance.test_nested_project_scoped_commit_preserves_repository_paths) ... ok
+test_staged_asset_renames_commit_both_paths_and_metadata (TestGitFlowCommit.CommitBeforeQueueAcceptance.test_staged_asset_renames_commit_both_paths_and_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 39.034s
+
+OK

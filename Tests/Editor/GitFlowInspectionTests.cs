@@ -221,7 +221,7 @@ namespace Geurts.GameForge.GitFlow.Tests
             CollectionAssert.AreEquivalent(before, Directory.GetDirectories(Path.GetTempPath(), "ggf_inspect_*"));
         }
 
-        /// <summary>Captures an actual native saved Inspector change through the same installed host used by the button.</summary>
+        /// <summary>Commits a native saved Inspector change before queueing and preserves unrelated staging.</summary>
         [Test]
         public async Task NativeSavedInspectorChangeQueuesAndPreservesWorkingState()
         {
@@ -265,15 +265,20 @@ namespace Geurts.GameForge.GitFlow.Tests
                 Assert.That(EditorUtility.IsDirty(excluded), Is.True, "Excluded unsaved asset state was changed.");
                 File.Copy(scenePath, Path.Combine(_checkout, "Assets/Enemy.unity"), true);
                 byte[] saved = File.ReadAllBytes(Path.Combine(_checkout, "Assets/Enemy.unity"));
-                byte[] index = File.ReadAllBytes(Path.Combine(_checkout, ".git/index"));
+                File.WriteAllText(Path.Combine(_checkout, "unrelated.txt"), "Keep this staged for later.");
+                Run(_checkout, "add", "unrelated.txt");
+                string unrelated = Run(_checkout, "ls-files", "--stage", "--", "unrelated.txt");
                 using (var host = new GitFlowHost(new BrickSettingsStore(Path.Combine(_root, "settings"))))
                 {
                     var preferences = new GitFlowPreferences { PythonExecutable = python, Repository = _checkout, Remote = "origin", CaptureScope = "Assets" };
                     JObject result = await host.ExecuteQueueAsync(preferences, new[] { "queue-local-changes", "--scope", "Assets", "--title", "Move enemy from 3 to 4" }, 120);
                     Assert.That((string)result["state"], Is.EqualTo("queued"));
                     Assert.That(Run(_checkout, "show", (string)result["source"] + ":Assets/Enemy.unity"), Does.Contain("x: 4"));
-                    Assert.That(Run(_checkout, "rev-parse", "HEAD").Trim(), Is.EqualTo(head));
-                    CollectionAssert.AreEqual(index, File.ReadAllBytes(Path.Combine(_checkout, ".git/index")));
+                    string submitted = (string)result["source"];
+                    Assert.That(Run(_checkout, "rev-parse", "HEAD").Trim(), Is.EqualTo(submitted));
+                    Assert.That(Run(_checkout, "rev-parse", submitted + "^").Trim(), Is.EqualTo(head));
+                    Assert.That(Run(_checkout, "diff", "--cached", "--name-only").Trim(), Is.EqualTo("unrelated.txt"));
+                    Assert.That(Run(_checkout, "ls-files", "--stage", "--", "unrelated.txt"), Is.EqualTo(unrelated));
                     CollectionAssert.AreEqual(saved, File.ReadAllBytes(Path.Combine(_checkout, "Assets/Enemy.unity")));
                 }
                 enemy.transform.localPosition = new Vector3(5, 0, 0); EditorSceneManager.MarkSceneDirty(scene);

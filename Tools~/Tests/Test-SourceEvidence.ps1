@@ -46,7 +46,8 @@ try {
         param($path)
         [IO.File]::AppendAllText($path, "`r`n# Unqualified publisher change.")
     } 'differs from the Unity-tested Git candidate'
-    Check-Rejection 'Documentation~/Evidence/0.14.2/Compiler.json' {
+    $currentEvidence = Get-Content -LiteralPath (Join-Path $fixture $record) -Raw | ConvertFrom-Json
+    Check-Rejection $currentEvidence.compilerGate.report {
         param($path)
         $data = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         $data.unity = '6000.6.3f1'

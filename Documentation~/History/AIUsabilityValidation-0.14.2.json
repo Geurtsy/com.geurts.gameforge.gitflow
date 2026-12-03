@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.2",
+  "publicationReady": true,
+  "recordedUtc": "2026-11-29T13:28:02.675081+00:00",
+  "documentationAuthorityCommit": "3e70ea5ceaf7a30c5dcfa16b3ab1f520883fb13c",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "54152afc1108d7a578e2e3a6d683fca04960da24",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.2",
+      "source": "git",
+      "commit": "54152afc1108d7a578e2e3a6d683fca04960da24",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#54152afc1108d7a578e2e3a6d683fca04960da24"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.RepeatedRefreshPreservesFilesIndexesRefsAndPublisherSentinel",
+    "Geurts.GameForge.GitFlow.Tests.GitFlowInspectionTests.ViewerAndApiUseOneObservationForAllPhases"
+  ],
+  "examplesCompiled": true,
+  "testResult": "Documentation~/Evidence/0.14.2/Native.xml",
+  "integrationRecipes": [],
+  "queueAcceptance": {
+    "passed": 3,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.2/QueueAcceptance.log",
+    "scope": "Disposable Git repositories, package/source guards and submission acknowledgement reconciliation."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.2/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.2/CompilerQualification.json"
+  },
+  "limits": [
+    "The isolated fixture exercised GitFlow's normal compiler adapter and its installed Compatibility qualifier.",
+    "The publisher deployment, shared queue and live game project were outside this qualification."
+  ]
+}

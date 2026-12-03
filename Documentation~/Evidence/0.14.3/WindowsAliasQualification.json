@@ -1,0 +1,10 @@
+{
+  "baselineCommit": "e2f060d314a9572f6c14d4f3387a7b6602b5b05b",
+  "baselineResult": "ValueError reproduced with short caller path and long Git path",
+  "candidateCommit": "04761b9ef8c0c5daaf0b9e46eda88e402b2fab28",
+  "sameCanonicalDirectory": true,
+  "pathSpellingDiffers": true,
+  "candidateResult": "scoped commit succeeded",
+  "savedBytesPreserved": true,
+  "unrelatedStagingPreserved": true
+}

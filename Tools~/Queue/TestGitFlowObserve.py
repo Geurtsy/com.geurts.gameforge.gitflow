@@ -204,6 +204,23 @@ class ObservationAcceptance(unittest.TestCase):
         self.assertIn('[older entries omitted]', output)
         self.assertEqual(result['owner']['process_health'], 'unknown')
 
+    def test_batched_page_retains_valid_neighbors_of_missing_and_oversized_records(self):
+        large = 'x' * (queue.MAXIMUM_BYTES * 3 // 5)
+        first = self.request(1, private=large)
+        queue.git(self.remote, 'update-ref', queue.PREFIX + 'request_' + format(2, '040x'), self.base)
+        self.request(3, private='x' * queue.MAXIMUM_BYTES)
+        last = self.request(4, private=large)
+        before_source, before_remote = self.fingerprint(self.repository), self.fingerprint(self.remote)
+
+        result = observation.observe(queue, self.repository, 'origin', limit=4)
+        self.assertEqual(result['state'], 'partial')
+        self.assertEqual(result['coverage']['returned'], 2)
+        self.assertEqual(result['coverage']['failed'], 2)
+        self.assertEqual(result['coverage']['omitted'], 0)
+        self.assertEqual([item['control_commit'] for item in result['requests']], [first, last])
+        self.assertEqual(before_source, self.fingerprint(self.repository))
+        self.assertEqual(before_remote, self.fingerprint(self.remote))
+
     def test_malformed_object_shapes_are_reported_without_replacing_original_bytes(self):
         control = self.repository / '.git/gameforge_queue'
         for malformed in ([], None, {'schema': 1, 'policy': {'repair': [], 'checks': [None]}}):

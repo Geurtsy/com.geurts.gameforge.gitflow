@@ -125,6 +125,8 @@ def commit_local(q, root, scopes=None, title='Commit saved local changes'):
     root = q.plain(root)
     if scopes is None:
         root = q.plain(Path(q.git(root, 'rev-parse', '--show-toplevel')))
+    # Git and a Windows caller may report different long and short names for this checkout.
+    root = q.plain(root.resolve(strict=True))
     with q.exclusive(q.common(root) / 'gameforge_queue/capture.lock'):
         parent = q.git(root, 'rev-parse', 'HEAD')
         if q.git(root, 'ls-files', '--unmerged'):
@@ -148,7 +150,7 @@ def commit_local(q, root, scopes=None, title='Commit saved local changes'):
         index = Path(q.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
         (journal / 'index.before.bin').write_bytes(index.read_bytes())
         repository = q.plain(Path(q.git(root, 'rev-parse', '--show-toplevel')))
-        prefix = root.relative_to(repository).as_posix()
+        prefix = root.relative_to(q.plain(repository.resolve(strict=True))).as_posix()
         selected_repository_paths = {name if prefix == '.' else prefix + '/' + name for name in selected}
         pending = sorted(set(inventory(q, repository, None)['paths']) | selected_repository_paths)
         originals = {}

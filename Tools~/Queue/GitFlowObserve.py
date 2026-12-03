@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 MAXIMUM_RECORDS = 64
 MAXIMUM_OUTPUT = 768 * 1024
+BLOB_FRAME_ALLOWANCE = 64  # An exact-size record also needs the Git header and delimiters.
 FIELDS = {
     'diagnostic', 'cause_code', 'cause', 'exception_type', 'root_exception_type', 'evidence', 'observed_utc', 'owner_failure_file', 'check_name', 'exit_code', 'line', 'column', 'evidence_scope', 'next_action', 'automatic_repair',
     'schema', 'id', 'state', 'status', 'title', 'source', 'base', 'size', 'version', 'candidate', 'main_commit',
@@ -73,6 +74,70 @@ def local_record(q, path):
     return object_json(content.decode('utf-8-sig'))
 
 
+def read_blob_batch(q, read, directory, records):
+    """Verify each sized record against the corresponding immutable Git blob response."""
+    expected = [record for record in records if record is not None]
+    if not expected:
+        return [None] * len(records)
+    supplied = b''.join(header.split(b' ', 1)[0] + b'\n' for header, _ in expected)
+    contents = read(directory, 'cat-file', '--batch', data=supplied, maximum_bytes=q.MAXIMUM_BYTES + BLOB_FRAME_ALLOWANCE)
+    position = 0
+    result = []
+    for record in records:
+        if record is None:
+            result.append(None)
+            continue
+        header, size = record
+        start = position + len(header) + 1
+        end = start + size
+        if contents[position:start] != header + b'\n' or contents[end:end + 1] != b'\n':
+            raise ValueError('Control blob differs from its inspected size or identity.')
+        result.append(contents[start:end])
+        position = end + 1
+    if position != len(contents):
+        raise ValueError('Unexpected trailing control blob output.')
+    return result
+
+
+def read_page_blobs(q, read, directory, identities):
+    """Read a page in bounded batches, retaining a position for each unreadable record."""
+    if not identities:
+        return
+    supplied = ''.join(identity + ':' + q.REQUEST + '\n' for identity in identities).encode('ascii')
+    failures = (OSError, ValueError, q.QueueError, subprocess.TimeoutExpired)
+    try:
+        rows = read(directory, 'cat-file', '--batch-check', data=supplied).splitlines()
+        if len(rows) != len(identities):
+            raise ValueError('Incomplete control blob size results.')
+    except failures:
+        yield from [None] * len(identities)
+        return
+
+    def buffered(records):
+        try:
+            return read_blob_batch(q, read, directory, records)
+        except failures:
+            return [None] * len(records)
+
+    records = []
+    total = 0
+    for row in rows:
+        match = re.fullmatch(rb'[0-9a-f]{40} blob ([0-9]{1,8})', row)
+        size = int(match[1]) if match else None
+        if size is None or size > q.MAXIMUM_BYTES:
+            records.append(None)
+            continue
+        frame_bytes = len(row) + size + 2
+        if total + frame_bytes > q.MAXIMUM_BYTES + BLOB_FRAME_ALLOWANCE:
+            yield from buffered(records)
+            records = []
+            total = 0
+        records.append((row, size))
+        total += frame_bytes
+    if records:
+        yield from buffered(records)
+
+
 def observe(q, root, remote, offset=0, limit=16):
     """Return one ref-sorted page with exact coverage and independent local evidence."""
     if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= MAXIMUM_RECORDS:
@@ -88,19 +153,22 @@ def observe(q, root, remote, offset=0, limit=16):
     env = dict(user_environment)
     env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', GIT_OPTIONAL_LOCKS='0')
 
-    def read(directory, *arguments):
+    def read_bytes(directory, *arguments, data=None, maximum_bytes=q.MAXIMUM_BYTES):
         remaining = deadline - __import__('time').monotonic()
         if remaining <= 0:
             raise q.QueueError('Inspection deadline exceeded.')
         command = ['git', '--no-optional-locks', '-c', 'credential.helper=', '-c', 'credential.interactive=never',
                    '-c', 'core.hooksPath=', '-c', 'protocol.ext.allow=never', '-c', 'protocol.ssh.allow=never',
                    '-c', 'http.followRedirects=false', '-c', 'gc.auto=0', *map(str, arguments)]
-        result = q.process_run(command, cwd=directory, env=env, capture_output=True, timeout=min(remaining, 40), **q.console_options())
+        result = q.process_run(command, cwd=directory, env=env, input=data, capture_output=True, timeout=min(remaining, 40), **q.console_options())
         if result.returncode:
             raise q.QueueError('Read failed: ' + str(arguments[0]) + ' (exit ' + str(result.returncode) + '). Check access using the repository owner workflow.')
-        if len(result.stdout) > q.MAXIMUM_BYTES:
-            raise q.QueueError('Inspection read exceeds one MiB; narrow the adapter scope.')
-        return result.stdout.decode('utf-8-sig')
+        if len(result.stdout) > maximum_bytes:
+            raise q.QueueError('Inspection read exceeds its output bound; narrow the adapter scope.')
+        return result.stdout
+
+    def read(directory, *arguments):
+        return read_bytes(directory, *arguments).decode('utf-8-sig')
 
     common = q.plain(read(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').strip())
     url = read(root, 'config', '--get', 'remote.' + remote + '.url').strip()
@@ -187,11 +255,12 @@ def observe(q, root, remote, offset=0, limit=16):
             identities = list(dict.fromkeys([identity for _, identity in page] + ([refs[q.LOCK]] if q.LOCK in refs else [])))
             if identities:
                 read(temporary, 'fetch', '--no-tags', '--no-write-fetch-head', '--depth=1', url, *identities)
-            for name, identity in page:
+            page_blobs = read_page_blobs(q, read_bytes, temporary, [identity for _, identity in page])
+            for (name, identity), content in zip(page, page_blobs):
                 try:
-                    if int(read(temporary, 'cat-file', '-s', identity + ':' + q.REQUEST).strip()) > q.MAXIMUM_BYTES:
-                        raise ValueError('Oversize request')
-                    value = object_json(read(temporary, 'show', identity + ':' + q.REQUEST))
+                    if content is None:
+                        raise ValueError('Request blob missing, oversized or unverified.')
+                    value = object_json(content.decode('utf-8-sig'))
                     if not isinstance(value, dict):
                         raise ValueError('Unsupported request shape')
                     if type(value.get('schema')) is not int or value['schema'] != 1 or not re.fullmatch('request_[0-9a-f]{40}', value.get('id', '')) or name != q.PREFIX + value['id'] or not re.fullmatch('[0-9a-f]{40}', value.get('source', '')) or value['id'] != 'request_' + value['source']:
