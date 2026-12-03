@@ -1,0 +1,47 @@
+{
+  "roots": 8,
+  "members": 20800,
+  "counts": {
+    "com.unity.collab-proxy": 3173,
+    "com.unity.inputsystem": 2173,
+    "com.unity.pipeline": 837,
+    "com.unity.render-pipelines.core": 3309,
+    "com.unity.render-pipelines.universal": 3262,
+    "com.unity.shadergraph": 5232,
+    "com.unity.test-framework": 1313,
+    "com.unity.ugui": 1501
+  },
+  "samples": {
+    "baseline": [
+      2.061690100003034,
+      1.9563393000134965,
+      1.8821462000050815,
+      1.9044407000037609,
+      1.9279240000032587,
+      1.9048382000037236
+    ],
+    "candidate": [
+      0.12519929998961743,
+      0.13179280000622384,
+      0.12331670000276063,
+      0.13436589999764692,
+      0.12585029999900144,
+      0.1242703000025358
+    ]
+  },
+  "medianSeconds": {
+    "baseline": 1.9163811000034912,
+    "candidate": 0.12552479999430943
+  },
+  "observationsIdentical": true,
+  "testedSourceCommit": "6daa3f1ca6053ba3189829e08d34cae803384549",
+  "baselineCommit": "e413c90d139cbe11169a3e69243fad85fe15fab2",
+  "windowsPathCases": {
+    "windowsRootJunctionRefused": true,
+    "windowsNestedJunctionRefused": true,
+    "preDescentReparseReplacementRefused": true,
+    "targetPreserved": true
+  },
+  "scope": "Six alternating scan pairs over the eight unchanged owner-local Unity package trees. Counts, sizes and modification times matched per path.",
+  "limits": "Scan time only. The native package compile and focused Git tests are separate; this does not measure total native gate time."
+}

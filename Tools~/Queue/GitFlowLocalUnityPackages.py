@@ -43,19 +43,29 @@ def outside_git(q, path):
 def observe(q, root):
     """Observe complete native source membership and file state without changing package caches."""
     members = {}
-
-    def walk_error(error):
-        raise error
-
-    for folder, directories, files in os.walk(root, onerror=walk_error):
-        for name in directories + files:
-            path = Path(folder) / name
-            info = path.lstat()
-            if (len(str(path)) > 259 or name.casefold() == '.git' or stat.S_ISLNK(info.st_mode)
-                    or getattr(info, 'st_file_attributes', 0) & 0x400
-                    or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
-                raise q.QueueError('Unsupported private Unity package member: ' + str(path))
-            members[path.relative_to(root).as_posix()] = [info.st_size, info.st_mtime_ns]
+    pending = [(os.fspath(root), '')]
+    while pending:
+        folder, prefix = pending.pop()
+        # Recheck the directory before opening it. The enumeration's cached
+        # attributes must not send traversal through a replaced junction.
+        current = os.lstat(folder)
+        if not stat.S_ISDIR(current.st_mode) or getattr(current, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise q.QueueError('Unsupported private Unity package member: ' + folder)
+        if prefix:
+            members[prefix] = [current.st_size, current.st_mtime_ns]
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                info = entry.stat(follow_symlinks=False)
+                directory = stat.S_ISDIR(info.st_mode)
+                if (len(entry.path) > 259 or entry.name.casefold() == '.git' or stat.S_ISLNK(info.st_mode)
+                        or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                        or not (directory or stat.S_ISREG(info.st_mode))):
+                    raise q.QueueError('Unsupported private Unity package member: ' + entry.path)
+                relative = f'{prefix}/{entry.name}' if prefix else entry.name
+                if directory:
+                    pending.append((entry.path, relative))
+                else:
+                    members[relative] = [info.st_size, info.st_mtime_ns]
     return members
 
 

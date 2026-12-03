@@ -86,6 +86,18 @@ class LocalUnityPackagesAcceptance(unittest.TestCase):
                 verify()
         self.assert_restored()
 
+    def test_changed_nested_package_file_blocks_and_restores_candidate(self):
+        source = self.prepared / 'Runtime' / 'Example.cs'
+        source.parent.mkdir()
+        source.write_bytes(b'class Example {}')
+        with self.assertRaisesRegex(queue.QueueError, 'Local Unity package files changed'):
+            with inputs(queue, self.repository, self.evidence, self.policy, self.command) as verify:
+                self.simulate_native_resolution()
+                source.write_bytes(b'class Example { int member; }')
+                verify()
+        self.assert_restored()
+        self.assertEqual(source.read_bytes(), b'class Example { int member; }')
+
     def test_tampered_profile_and_repository_package_are_refused(self):
         good = self.profile.read_bytes()
         self.profile.write_bytes(good + b' ')

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.4 — 2026-12-03
+
+- Reuse filesystem enumeration metadata for prepared Unity package files and recheck directories before traversal. Preserve complete pre/post validation observations.
+
 ## 0.14.3 — 2026-12-03
 
 - Batch size and content reads for the displayed queue page. Keep exact control identities, per-record bounds and partial results when individual requests are unreadable.
