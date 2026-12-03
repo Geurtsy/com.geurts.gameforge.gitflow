@@ -82,6 +82,46 @@ namespace Geurts.GameForge.GitFlow.Tests
             Assert.That(GitFlowPresentation.Summary(console.LastObservation), Does.Contain("139 outside this page"));
         }
 
+        /// <summary>Preserves real row fields across matching snapshots and refreshes changed status, requests and coverage.</summary>
+        [Test]
+        public void QueueRefreshRetainsUnchangedRowsAndUpdatesStatus()
+        {
+            var root = new VisualElement();
+            var console = new GitFlowQueueConsole(root);
+            var result = new JObject
+            {
+                ["state"] = "observed", ["repository"] = "C:/fixture", ["remote"] = "origin",
+                ["completed_utc"] = "2026-12-04T00:00:00Z", ["findings"] = new JArray(),
+                ["coverage"] = new JObject { ["offset"] = 0, ["advertised"] = 1, ["failed"] = 0, ["omitted"] = 0 },
+                ["legacy"] = new JObject { ["state"] = "none_advertised" },
+                ["requests"] = new JArray(new JObject { ["id"] = "request_fixture", ["title"] = "First", ["state"] = "queued" })
+            };
+            console.Present(result);
+            var title = root.Q<TextField>("queue_field_title");
+            Assert.That(title.value, Is.EqualTo("First"));
+
+            result["completed_utc"] = "2026-12-04T00:00:15Z";
+            result["recorded_processor"] = new JObject { ["state"] = "idle", ["process_health"] = "running" };
+            console.Present(result);
+            Assert.That(root.Q<TextField>("queue_field_title"), Is.SameAs(title));
+            Assert.That(root.Q<Label>("publisher_status").text, Does.Contain("Publisher running"));
+            Assert.That((string)console.LastObservation["completed_utc"], Is.EqualTo("2026-12-04T00:00:15Z"));
+
+            result["requests"][0]["title"] = "Updated";
+            console.Present(result);
+            Assert.That(root.Q<TextField>("queue_field_title").value, Is.EqualTo("Updated"));
+            result["coverage"]["failed"] = 1;
+            console.Present(result);
+            Assert.That(console.Panel.text, Does.Contain("partial or unavailable"));
+            Assert.That(root.Q<Label>("queue_count").text, Does.Contain("partial observation"));
+
+            var updated = root.Q<TextField>("queue_field_title");
+            result["repository"] = "C:/other";
+            console.Present(result);
+            Assert.That(root.Q<TextField>("queue_field_title"), Is.Not.SameAs(updated));
+            Assert.That((string)console.LastObservation["repository"], Is.EqualTo("C:/other"));
+        }
+
         /// <summary>Empty and stopped messages require complete evidence; every item stays visible across the old display limit.</summary>
         [Test]
         public void QueuePanelDistinguishesEmptyPartialStoppedAndAllItemStatuses()

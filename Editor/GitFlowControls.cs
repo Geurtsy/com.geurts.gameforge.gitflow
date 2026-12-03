@@ -386,7 +386,6 @@ namespace Geurts.GameForge.GitFlow.Editor
                 ["returned"] = requests.Count, ["failed"] = failed, ["omitted"] = Math.Max(0, advertised - requests.Count), ["queue_identity"] = queueIdentity, ["next_offset"] = null };
             combined["observation"] = "All pages requested. Dated observations collected over this refresh; changes between pages remain possible. Refresh again to observe progress.";
             combined["state"] = findings.Count == 0 && failed == 0 && requests.Count == advertised ? "observed" : "partial";
-            if (!_disposed) _console.Present(combined);
             return combined;
         }
 

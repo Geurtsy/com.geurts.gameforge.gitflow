@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.7",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T14:08:42.947633+00:00",
+  "documentationAuthorityCommit": "6fc910de03c86ca5deb9298ee3ce451563f841c5",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "71b814599a30c03359ac8dce8e723161fe67c745",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.7",
+      "source": "git",
+      "commit": "71b814599a30c03359ac8dce8e723161fe67c745",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#71b814599a30c03359ac8dce8e723161fe67c745"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.3",
+      "source": "git",
+      "commit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2de433d3e52ef40c963aa27abafa2284c7b3fd84"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowHelpTests.RepairConfirmationMatchesSelectedPolicy"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.7/Native.xml",
+  "queueAcceptance": {
+    "passed": 3,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.7/QueueAcceptance.log",
+    "testedSourceCommit": "71b814599a30c03359ac8dce8e723161fe67c745",
+    "scope": "Controlled no-progress retries beyond three attempts, interrupted and expired budget preservation, and independent review rejection in disposable Git repositories."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.7/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.7/CompilerQualification.json"
+  },
+  "repairDisclosure": {
+    "clock": "Original three-hour retry window from the first attempt",
+    "policyCases": [
+      "disabled",
+      "new policy",
+      "saved policy"
+    ],
+    "liveModelCalls": 0,
+    "livePublisherActions": 0
+  }
+}

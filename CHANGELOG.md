@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.8 — 2026-12-04
+
+- Present each full queue refresh once and retain matching request controls while updating dated evidence and publisher status.
+
 ## 0.14.7 — 2026-12-03
 
 - Disclose the actual automatic repair retry window and account use in the publisher setup and start controls. Show the selected model and reasoning effort for new Unity policies.
