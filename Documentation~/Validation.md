@@ -1,4 +1,10 @@
-# GitFlow 0.14.3 validation
+# GitFlow 0.14.4 validation
+
+The publisher gathers file metadata from native directory enumeration and checks each directory directly before opening it. Six paired scans of 20,800 members across 8 prepared Unity packages held outside Git produced identical path, size and modification-time observations. Median scan time fell from 1.92 to 0.13 seconds. Windows root and nested junctions and a simulated replacement before descent were refused. [Inventory benchmark](Evidence/0.14.4/PackageInventoryBenchmark.json)
+
+The focused real-Git suite passed 4 cases. A changed nested source still fails verification and restores the tracked package files without rolling back the source owner's edit. Unity 6000.6.10f1 resolved the exact Git package, compiled the public example, passed the native read-only inspection test and qualified 31 assemblies with zero diagnostics. [Source-bound checks](AIUsabilityValidation.json)
+
+## GitFlow 0.14.3 validation
 
 Unity 6000.6.10f1 resolves the exact GitFlow candidate from Git. The read-only queue inspection checks exercise isolated repositories. The evidence links the compiler replay and records the tested dependency profile.
 
@@ -54,7 +60,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.3",
+  "packageVersion": "0.14.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
