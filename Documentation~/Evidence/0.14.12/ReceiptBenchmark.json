@@ -1,0 +1,74 @@
+{
+  "testedSourceCommit": "fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b",
+  "previousPathCommit": "7593b6445509e609ca6c00b0e1feb76fa1bc3890",
+  "artifactCount": 14,
+  "validationArtifactCount": 13,
+  "sameArtifactTree": true,
+  "finalReceiptVerificationPassed": true,
+  "medianSeconds": {
+    "baseline": 3.6168538999918383,
+    "candidate": 1.7506073999975342
+  },
+  "samples": [
+    {
+      "role": "baseline",
+      "sample": 0,
+      "hashObjectWrites": 15,
+      "elapsedSeconds": 3.45551929998328
+    },
+    {
+      "role": "candidate",
+      "sample": 0,
+      "hashObjectWrites": 1,
+      "elapsedSeconds": 1.378294399997685
+    },
+    {
+      "role": "candidate",
+      "sample": 1,
+      "hashObjectWrites": 1,
+      "elapsedSeconds": 7.026989299978595
+    },
+    {
+      "role": "baseline",
+      "sample": 1,
+      "hashObjectWrites": 15,
+      "elapsedSeconds": 8.630768400005763
+    },
+    {
+      "role": "baseline",
+      "sample": 2,
+      "hashObjectWrites": 15,
+      "elapsedSeconds": 11.703384199994616
+    },
+    {
+      "role": "candidate",
+      "sample": 2,
+      "hashObjectWrites": 1,
+      "elapsedSeconds": 3.8465150999836624
+    },
+    {
+      "role": "candidate",
+      "sample": 3,
+      "hashObjectWrites": 1,
+      "elapsedSeconds": 1.7506073999975342
+    },
+    {
+      "role": "baseline",
+      "sample": 3,
+      "hashObjectWrites": 15,
+      "elapsedSeconds": 3.6168538999918383
+    },
+    {
+      "role": "baseline",
+      "sample": 4,
+      "hashObjectWrites": 15,
+      "elapsedSeconds": 3.010427000001073
+    },
+    {
+      "role": "candidate",
+      "sample": 4,
+      "hashObjectWrites": 1,
+      "elapsedSeconds": 1.5399091999861412
+    }
+  ]
+}

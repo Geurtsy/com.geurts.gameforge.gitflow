@@ -1,0 +1,13 @@
+test_exact_source_is_idempotent_and_delivery_retains_ancestry (TestGitFlowQueue.QueueAcceptance.test_exact_source_is_idempotent_and_delivery_retains_ancestry) ... ok
+test_published_pull_failure_resumes_without_retest_or_second_version (TestGitFlowQueue.QueueAcceptance.test_published_pull_failure_resumes_without_retest_or_second_version) ... ok
+test_documentation_publication_is_truthful_and_resumes_without_compilation (TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation) ... ok
+test_stale_owner_atomic_publication_is_rejected (TestGitFlowQueue.QueueAcceptance.test_stale_owner_atomic_publication_is_rejected) ... ok
+test_changed_nested_package_file_blocks_and_restores_candidate (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_changed_nested_package_file_blocks_and_restores_candidate) ... ok
+test_native_failure_and_unrelated_dependency_drift_restore_files (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_native_failure_and_unrelated_dependency_drift_restore_files) ... ok
+test_tampered_profile_and_repository_package_are_refused (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_tampered_profile_and_repository_package_are_refused) ... ok
+test_verified_overlay_restores_exact_candidate_inputs (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_verified_overlay_restores_exact_candidate_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 218.642s
+
+OK
