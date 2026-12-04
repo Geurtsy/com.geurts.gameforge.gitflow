@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.2 — 5 December 2026
+
+- Complete the guarded local checkout sync when an exact integrated delivery is followed by a rejected lease release. Retain the delivery identity in the stopped publisher diagnostic.
+
 ## 0.19.1 — 5 December 2026
 
 - Reuse verified integrated request identities during publisher polling. Every poll reads a fresh remote ref advertisement and reloads changed controls.

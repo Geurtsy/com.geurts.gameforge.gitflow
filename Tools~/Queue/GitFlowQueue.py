@@ -43,6 +43,13 @@ class OwnershipRecovery(QueueError):
         self.continuation = continuation
 
 
+class IntegratedLeaseCloseError(leases.LeaseError):
+    """An integrated request remains delivered when its owner fails to release the lease."""
+    def __init__(self, value, error):
+        super().__init__(str(error))
+        self.delivery = {'id': value['id'], 'main_commit': value['main_commit']}
+
+
 class GateFailure(QueueError):
     """Retains a bounded diagnostic location for an independently guarded source repair."""
     def __init__(self, message, folder):
@@ -1182,6 +1189,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         workspace = plain(Path(config['workspace_root']) / 'Workspace')
         evidence_root = plain(Path(config['workspace_root']) / 'Evidence' / value['id'])
         artifacts = {}
+        delivered = False
         stage = 'dependencies'
         try:
             if value['state'] == 'published':
@@ -1195,6 +1203,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 stage = 'receipt_publication'
                 publish_record(root, remote, lease, previous, reference, value)
                 update_state(root, state='integrated', request=value['id'])
+                delivered = True
                 return value
             all_rows = {row[2]['id']: row[2] for row in entries(root, remote, value['dependencies'])} if value['dependencies'] else {}
             for dependency in value['dependencies']:
@@ -1341,6 +1350,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             # The verified published commit already owns these evidence blobs.
             publish_record(root, remote, lease, previous, reference, value)
             update_state(root, state='integrated', request=value['id'])
+            delivered = True
             return value
         except Exception as error:
             detail = type(error).__name__ + ': ' + (str(error) or 'No error details supplied')
@@ -1386,6 +1396,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             except leases.LeaseError as close_error:
                 # This exception is raised only after the gate's child containment and
                 # native session restoration have unwound. Never revive the old lease.
+                if delivered:
+                    raise IntegratedLeaseCloseError(value, close_error) from close_error
                 verification = lease.verification or {}
                 if (lease.closed and (not lease.thread or not lease.thread.is_alive())
                         and lease.last_operation == 'heartbeat' and verification.get('outcome') == 'failed'
@@ -1499,6 +1511,13 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                              detail=str(error) + ' The unchanged remote lease must satisfy its normal monotonic observation interval; no failed-owner writes or model calls.')
             except leases.Contended:
                 update_state(root, state='waiting_for_owner', detail='Another owner holds the renewable lease; observing with bounded backoff.')
+            except IntegratedLeaseCloseError as error:
+                delivery = error.delivery
+                update_state(root, state='blocked', request=delivery['id'], candidate=delivery['main_commit'],
+                             diagnostic=failure_diagnostic(error, 'processor'), detail=str(error))
+                if consumer_checkout is not None:
+                    refresh_consumer(root, consumer_config, consumer_checkout, delivery)
+                return
             except Exception as error:
                 cause = error
                 while cause is not None and not getattr(cause, 'remote_read', False):

@@ -138,6 +138,8 @@ Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operat
 
 GitFlow checks the target at service startup, after successful publication and while idle. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work or an active Git operation. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
 
+If release of the lease fails after an integrated receipt is verified, the publisher attempts the same guarded local fast-forward for that delivery. It records the request and candidate in the stopped publisher diagnostic and stops shared writes for ownership reconciliation.
+
 To try one guarded fast-forward without starting a publisher, use `sync-checkout --operator --expected-configuration <identity> --worktree <absolute-project-root>`. Run it with the configured controller as `--repository`. Read `gameforge_queue/checkout_sync.json` in the common Git directory for the local outcome. The shared integration receipt and its gates stay governed by the normal publisher workflow.
 
 ## Publisher, ownership and recovery
@@ -250,7 +252,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.1",
+  "packageVersion": "0.19.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
