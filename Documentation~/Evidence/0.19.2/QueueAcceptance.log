@@ -1,0 +1,7 @@
+test_service_syncs_verified_delivery_after_lease_release_is_rejected (TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 236.055s
+
+OK
