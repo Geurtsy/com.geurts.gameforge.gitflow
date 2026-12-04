@@ -116,6 +116,8 @@ With the publisher stopped and the shared lease released, run the adopted `GitFl
 
 The publisher verifies the candidate pin and package identities, then selects the prepared files for native versioning and the full compilation gate. It checks Unity's actual package resolution and observes local paths, sizes and modification times before and after validation. It reuses file enumeration metadata within each scan and checks directories again before opening them. The parent restores the tracked manifest and lock bytes after the child stops and checks that the candidate is clean before publishing. Receipts record package identities, versions and the profile identity. Other leaf commands and the portable game manifest keep their normal dependencies.
 
+Final receipt publication inherits the evidence blobs from the verified published record. GitFlow still verifies the remote request before recording synchronization and rechecks portable evidence when resuming.
+
 Publisher ref reads batch missing exact Git objects and complete request blobs, while sensitive ref/lease checks still query the remote freshly. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
 
 ## Native compiler prerequisite and evidence
@@ -196,7 +198,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.11",
+  "packageVersion": "0.14.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

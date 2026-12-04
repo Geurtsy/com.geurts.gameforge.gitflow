@@ -262,6 +262,17 @@ class QueueAcceptance(unittest.TestCase):
         self.assertTrue(queue.ancestor(self.repository, value['source'], result['main_commit']))
         self.assertEqual(result['pulls']['publisher'], 'passed')
         self.assertEqual(result['pulls']['original'], 'not_on_main')
+        integrated = queue.remote_ref(self.repository, 'origin', queue.PREFIX + value['id'])
+        published = queue.git(self.repository, 'rev-parse', integrated + '^')
+        self.assertEqual(queue.read_request(self.repository, published)['state'], 'published')
+        self.assertEqual(queue.read_request(self.repository, integrated)['state'], 'integrated')
+
+        def evidence_tree(identity):
+            return [row for row in queue.git(self.repository, 'ls-tree', identity).splitlines()
+                    if row.split('\t', 1)[1] != queue.REQUEST]
+
+        self.assertEqual(evidence_tree(integrated), evidence_tree(published))
+        queue.verify_published_evidence(self.repository, integrated, result)
         self.assertEqual(queue.process_once(self.repository)['state'], 'idle')
 
     def test_failure_blocks_following_work_and_never_changes_main(self):

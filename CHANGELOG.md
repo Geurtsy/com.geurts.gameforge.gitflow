@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.12 — 2026-12-04
+
+- Reuse the published validation evidence when recording completed synchronization.
+
 ## 0.14.11 — 2026-12-04
 
 - Verify committed Unity metadata in the existing Windows release job.
