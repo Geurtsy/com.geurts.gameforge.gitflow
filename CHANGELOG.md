@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 — 5 December 2026
+
+- Add an explicit setup command for local GitFlow pre-push protection with an intact prior hook and a metadata-only fast path for the known default Git LFS hook.
+
 ## 0.17.1 — 5 December 2026
 
 - Let an explicitly configured publisher recover a vanished Codex desktop executable from the same registered Windows package while retaining its selected model and repair budget.

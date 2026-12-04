@@ -1528,6 +1528,9 @@ def main():
                              help='Recover a missing selected Microsoft Store Codex executable from matching local registration.')
     unity_setup.add_argument('--model', default='')
     unity_setup.add_argument('--effort', default='')
+    push_guard = subcommands.add_parser('install-push-guard', help='Install the local GitFlow pre-push guard and preserve any existing hook.')
+    push_guard.add_argument('--operator', action='store_true', required=True)
+    push_guard.add_argument('--expected-configuration', required=True)
     processing = subcommands.add_parser('process')
     processing.add_argument('--operator', action='store_true', required=True)
     processing.add_argument('--expected-request')
@@ -1610,6 +1613,9 @@ def main():
     elif arguments.command == 'publisher-settings':
         from GitFlowPublisher import settings
         result = settings(sys.modules[__name__], root, arguments.remote, arguments.unity)
+    elif arguments.command == 'install-push-guard':
+        from GitFlowPushGuard import install
+        result = install(sys.modules[__name__], root, arguments.expected_configuration)
     elif arguments.command == 'process':
         if arguments.prefer_control is not None:
             if arguments.expected_configuration is None:

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.1",
+  "packageVersion": "0.18.0",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T20:06:39.600654+00:00",
-  "documentationAuthorityCommit": "feeb4bce2a017569f5193b99f735865476209bf2",
+  "recordedUtc": "2026-12-04T20:44:03.455987+00:00",
+  "documentationAuthorityCommit": "969ff903fcd17c8b73eb7861b9a341ef7d142282",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f0a779b0f10c46a9b373faab69f5d09ad4b2751d",
+  "testedSourceCommit": "390deecd4c8b58dd8b850932bcc150fa581e20c8",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.17.1",
+      "version": "0.18.0",
       "source": "git",
-      "commit": "f0a779b0f10c46a9b373faab69f5d09ad4b2751d",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f0a779b0f10c46a9b373faab69f5d09ad4b2751d"
+      "commit": "390deecd4c8b58dd8b850932bcc150fa581e20c8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#390deecd4c8b58dd8b850932bcc150fa581e20c8"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,38 +148,31 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.17.1/Native.xml",
+  "testResult": "Documentation~/Evidence/0.18.0/Native.xml",
   "queueAcceptance": {
-    "passed": 5,
+    "passed": 1,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.17.1/QueueAcceptance.log",
-    "testedSourceCommit": "f0a779b0f10c46a9b373faab69f5d09ad4b2751d",
-    "scope": "Registered Codex path fallback, exact pin preservation, mismatched or ambiguous registration rejection, existing repair transport, and real-Git repair model configuration."
+    "report": "Documentation~/Evidence/0.18.0/GuardAcceptance.log",
+    "testedSourceCommit": "390deecd4c8b58dd8b850932bcc150fa581e20c8",
+    "scope": "Idempotent installation, preserved hook bytes and routing, direct main rejection, and exact guarded queue publication on real local Git."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.17.1/Compiler.json"
+    "report": "Documentation~/Evidence/0.18.0/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.17.1/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.18.0/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.17.1/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.18.0/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.17.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.17.1.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ],
-  "desktopPathProbe": {
-    "host": "HeatExhaust",
-    "model": "gpt-6.2-sol",
-    "effort": "high",
-    "verified": "Registered replacement and model catalogue",
-    "inference": false
-  }
+  ]
 }

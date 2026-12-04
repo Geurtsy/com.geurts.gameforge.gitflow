@@ -13,13 +13,13 @@ Forge package and documentation updates remain manual. Opening, refreshing and q
 - [Keep a separate local main worktree current](Documentation~/AIUsability.md#keep-a-separate-local-main-worktree-current)
 - [Actual validation and remaining blockers](Documentation~/Validation.md)
 
-Install from the authoritative released catalogue. Publication and consumer installation are separate; installed projects update only through an explicit user action.
+Install from the authoritative released catalogue. During project setup, agents can [install local main protection](Documentation~/AIUsability.md#protect-main-in-the-local-repository) before starting the publisher. Publication and consumer installation are separate; installed projects update only through an explicit user action.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.1",
+  "packageVersion": "0.18.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
