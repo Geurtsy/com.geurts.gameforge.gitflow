@@ -7,6 +7,7 @@ import json
 import re
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -119,6 +120,49 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(blocked['state'], 'blocked')
         self.assertIn('exact integrated queue receipt', blocked['detail'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+
+
+    def test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication(self):
+        hooks = queue.common(self.repository) / 'hooks'
+        original = hooks / 'pre-push'
+        inherited_log = hooks.parent / 'inherited-push-test.log'
+        log_path = shlex.quote(inherited_log.as_posix())
+        inherited = f'#!/bin/sh\n{{ printf "remote: %s\\n" "$1"; cat; }} >> {log_path}\n'.encode()
+        original.write_bytes(inherited)
+        original.chmod(0o755)
+        config = queue.configuration(self.repository)
+        runner = Path(config['runner'])
+        def install_guard():
+            payload = queue.run([sys.executable, '-B', str(runner), '--repository', str(self.repository), '--remote', 'origin',
+                                 'install-push-guard', '--operator', '--expected-configuration', queue.digest(config)],
+                                self.repository)
+            return json.loads(payload)
+        installed = install_guard()
+        self.assertEqual(installed['state'], 'installed')
+        self.assertTrue(installed['original_preserved'])
+        self.assertEqual((hooks / 'pre-push.gitflow-previous').read_bytes(), inherited)
+        self.assertEqual(install_guard()['state'], 'already_installed')
+
+        before = queue.remote_ref(self.repository, 'origin', 'refs/heads/main')
+        queue.git(self.repository, 'switch', '-c', 'direct-main-probe')
+        (self.repository / 'direct.txt').write_text('direct publish attempt')
+        queue.git(self.repository, 'add', 'direct.txt')
+        queue.git(self.repository, 'commit', '-m', 'Direct publish probe')
+        with self.assertRaisesRegex(queue.QueueError, 'Submit the change to the queue'):
+            queue.git(self.repository, 'push', 'origin', 'HEAD:refs/heads/main')
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), before)
+
+        queue.git(self.repository, 'switch', 'main')
+        access = self.source()
+        result = queue.process_once(self.repository)
+        self.assertEqual(result['id'], access['id'])
+        self.assertEqual(result['state'], 'integrated')
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), result['main_commit'])
+        transactions = [block.splitlines() for block in inherited_log.read_text().split('remote: origin\n') if block]
+        main_updates = [block for block in transactions if any(row.split()[2] == 'refs/heads/main' for row in block)]
+        self.assertEqual(len(main_updates), 1)
+        self.assertEqual({row.split()[2] for row in main_updates[0]},
+                         {'refs/heads/main', queue.LOCK, queue.PREFIX + result['id']})
 
     def test_fresh_unity_publisher_requires_the_committed_version_seed(self):
         from GitFlowPublisher import settings

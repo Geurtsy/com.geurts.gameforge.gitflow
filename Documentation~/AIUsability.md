@@ -123,6 +123,12 @@ With a manually located Editor, supply the project's exact executable to `publis
 
 Run the long-lived `serve` process under the chosen host supervisor, then use the separate `inspect` command to verify coverage, local process health and queue state. Dispatch alone does not prove readiness. When the owner is already running, reuse it. For a configured stopped owner, review its exact policy and use the guarded resume below. Queue first-party work once via the scoped local changes operation or `submit --committed-only` on its reviewed source. Track the returned request and verify its integrated receipt before claiming delivery.
 
+### Protect main in the local repository
+
+Complete the initial version seed and publisher configuration first. While its local worker is stopped, run `install-push-guard --operator --expected-configuration <identity>` against the configured repository. Use the reviewable configuration identity returned by setup or publisher settings. The command targets the effective repository-owned hooks directory and records the installation in the common Git directory. Repeat with the same installation to verify its files.
+
+The guard requires the corresponding GitFlow receipt and lease successor when a push updates `refs/heads/main`. It chains the existing pre-push hook using its original bytes and arguments. With the recognized default Git LFS hook, a direct metadata-only lease successor skips the LFS call when cached attributes leave its JSON unfiltered. Local protection complements the server's ordinary branch permissions.
+
 ### Keep a separate local main worktree current
 
 Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operator --expected-configuration <identity>` command. Use a separate linked worktree as the controller, with the local game worktree on main. The target must belong to the same Git repository and lie outside the owned publisher workspace. Set this option only when the user authorized local synchronization.
@@ -239,7 +245,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.1",
+  "packageVersion": "0.18.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -1,6 +1,10 @@
-# GitFlow 0.17.1 validation
+# GitFlow 0.18.0 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.17.1 validation
+
+The exact Git-resolved package passed registered Codex path recovery, model configuration, three Edit Mode tests and unsuppressed qualification of 115 Unity assemblies. See the [0.17.1 validation record](History/AIUsabilityValidation-0.17.1.json).
 
 ## GitFlow 0.17.0 validation
 
@@ -128,7 +132,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.1",
+  "packageVersion": "0.18.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

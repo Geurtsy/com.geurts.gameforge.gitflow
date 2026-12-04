@@ -8,7 +8,7 @@ import uuid
 REQUIRED = {'GitFlowQueue.py', 'GitFlowLease.py', 'GitFlowRepair.py', 'GitFlowModels.py',
             'GitFlowUnity.py', 'GitFlowProcess.py', 'GitFlowStorage.py', 'GitFlowCapture.py',
             'GitFlowObserve.py', 'GitFlowPublisher.py', 'GitFlowDeployment.py', 'GitFlowRepairWorkspace.py', 'GitFlowSession.py', 'GitFlowFolderMetadata.py',
-            'GitFlowSceneRecovery.py', 'GitFlowCheckoutSync.py'}
+            'GitFlowSceneRecovery.py', 'GitFlowCheckoutSync.py', 'GitFlowPushGuard.py'}
 
 
 def deploy(q, workspace):
