@@ -22,7 +22,8 @@ COMPATIBLE_SECONDS = frozenset({180, 1800, SECONDS})
 HEARTBEAT = 10
 TRANSPORT_TIMEOUT = 300
 COORDINATION_TIMEOUT = 20
-VERIFICATION_BUDGET = 3 * COORDINATION_TIMEOUT
+RETRIED_REF_READ_TIMEOUT = 45
+VERIFICATION_BUDGET = 90
 RECOVERY_BACKOFF = 10
 ACTIVE = contextvars.ContextVar("integration_lease", default=None)
 OBSERVED = {}
@@ -108,17 +109,17 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
     deadline = time.monotonic() + VERIFICATION_BUDGET
     evidence = dict(expected_child=child, expected_owner=expected_owner, released=released,
                     observations=[], read_failures=[], read_budget_seconds=VERIFICATION_BUDGET, phase="initial_ref")
-    def read(*arguments):
+    def read(*arguments, timeout_limit=COORDINATION_TIMEOUT):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise LeaseError("Lease verification read budget expired")
         evidence['read_command'] = arguments[0]
-        result = transport(q, repo, *arguments, timeout=min(COORDINATION_TIMEOUT, remaining))
+        result = transport(q, repo, *arguments, timeout=min(timeout_limit, remaining))
         if time.monotonic() >= deadline:
             raise LeaseError("Lease verification read budget expired")
         return result
-    def observed():
-        rows = read("ls-remote", remote, q.LOCK).splitlines()
+    def observed(timeout_limit=COORDINATION_TIMEOUT):
+        rows = read("ls-remote", remote, q.LOCK, timeout_limit=timeout_limit).splitlines()
         if not rows:
             value = None
         else:
@@ -130,8 +131,8 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
         return value
     def metadata(oid):
         return validate(json.loads(read("show", oid + ":" + q.REQUEST)))
-    def verify():
-        current = observed()
+    def verify(ref_read_timeout):
+        current = observed(ref_read_timeout)
         evidence["phase"] = "expected_object"
         read("fetch", "--no-write-fetch-head", remote, child)
         read("cat-file", "-e", child + "^{commit}")
@@ -168,7 +169,13 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
     try:
         for attempt in range(2):
             try:
-                result = verify()
+                # A timed-out ref query can use more of the bounded allowance on its one retry.
+                # Fetch limits, local reads, changed-owner checks and every write keep their original bounds.
+                last_failure = evidence['read_failures'][-1] if attempt else None
+                slow_ref = (last_failure is not None and last_failure['command'] == 'ls-remote'
+                            and last_failure['exception_type'] == 'TimeoutExpired')
+                ref_read_timeout = RETRIED_REF_READ_TIMEOUT if slow_ref else COORDINATION_TIMEOUT
+                result = verify(ref_read_timeout)
                 if evidence['read_failures']:
                     q.durable(q.common(repo) / 'gameforge_queue' / ('verification_' + child + '.json'), result)
                 return result

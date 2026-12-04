@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1 — 2026-12-05
+
+- Read request headers in one Git invocation while retaining the small payload groups and checking each payload against its preflight header.
+- Give the one read-only verification retry extra time after a timed-out ref query, within a bounded read budget and with the same exact-owner checks.
+
 ## 0.16.0 — 2026-12-05
 
 - Add a native Unity publisher configuration command for Codex and other agents. The Editor uses the same policy builder, with mandatory compilation, optional required tests and explicitly authorized repair.

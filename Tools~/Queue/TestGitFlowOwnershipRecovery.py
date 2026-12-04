@@ -1,6 +1,7 @@
 """Real-Git verification reads and same-service fenced recovery; no live fault injection."""
 import json
 from pathlib import Path
+import subprocess
 import unittest
 from unittest import mock
 
@@ -36,6 +37,36 @@ class OwnershipAcceptance(unittest.TestCase):
         self.assertEqual(len(proof['read_failures']), 1)
         self.assertEqual(proof['matched'], 'exact_child')
         self.assertEqual(proof['observations'], [owner.oid, owner.oid])
+        owner.close()
+
+    def test_timed_out_ref_retry_can_use_more_of_the_original_budget(self):
+        owner = self.owner()
+        real = leases.transport
+        clock = [0.0]
+        read_limits = []
+        pushes = []
+
+        def slow_ref(api, root, *arguments, **options):
+            if arguments[0] == 'push':
+                pushes.append(arguments)
+            if arguments[0] == 'ls-remote':
+                limit = options['timeout']
+                read_limits.append(limit)
+                elapsed = 35
+                clock[0] += min(elapsed, limit)
+                if elapsed > limit:
+                    raise subprocess.TimeoutExpired('git ls-remote', limit)
+            return real(api, root, *arguments, **options)
+
+        with mock.patch.object(leases.time, 'monotonic', side_effect=lambda: clock[0]), \
+                mock.patch.object(leases, 'transport', side_effect=slow_ref):
+            owner.advance()
+        self.assertEqual(read_limits, [leases.COORDINATION_TIMEOUT, leases.RETRIED_REF_READ_TIMEOUT])
+        self.assertEqual(len(pushes), 1)
+        self.assertLess(clock[0], leases.VERIFICATION_BUDGET)
+        self.assertEqual(owner.verification['matched'], 'exact_child')
+        self.assertEqual(owner.verification['read_failures'][0]['exception_type'], 'TimeoutExpired')
+        self.assertFalse(owner.failure)
         owner.close()
 
     def test_changed_owner_during_read_retry_is_never_accepted(self):
