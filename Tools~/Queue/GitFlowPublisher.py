@@ -26,6 +26,7 @@ def settings(queue, root, remote, active_unity):
         return dict(state='configured', workspace_root=config['workspace_root'], unity=unity,
                     test_filter=tests or '(existing required validation policy)',
                     automatic_repair=config['policy'].get('repair', {}).get('enabled', False),
+                    push_guard_required=config.get('push_guard_required', False),
                     process_health=process_health(queue.read_json(control.with_name('state.json'))) if control.with_name('state.json').exists() else 'not_started',
                     configuration_identity=queue.digest(config), detail='Existing policy retained unchanged.')
     version_file = queue.plain(root / 'ProjectSettings/ProjectVersion.txt')

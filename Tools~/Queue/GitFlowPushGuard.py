@@ -152,6 +152,64 @@ def replace_file(path, content, mode):
     os.replace(temp, path)
 
 
+def hook_locations(q, root, common):
+    hooks = q.plain(q.git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
+    if not hooks.is_relative_to(common) or hooks == common:
+        raise q.QueueError("Select a repository-owned hooks directory for the push guard: " + str(hooks))
+    return hooks, q.plain(hooks / "pre-push"), q.plain(hooks / "pre-push.gitflow-previous"), q.plain(hooks / "gitflow-pre-push.py")
+
+
+def matches(q, path, expected_hash):
+    return (path.is_file() and q.file_digest(path) == expected_hash) if expected_hash is not None else not path.exists()
+
+
+def protection_error(q, cause, *, finish_install=False):
+    error = q.QueueError(cause)
+    next_action = ("Run install-push-guard with the reviewed configuration identity while the publisher is stopped."
+                   if finish_install else "Preserve the hook and its journal for operator review.")
+    error.diagnostic = dict(q.failure_diagnostic(error, "push_guard"), cause_code="push_guard_unverified",
+                            cause=cause, next_action=next_action)
+    return error
+
+
+def planned_wrapper(q, hooks, plan):
+    if not isinstance(plan, dict) or set(plan) != {"schema", "state", "hooks", "helper", "previous", "previous_mode", "default_lfs", "wrapper", "interpreter"}:
+        raise protection_error(q, "The managed hook journal is malformed.")
+    hashes = [plan["wrapper"], plan["helper"]]
+    if plan["previous"] is not None:
+        hashes.append(plan["previous"])
+    if (not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes)
+            or not isinstance(plan["interpreter"], str) or type(plan["default_lfs"]) is not bool):
+        raise protection_error(q, "The managed hook journal is malformed.")
+    wrapper = shell_hook(plan["interpreter"], plan["previous"] is not None, plan["default_lfs"])
+    if (plan["schema"] != 1 or plan["state"] not in {"prepared", "installed"} or plan["hooks"] != str(hooks)
+            or q.digest(wrapper) != plan["wrapper"]):
+        raise protection_error(q, "The effective hook directory or its journal changed.")
+    return wrapper
+
+
+def check_installed(q, hook, prior, helper, plan):
+    if not (matches(q, hook, plan["wrapper"]) and matches(q, helper, plan["helper"])
+            and matches(q, prior, plan["previous"]) and Path(plan["interpreter"]).is_file()):
+        raise protection_error(q, "The installed push guard differs from its journal or its Python is missing.")
+
+
+def require_installed(q, root, configuration):
+    """Check the effective local guard without installing or changing files."""
+    if not configuration.get("push_guard_required"):
+        return
+    common = q.common(root)
+    record = common / "gameforge_queue/push-guard.json"
+    if not record.is_file():
+        raise protection_error(q, "This publisher requires local main protection.", finish_install=True)
+    plan = q.read_json(record)
+    hooks, hook, prior, helper = hook_locations(q, root, common)
+    planned_wrapper(q, hooks, plan)
+    if plan["state"] != "installed":
+        raise protection_error(q, "The local push guard installation is incomplete.", finish_install=True)
+    check_installed(q, hook, prior, helper, plan)
+
+
 def install(q, root, expected):
     """Install one repo-owned wrapper and retain the original hook as its chain."""
     common = q.common(root)
@@ -159,12 +217,7 @@ def install(q, root, expected):
     with q.exclusive(control / "service.lock"), q.exclusive(control / "processor.lock"):
         if q.digest(q.configuration(root)) != expected:
             raise q.QueueError("The reviewed publisher configuration changed before installing the push guard.")
-        hooks = q.plain(q.git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
-        if not hooks.is_relative_to(common) or hooks == common:
-            raise q.QueueError("Select a repository-owned hooks directory before installing the push guard: " + str(hooks))
-        hook = q.plain(hooks / "pre-push")
-        prior = q.plain(hooks / "pre-push.gitflow-previous")
-        helper = q.plain(hooks / "gitflow-pre-push.py")
+        hooks, hook, prior, helper = hook_locations(q, root, common)
         record = control / "push-guard.json"
         content = q.plain(Path(__file__)).read_bytes()
         plan = q.read_json(record) if record.is_file() else None
@@ -180,29 +233,23 @@ def install(q, root, expected):
                         default_lfs=default_lfs, wrapper=q.digest(wrapper), interpreter=sys.executable)
             q.durable(record, plan)
         else:
-            if not isinstance(plan, dict) or set(plan) != {"schema", "state", "hooks", "helper", "previous", "previous_mode", "default_lfs", "wrapper", "interpreter"}:
-                raise q.QueueError("The managed hook journal is malformed; preserve it for review.")
-            wrapper = shell_hook(plan["interpreter"], plan["previous"] is not None, plan["default_lfs"])
-            if (plan.get("schema") != 1 or plan.get("state") not in {"prepared", "installed"} or plan["hooks"] != str(hooks)
-                    or q.digest(content) != plan["helper"] or q.digest(wrapper) != plan["wrapper"]):
-                raise q.QueueError("The managed hook or its journal changed; preserve it for review.")
+            wrapper = planned_wrapper(q, hooks, plan)
+            if plan["state"] == "installed":
+                check_installed(q, hook, prior, helper, plan)
+                return dict(state="already_installed", hook=str(hook), hook_sha256=plan["wrapper"])
+            if q.digest(content) != plan["helper"]:
+                raise q.QueueError("Resume the pending push guard installation with the original runner.")
         current = q.file_digest(hook) if hook.is_file() else None
         if current not in (plan["previous"], plan["wrapper"]):
             raise q.QueueError("The existing pre-push hook changed while protection was being installed.")
-        def matches(path, expected_hash):
-            return (path.is_file() and q.file_digest(path) == expected_hash) if expected_hash is not None else not path.exists()
-        if plan["state"] == "installed":
-            if current != plan["wrapper"] or not matches(helper, plan["helper"]) or not matches(prior, plan["previous"]):
-                raise q.QueueError("The installed push guard differs from its journal; preserve it for review.")
-            return dict(state="already_installed", hook=str(hook), hook_sha256=current)
         hooks.mkdir(parents=True, exist_ok=True)
-        if helper.exists() and not matches(helper, plan["helper"]):
+        if helper.exists() and not matches(q, helper, plan["helper"]):
             raise q.QueueError("The push-guard helper changed during installation.")
         if not helper.exists():
             replace_file(helper, content, 0o644)
         if plan["previous"] is not None and not prior.exists() and current == plan["previous"]:
             replace_file(prior, hook.read_bytes(), plan["previous_mode"])
-        if not matches(prior, plan["previous"]):
+        if not matches(q, prior, plan["previous"]):
             raise q.QueueError("Cannot verify the preserved original pre-push hook.")
         if current != plan["wrapper"]:
             if (q.file_digest(hook) if hook.is_file() else None) != current:

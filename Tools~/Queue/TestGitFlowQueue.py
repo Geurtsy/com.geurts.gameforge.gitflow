@@ -203,7 +203,7 @@ class QueueAcceptance(unittest.TestCase):
         workspace = self.root / 'UnityPublisher'
         filter_value = 'Game.Tests.Saves;Game.Tests.Lobby'
         setup = [*cli, 'configure-unity', '--workspace-root', str(workspace),
-                 '--unity', str(editor), '--test-filter', filter_value]
+                 '--unity', str(editor), '--test-filter', filter_value, '--require-push-guard']
         def configure_with(*flags, expected_code):
             result = subprocess.run([*setup, *flags], cwd=self.root, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, check=False, timeout=45)
@@ -220,6 +220,8 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(config_reply['configuration_identity'], identity)
         self.assertFalse((control / 'state.json').exists())
         self.assertFalse(configured['policy']['repair']['enabled'])
+        self.assertTrue(configured['push_guard_required'])
+        self.assertTrue(settings(queue, fresh, 'origin', str(editor))['push_guard_required'])
         compiler, final = configured['policy']['checks']
         native = str(Path(configured['runner']).with_name('GitFlowUnity.py'))
         self.assertEqual(compiler['kind'], 'compilation')
@@ -236,8 +238,18 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(queue.git(fresh, 'status', '--porcelain', '--untracked-files=all'), '')
         self.assertEqual(configured, queue.read_json(workspace / 'ownership.json'))
 
-        with child_process([*cli, 'serve', '--operator', '--expected-configuration', identity],
-                           cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        serve = [*cli, 'serve', '--operator', '--expected-configuration', identity]
+        unguarded = subprocess.run(serve, cwd=self.root, capture_output=True, check=False, timeout=45)
+        self.assertEqual(unguarded.returncode, 1, (unguarded.stdout, unguarded.stderr))
+        refused = json.loads(unguarded.stdout)
+        self.assertEqual(refused['diagnostic']['cause_code'], 'push_guard_unverified')
+        self.assertIn('install-push-guard', refused['diagnostic']['next_action'])
+        self.assertFalse((control / 'state.json').exists())
+        guard = [*cli, 'install-push-guard', '--operator', '--expected-configuration', identity]
+        self.assertEqual(json.loads(queue.run(guard, self.root))['state'], 'installed')
+        self.assertEqual(queue.digest(queue.configuration(fresh)), identity)
+
+        with child_process(serve, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 if (control / 'state.json').is_file():
@@ -254,6 +266,11 @@ class QueueAcceptance(unittest.TestCase):
             process.communicate(timeout=20)
             self.assertEqual(process.returncode, 0)
         self.assertEqual(queue.read_json(control / 'state.json')['state'], 'stopped')
+        guard_hook = queue.common(fresh) / 'hooks' / 'pre-push'
+        guard_hook.write_bytes(guard_hook.read_bytes() + b'\n# Changed after stop.\n')
+        with self.assertRaisesRegex(queue.QueueError, 'differs from its journal'):
+            queue.resume_service(fresh, identity)
+        self.assertTrue((control / 'stop.json').is_file())
 
     def test_submission_batches_preflight_and_reuses_the_existing_request(self):
         (self.repository / 'feature.txt').write_text('Candidate content\n')

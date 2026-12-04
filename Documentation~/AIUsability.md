@@ -94,11 +94,11 @@ For explicit snapshot-only use, `queue-local-changes --snapshot-only --scope Ass
 
 Use the UI's Auto-fill fields and start processor button for combined confirmed setup/start, and Refresh Queue Panel for all modern pages. Live queue updates is default-off, view-owned and read-only. The shared host's `ExecuteQueueAsync(preferences, new[] { "publisher-settings", "--unity", installedUnity }, cancellation: token)` reads defaults or validates/reuses the existing policy. It performs no setup or launch. New defaults require native zero-warning compilation. Enter the Edit Mode filter selected for the project when functional coverage is required. A supplied filter becomes a required final gate. Existing policies retain all configured checks.
 
-`ConfigureUnityAsync` returns `configuration_identity` after successful new configuration. Existing defaults return that same digest. `StartPublisher(preferences, expectedConfiguration)` is the additive bound-start overload; the original one-argument API remains available. For an existing stopped owner, execute `resume-service --operator --expected-configuration <digest>` before the bound start. Both resume and service startup compare the reviewed identity under the existing exclusive guard; a changed policy preserves the stop marker and cannot start. No runner adoption, legacy migration, model choice or gate reduction is implied. Startup dispatch is not readiness; inspect afterward. Modern `inspect --offset <n> --limit 64` pages expose `coverage.queue_identity`; collect all pages only while that identity agrees, otherwise report partial and refresh again. UI and API use these same commands and guards.
+`ConfigureGuardedUnityAsync` configures the new publisher, returns its `configuration_identity`, and installs local main protection before the Editor can launch it. Existing defaults return the same identity and report whether the configuration requires the guard. Use `InstallPushGuardAsync` to complete an interrupted installation while stopped. For an existing stopped owner, execute `resume-service --operator --expected-configuration <digest>` before `StartPublisher(preferences, expectedConfiguration)`. The service checks the configuration and any required guard under the owner lock. Startup dispatch is not readiness; inspect afterward. Modern `inspect --offset <n> --limit 64` pages expose `coverage.queue_identity`; collect all pages only while that identity agrees, otherwise report partial and refresh again. UI and API use these same commands and guards.
 
 ### Agent setup for a new Unity project
 
-Begin in the intended project root and read the installed Commandments AGENTS.md. If Forge is absent, follow the [Forge setup owner](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsForgeSetupTechnique.md#separate-readiness-and-ownership) for Compatibility, BigBang, God, Commandments and the published GitFlow pin. Obtain approval for installation and publisher startup within the selected project. Resolve the required local dependencies through their owners.
+Begin in the intended Unity project root. If Forge is absent, follow the [Forge setup owner](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsForgeSetupTechnique.md#separate-readiness-and-ownership) for Compatibility, BigBang, God and Commandments. After the separately confirmed Commandments installation, read its `AGENTS.md` and use the released GitFlow pin in the catalogue. Resolve local prerequisites through their owners and verify Unity resolved GitFlow before using its runner. Obtain approval for installation and publisher startup within the selected project.
 
 Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. Existing or legacy queues use their configured owner and recovery workflow.
 
@@ -111,9 +111,12 @@ $settings = $settingsJson | ConvertFrom-Json
 if ($settings.state -ne 'new_publisher') { throw 'Use the existing owner workflow.' }
 
 # Review $settings.workspace_root and $settings.unity before configuring.
-$configJson = & $python $runner --repository $project --remote origin configure-unity --operator --workspace-root $settings.workspace_root --unity $settings.unity
+$configJson = & $python $runner --repository $project --remote origin configure-unity --operator --require-push-guard --workspace-root $settings.workspace_root --unity $settings.unity
 if ($LASTEXITCODE -ne 0) { throw 'Publisher setup did not complete.' }
 $configurationIdentity = ($configJson | ConvertFrom-Json).configuration_identity
+$guardJson = & $python $runner --repository $project --remote origin install-push-guard --operator --expected-configuration $configurationIdentity
+if ($LASTEXITCODE -ne 0) { throw 'Complete local push protection before starting the publisher.' }
+$guardJson | ConvertFrom-Json
 
 # Run this exact invocation under the approved host supervisor.
 & $python $runner --repository $project --remote origin serve --operator --expected-configuration $configurationIdentity
@@ -125,7 +128,7 @@ Run the long-lived `serve` process under the chosen host supervisor, then use th
 
 ### Protect main in the local repository
 
-Complete the initial version seed and publisher configuration first. While its local worker is stopped, run `install-push-guard --operator --expected-configuration <identity>` against the configured repository. Use the reviewable configuration identity returned by setup or publisher settings. The command targets the effective repository-owned hooks directory and records the installation in the common Git directory. Repeat with the same installation to verify its files.
+Complete the initial version seed and publisher configuration first. While its local worker is stopped, select **Install or verify local push guard** or run `install-push-guard --operator --expected-configuration <identity>` using the identity returned by setup or publisher settings. The command targets the effective repository-owned hooks directory and records the installation in the common Git directory. Repeat it to verify the installed files. `--require-push-guard` records the requirement at configuration time. A configured publisher with that requirement checks the journal and hook before starting, resuming, or publishing to main. If setup was interrupted before installation, finish it against the existing configuration identity.
 
 The guard requires the corresponding GitFlow receipt and lease successor when a push updates `refs/heads/main`. It chains the existing pre-push hook using its original bytes and arguments. With the recognized default Git LFS hook, a direct metadata-only lease successor skips the LFS call when cached attributes leave its JSON unfiltered. Local protection complements the server's ordinary branch permissions.
 
@@ -245,7 +248,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.18.0",
+  "packageVersion": "0.19.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

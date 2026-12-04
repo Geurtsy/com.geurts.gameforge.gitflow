@@ -80,10 +80,35 @@ namespace Geurts.GameForge.GitFlow.Editor
         /// <param name="cancellation">Cancellation for the configuration client.</param>
         /// <returns>The configuration response, including its reviewed identity.</returns>
         public Task<JObject> ConfigureUnityAsync(GitFlowPreferences preferences, string workspace, string unity, string testFilter, bool automaticRepair, CancellationToken cancellation = default)
+            => ConfigureUnityAsync(preferences, workspace, unity, testFilter, automaticRepair, false, cancellation);
+
+        /// <summary>Configures a Unity publisher and installs its required local main guard before any launch.</summary>
+        public async Task<JObject> ConfigureGuardedUnityAsync(GitFlowPreferences preferences, string workspace, string unity,
+            string testFilter, bool automaticRepair, CancellationToken cancellation = default)
+        {
+            JObject configured = await ConfigureUnityAsync(preferences, workspace, unity, testFilter, automaticRepair, true, cancellation);
+            await InstallPushGuardAsync(preferences, (string)configured["configuration_identity"], cancellation);
+            configured["state"] = "guarded_publisher_configured";
+            configured["detail"] = "Local main protection is installed. Use Start configured background publisher when ready.";
+            return configured;
+        }
+
+        /// <summary>Installs or verifies local main protection for the exact reviewed configuration while stopped.</summary>
+        public Task<JObject> InstallPushGuardAsync(GitFlowPreferences preferences, string expectedConfiguration, CancellationToken cancellation = default)
+        {
+            if (string.IsNullOrEmpty(expectedConfiguration))
+                throw new InvalidOperationException("Publisher setup returned no configuration identity. Inspect its retained records before continuing.");
+            return ExecuteQueueAsync(preferences, new[] { "install-push-guard", "--operator", "--expected-configuration", expectedConfiguration },
+                cancellation: cancellation);
+        }
+
+        private Task<JObject> ConfigureUnityAsync(GitFlowPreferences preferences, string workspace, string unity,
+            string testFilter, bool automaticRepair, bool requirePushGuard, CancellationToken cancellation)
         {
             if (!File.Exists(unity)) throw new ArgumentException("Select the installed Unity Editor.");
             var arguments = new List<string> { "configure-unity", "--operator", "--workspace-root", workspace, "--unity", unity };
             if (!string.IsNullOrWhiteSpace(testFilter)) arguments.AddRange(new[] { "--test-filter", testFilter });
+            if (requirePushGuard) arguments.Add("--require-push-guard");
             if (automaticRepair) arguments.Add("--enable-repair");
             if (!string.IsNullOrWhiteSpace(preferences.CodexExecutable))
                 arguments.AddRange(new[] { "--codex-executable", preferences.CodexExecutable });
