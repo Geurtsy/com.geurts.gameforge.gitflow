@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.13 — 2026-12-04
+
+- Recover exact Unity-generated metadata for newly added first-party C# scripts before publication, with the full compilation gate on the final candidate.
+- Verify the committed initial version before setting up a fresh Unity publisher and support explicitly selecting a Codex executable and enabling repair on a stopped publisher.
+
 ## 0.14.12 — 2026-12-04
 
 - Reuse the published validation evidence when recording completed synchronization.

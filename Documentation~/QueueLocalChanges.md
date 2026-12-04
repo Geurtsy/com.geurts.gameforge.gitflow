@@ -26,7 +26,8 @@ Use a narrow task folder, such as Assets/MyGame/Enemies, if you are also working
 GitFlow now commits the included saved changes on your current branch before submitting them. Included changes stop appearing as uncommitted; unrelated staged and working edits remain. Configured Git hooks and signing still run. If queue access fails after the commit, it stays saved locally and an unchanged retry reuses it. Earlier committed branch history is also included, so use an appropriate task branch. Advanced callers can explicitly request snapshot-only behavior through the CLI/API.
 
 FIRST-TIME SETUP
-Enable GitFlow in God. In Queue host and local Codex, choose installed Python, this project's repository folder and its existing remote (normally origin). Choose Capture Scope, then Save project and model preferences. You can leave model selection empty for ordinary queue use.
+For a new Forge project, complete the normal BigBang and God setup, then install and enable GitFlow via God. In Queue host and local Codex, choose installed Python, the project's Git repository and its existing remote. Choose a first-party Capture Scope and save preferences. Ordinary queue use requires no model.
+Use Create initial project version record in the active project's GitFlow window. Commit that file with the reviewed initial project source and publish the initial main using the repository's setup procedure. The processor preflight verifies that exact remote version record before offering new publisher setup. It does not create another Git repository, overwrite a version, or change hosting protections.
 
 Your queue operator configures the background program once using Operator - Configure and start publisher. It needs a short new workspace location and the installed Unity Editor. Model discovery is only needed for model features. The queue does not migrate an existing older queue automatically. A start request needs a subsequent status check before it is considered ready.
 
@@ -60,7 +61,7 @@ An ordinary Git push does not add work to the queue automatically. Direct pushes
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.12",
+  "packageVersion": "0.14.13",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

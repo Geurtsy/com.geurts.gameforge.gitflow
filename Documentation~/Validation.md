@@ -1,4 +1,8 @@
-# GitFlow 0.14.12 validation
+# GitFlow 0.14.13 validation
+
+The publisher recovers Unity-created C# metadata for added first-party scripts, checks the exact native bytes, and runs all required validation on the resulting candidate. Focused real-Git cases cover revalidation, the model opt-in and fresh publisher version preflight.
+
+## GitFlow 0.14.12 validation
 
 The loaded GitFlow brick reports its exact Unity package version. The release gate rejects a different version literal.
 
@@ -86,7 +90,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.12",
+  "packageVersion": "0.14.13",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

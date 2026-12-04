@@ -44,8 +44,10 @@ def settings(queue, root, remote, active_unity):
     workspace = queue.plain(Path(root.anchor) / ('gfq' + identity))
     if len(str(workspace)) + 220 > 259 or workspace.exists():
         raise queue.QueueError('The suggested short workspace is unavailable: ' + str(workspace) + '. Choose a new root manually; existing content is preserved.')
+    initial_version = queue.publisher_base(root, remote, 'ProjectSettings/GeurtsGameForgeQueueVersion.txt')
     return dict(state='new_publisher', workspace_root=str(workspace), unity=str(unity), test_filter='',
-                automatic_repair=False, detail='Zero-warning compilation is required. A selected Edit Mode filter adds a required test gate.')
+                initial_version=initial_version, automatic_repair=False,
+                detail='Zero-warning compilation is required. A selected Edit Mode filter adds a required test gate.')
 
 
 def process_health(processor):

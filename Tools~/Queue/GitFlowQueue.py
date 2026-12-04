@@ -476,6 +476,8 @@ def validate_policy(policy):
     repair = policy.get('repair', {})
     if 'native_folder_metadata' in repair and type(repair['native_folder_metadata']) is not bool:
         raise QueueError('native_folder_metadata must be a boolean.')
+    if 'native_script_metadata' in repair and type(repair['native_script_metadata']) is not bool:
+        raise QueueError('native_script_metadata must be a boolean.')
     from GitFlowRepair import conflict_paths
     try:
         conflict_paths(repair)
@@ -487,6 +489,28 @@ def validate_policy(policy):
     from GitFlowLocalUnityPackages import validate as validate_local_unity_packages
     validate_local_unity_packages(sys.modules[__name__], policy)
     return policy
+
+
+def publisher_base(root, remote, version_file):
+    """Verify the committed version seed for an explicitly requested publisher setup."""
+    branches = git(root, 'ls-remote', '--refs', remote, 'refs/heads/main',
+                   'refs/heads/codex/integration-lock', 'refs/heads/codex/queue/*')
+    if any(line.split()[1].startswith('refs/heads/codex/') for line in branches.splitlines()):
+        raise QueueError('A legacy queue exists. Explicit migration is required; a second queue cannot be installed beside it.')
+    main = next((line.split()[0] for line in branches.splitlines() if line.split()[1] == 'refs/heads/main'), None)
+    if not main:
+        raise QueueError('Publish the reviewed initial project commit to remote main before configuring its queue.')
+    commit_objects(root, remote, [main])
+    seed = git(root, 'ls-tree', main, '--', version_file)
+    if not re.fullmatch(r'100644 blob [0-9a-f]{40}\t' + re.escape(version_file), seed):
+        raise QueueError('Remote main must contain an ordinary committed version record at ' + version_file +
+                         '. In Unity, use Create initial project version record before the setup commit.')
+    version = git(root, 'show', main + ':' + version_file).strip()
+    try:
+        next_version(version, 'patch')
+    except QueueError as error:
+        raise QueueError('Set ' + version_file + ' on remote main to a three-part project version.') from error
+    return version
 
 
 def configure(root, remote, workspace_root, policy):
@@ -501,12 +525,7 @@ def configure(root, remote, workspace_root, policy):
     with exclusive(control / 'configuration.lock'):
         if (control / 'configuration.json').exists():
             raise QueueError('This repository already reserves a processor root. Reuse its existing configuration.')
-        if git(root, 'ls-remote', '--refs', remote, 'refs/heads/codex/integration-lock', 'refs/heads/codex/queue/*'):
-            raise QueueError('A legacy queue exists. Explicit migration is required; a second queue cannot be installed beside it.')
-        main = remote_ref(root, remote, 'refs/heads/main')
-        if not main:
-            raise QueueError('Remote main is missing.')
-        next_version(git(root, 'show', main + ':' + policy['version_file']).strip(), 'patch')
+        publisher_base(root, remote, policy['version_file'])
         workspace_root.mkdir()
         from GitFlowDeployment import deploy, bind_native
         deployment = deploy(sys.modules[__name__], workspace_root)
@@ -602,7 +621,7 @@ def set_repair_conflict_paths(root, expected_configuration, paths):
         return dict(state='repair_conflict_scope_updated', paths=paths, configuration_identity=digest(revised))
 
 
-def set_repair_model(root, expected_configuration, model, effort):
+def set_repair_model(root, expected_configuration, model, effort, codex_executable=None, enable_repair=False):
     """Explicit stopped-owner selection; preserve gates, fallback order and original repair clocks."""
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'service.lock'), exclusive(control / 'processor.lock'), exclusive(control / 'configuration.lock'):
@@ -611,16 +630,23 @@ def set_repair_model(root, expected_configuration, model, effort):
             raise QueueError('Configuration changed; review it before selecting repair reasoning.')
         if inspect_owner(root, prior['remote'])['state'] not in {'released', 'not_configured'}:
             raise QueueError('Shared owner must be verifiably released before selecting repair reasoning.')
-        from GitFlowModels import discover
+        from GitFlowModels import discover, executable
         settings = prior['policy'].get('repair', {})
-        if not settings.get('executable'):
-            raise QueueError('Configure an authorized repair executable before selecting its model.')
-        catalogue = discover(settings.get('executable', ''))
+        selected_program = codex_executable if codex_executable is not None else settings.get('executable')
+        if not selected_program:
+            raise QueueError('Supply the installed Codex executable before selecting its repair model.')
+        program = executable(selected_program) if codex_executable is not None else selected_program
+        catalogue = discover(program)
         if catalogue['account_state'] != 'signed_in' or not any(
                 item['model'] == model and effort in item['efforts'] for item in catalogue['models']):
             raise QueueError('Select an available signed-in repair model and reasoning effort; no automatic substitution.')
         revised = json.loads(encoded(prior))
-        revised['policy']['repair'].update(model=model, effort=effort)
+        revised_settings = revised['policy'].setdefault('repair', {})
+        revised_settings.update(model=model, effort=effort)
+        if codex_executable is not None:
+            revised_settings['executable'] = program
+        if enable_repair:
+            revised_settings.update(enabled=True, window_seconds=10800)
         validate_policy(revised['policy'])
         revised.update(policy_hash=digest(revised['policy']), updated_utc=utc())
         journal = control / ('repair_model_' + uuid.uuid4().hex + '.json')
@@ -628,7 +654,8 @@ def set_repair_model(root, expected_configuration, model, effort):
         durable(plain(prior['workspace_root']) / 'ownership.json', revised)
         durable(control / 'configuration.json', revised)
         durable(journal, dict(state='completed', prior=prior, revised=revised))
-        return dict(state='repair_model_updated', model=model, effort=effort, configuration_identity=digest(revised))
+        return dict(state='repair_model_updated', model=model, effort=effort,
+                    automatic_repair=revised_settings.get('enabled') is True, configuration_identity=digest(revised))
 
 
 def set_native_session_outputs(root, expected_configuration, check_name, paths):
@@ -820,7 +847,7 @@ def input_key(workspace, check, policy_hash, environment):
     return digest(dict(objects=objects, check=check, policy=policy_hash, environment=environment))
 
 
-def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache, policy=None):
+def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache, policy=None, base_main=None):
     """Mandatory final gates always run. Specialist reuse requires existing matching bytes."""
     environment = dict(python=sys.version, platform=sys.platform, host=socket.gethostname(),
                        git=git(workspace, '--version'), declared=check.get('environment', {}),
@@ -843,7 +870,7 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
     durable(folder / 'invocation.json', dict(run=identity, candidate=candidate, inputs=key,
             command=arguments, environment=environment, started_utc=started))
     from GitFlowFolderMetadata import prepare, environment as metadata_environment, harvest, Recovered, Blocked
-    metadata_plan = prepare(sys.modules[__name__], workspace, folder, policy)
+    metadata_plan = prepare(sys.modules[__name__], workspace, folder, policy or {}, base_main=base_main)
     try:
         active = leases.ACTIVE.get()
         from GitFlowLocalUnityPackages import inputs
@@ -899,7 +926,7 @@ def next_version(current, size):
     return '.'.join(map(str, numbers))
 
 
-def stamp_version(workspace, policy, version, evidence_root, metadata_callback=None):
+def stamp_version(workspace, policy, version, evidence_root, metadata_callback=None, base_main=None):
     """Generic text-version adapter; native Unity synchronization requires its owning adapter."""
     path = plain(workspace / policy['version_file'])
     old = path.read_bytes()
@@ -911,7 +938,7 @@ def stamp_version(workspace, policy, version, evidence_root, metadata_callback=N
         command = [arg.replace('{repository}', str(workspace)).replace('{version}', version).replace('{evidence}', str(folder)) for arg in policy['native_version_command']]
         from GitFlowFolderMetadata import prepare, environment, harvest
         from GitFlowLocalUnityPackages import inputs
-        plan = prepare(sys.modules[__name__], workspace, folder, policy, policy.get('native_version_outputs', []))
+        plan = prepare(sys.modules[__name__], workspace, folder, policy, policy.get('native_version_outputs', []), base_main)
         native_failure = None
         try:
             with inputs(sys.modules[__name__], workspace, folder, policy, command) as verify_resolution:
@@ -1128,7 +1155,7 @@ def process_once(root, expected_request=None, expected_candidate=None):
             documentation_source = git(workspace, 'rev-parse', 'HEAD')
             while True:
                 try:
-                    stamp_version(workspace, policy, version, evidence_root, metadata_recovered)
+                    stamp_version(workspace, policy, version, evidence_root, metadata_recovered, base_main=main)
                     break
                 except GateFailure as error:
                     documentation_source = None  # A repaired candidate requires normal full validation.
@@ -1152,7 +1179,7 @@ def process_once(root, expected_request=None, expected_candidate=None):
                         if documentation and check.get('code_only', check['kind'] == 'compilation'):
                             result = documentation_gate(workspace, evidence_root, check, candidate, documentation)
                         else:
-                            result = execute_gate(workspace, evidence_root, check, candidate, config['policy_hash'], cache, policy)
+                            result = execute_gate(workspace, evidence_root, check, candidate, config['policy_hash'], cache, policy, base_main=main)
                         checks.append(result)
                         durable(cache_path, cache)
                     break
@@ -1432,6 +1459,8 @@ def main():
     model.add_argument('--expected-configuration', required=True)
     model.add_argument('--model', required=True)
     model.add_argument('--effort', required=True)
+    model.add_argument('--codex-executable', help='Explicitly select an installed Codex executable.')
+    model.add_argument('--enable-repair', action='store_true', help='Explicitly authorize the existing bounded source-repair policy.')
     documentation = subcommands.add_parser('set-documentation-checks')
     documentation.add_argument('--operator', action='store_true', required=True)
     documentation.add_argument('--expected-configuration', required=True)
@@ -1475,7 +1504,8 @@ def main():
     elif arguments.command == 'resume-service':
         result = resume_service(root, arguments.expected_configuration)
     elif arguments.command == 'set-repair-model':
-        result = set_repair_model(root, arguments.expected_configuration, arguments.model, arguments.effort)
+        result = set_repair_model(root, arguments.expected_configuration, arguments.model, arguments.effort,
+                                  arguments.codex_executable, arguments.enable_repair)
     elif arguments.command == 'set-documentation-checks':
         result = set_documentation_checks(root, arguments.expected_configuration, arguments.check)
     elif arguments.command == 'set-local-unity-packages':
