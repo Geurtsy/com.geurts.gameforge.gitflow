@@ -1,0 +1,6 @@
+test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication (TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 83.662s
+
+OK

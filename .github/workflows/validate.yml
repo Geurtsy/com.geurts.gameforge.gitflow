@@ -25,10 +25,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
-      - name: Validate first-time Unity publisher setup
+      - name: Validate first-time Unity publisher setup and main protection
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication
       - name: Validate guarded priority processing
         working-directory: Tools~/Queue
         shell: pwsh
