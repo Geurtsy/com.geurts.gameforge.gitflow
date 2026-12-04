@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow",
+  "packageVersion": "0.14.11",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-04T00:33:30.330596+00:00",
+  "documentationAuthorityCommit": "16196c41c842a5f73bc6bf2119e8941256e6886b",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "390c061b8b6f741a4959cce44055d91ad7922956",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.11",
+      "source": "git",
+      "commit": "390c061b8b6f741a4959cce44055d91ad7922956",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#390c061b8b6f741a4959cce44055d91ad7922956"
+    },
+    {
+      "packageId": "com.geurts.gameforge.angels",
+      "version": "0.12.15",
+      "source": "git",
+      "commit": "dab2459667c0c3580f85bbccdb1e7947edd344d5",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#dab2459667c0c3580f85bbccdb1e7947edd344d5"
+    },
+    {
+      "packageId": "com.geurts.gameforge.archangels",
+      "version": "0.1.2",
+      "source": "git",
+      "commit": "aa943d04ac852436d8f2d78ac151b4356dcd5cfa",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#aa943d04ac852436d8f2d78ac151b4356dcd5cfa"
+    },
+    {
+      "packageId": "com.geurts.gameforge.audio",
+      "version": "0.9.21",
+      "source": "git",
+      "commit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#57b7e655bd25218fe6d72c70d5d60e9c42acc8f0"
+    },
+    {
+      "packageId": "com.geurts.gameforge.bigbang",
+      "version": "0.9.7",
+      "source": "git",
+      "commit": "44729dd7ab868e8db81698fa603844f7dffa701c",
+      "gitUrl": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#44729dd7ab868e8db81698fa603844f7dffa701c"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.6",
+      "source": "git",
+      "commit": "131fa849f3e670d3be4af294632be193534df047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047"
+    },
+    {
+      "packageId": "com.geurts.gameforge.diagnostics",
+      "version": "0.11.22",
+      "source": "git",
+      "commit": "efc8a7755d39cdbe3dd9af7d2316928c60832a7e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#efc8a7755d39cdbe3dd9af7d2316928c60832a7e"
+    },
+    {
+      "packageId": "com.geurts.gameforge.documentation",
+      "version": "0.16.4",
+      "source": "git",
+      "commit": "f308894a3e8b1523386565d5d174e82ffc5c4a22",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#f308894a3e8b1523386565d5d174e82ffc5c4a22"
+    },
+    {
+      "packageId": "com.geurts.gameforge.gitlfs",
+      "version": "0.1.3",
+      "source": "git",
+      "commit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#501ea61b1b20700219b6c4ed70550710cbad7c14"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.5",
+      "source": "git",
+      "commit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#89d4a4b3a9f788e650a0e6519c9ba24cd3815126"
+    },
+    {
+      "packageId": "com.geurts.gameforge.multiplayer",
+      "version": "0.7.0",
+      "source": "git",
+      "commit": "35893dcaecc7dde37989b35aa7af20789d534e23",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#35893dcaecc7dde37989b35aa7af20789d534e23"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.9",
+      "source": "git",
+      "commit": "63306392db1d282307ee90db9f5e6d75a3ee470e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#63306392db1d282307ee90db9f5e6d75a3ee470e"
+    },
+    {
+      "packageId": "com.geurts.gameforge.saveload",
+      "version": "0.6.13",
+      "source": "git",
+      "commit": "4e44f72bf4640e76257b21a62bdeb5520297f590",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#4e44f72bf4640e76257b21a62bdeb5520297f590"
+    },
+    {
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "version": "0.7.16",
+      "source": "git",
+      "commit": "6a05ff6a67c95c5170769930a10234aa501a3c2e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#6a05ff6a67c95c5170769930a10234aa501a3c2e"
+    },
+    {
+      "packageId": "com.geurts.gameforge.settings",
+      "version": "0.9.11",
+      "source": "git",
+      "commit": "d4dd0711267b2298d55dbce973090e3facc267cf",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4dd0711267b2298d55dbce973090e3facc267cf"
+    },
+    {
+      "packageId": "com.geurts.gameforge.steam",
+      "version": "0.6.5",
+      "source": "git",
+      "commit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#e8ad8e2d3d578cd40616c0c0c2b01bee258a900a"
+    },
+    {
+      "packageId": "com.geurts.gameforge.userinterface",
+      "version": "0.15.11",
+      "source": "git",
+      "commit": "81951aefec5360d8568a0afbf748ea9e1560c354",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#81951aefec5360d8568a0afbf748ea9e1560c354"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.firstgeargames.fishnet": "4.7.3-geurts.1",
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
+    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
+    "com.unity.shadergraph": "17.6.1-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.BrickReportsItsResolvedPackageVersion",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [],
+  "testResult": "Documentation~/Evidence/0.14.11/Native.xml",
+  "queueAcceptance": {
+    "passed": 1,
+    "failed": 0,
+    "report": "Documentation~/Evidence/0.14.11/QueueAcceptance.log",
+    "testedSourceCommit": "390c061b8b6f741a4959cce44055d91ad7922956",
+    "scope": "CLI read-only pagination and refusal of changed review state in a disposable Git repository."
+  },
+  "compilerGate": {
+    "status": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "report": "Documentation~/Evidence/0.14.11/Compiler.json"
+  },
+  "compilerQualification": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.11/CompilerQualification.json"
+  },
+  "registeredVersionAudit": {
+    "report": "Documentation~/Evidence/0.14.11/RegisteredVersions.json",
+    "probeSource": "Documentation~/Evidence/0.14.11/InstalledBrickVersionProbe.cs.txt",
+    "installedPackages": 17,
+    "registeredBricks": 14,
+    "fixtureCommandmentsCommit": "16196c41c842a5f73bc6bf2119e8941256e6886b",
+    "scope": "Exact Commandments catalogue cohort with the GitFlow candidate replacing the published pin. Compares the actual registered Editor instances to Unity Git package metadata."
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.10.json",
+  "limits": [
+    "Windows Editor compile, native registry parity and disposable read-only Git CLI. Live publishers, consumer installation and player builds were outside scope."
+  ]
+}

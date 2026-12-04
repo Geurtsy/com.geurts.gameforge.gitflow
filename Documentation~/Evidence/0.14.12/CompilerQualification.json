@@ -1,0 +1,18 @@
+{
+  "run": "17057d1c89c64572892be9bb1e625358",
+  "candidate": "fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b",
+  "status": "passed",
+  "diagnostic_policy_version": "native-default-diagnostics-v1",
+  "assemblies": 115,
+  "diagnostics": 0,
+  "inputs_unchanged": true,
+  "policy_copies_unchanged": true,
+  "qualifier_observation": {
+    "modified_ns": 1796364523227430800,
+    "size": 14963,
+    "unchanged": true
+  },
+  "duration_seconds": 62.03997390001314,
+  "parallel_workers": 4,
+  "unity": "6000.6.10f1"
+}

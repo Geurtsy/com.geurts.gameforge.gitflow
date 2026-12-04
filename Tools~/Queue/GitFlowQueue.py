@@ -1211,7 +1211,8 @@ def process_once(root, expected_request=None, expected_candidate=None):
             if isinstance(value.get('diagnostic'), dict):
                 value['diagnostic'] = dict(value['diagnostic'], state='resolved')
             stage = 'receipt_publication'
-            publish_record(root, remote, lease, previous, reference, value, artifacts)
+            # The verified published commit already owns these evidence blobs.
+            publish_record(root, remote, lease, previous, reference, value)
             update_state(root, state='integrated', request=value['id'])
             return value
         except Exception as error:
