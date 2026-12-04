@@ -189,7 +189,7 @@ No application-imposed byte limits apply to repair files, diagnostics/logs, mode
 
 The original three-hour start and all attempts survive restart, adoption and model changes. There is no three-no-progress-attempt cutoff and no ten-minute model-call ceiling; each call receives only the remaining overall budget. Previous failures/review reasons are supplied to later attempts. A reply or review after the deadline cannot be applied. Explicit unavailable access/project decisions, uncertain interrupted application, ownership loss and failed independent gates remain blockers. Known model/review failures preserve the unchanged candidate and isolated artifacts for a reviewed continuation.
 
-Configured model/effort remains primary. An optional repair.fallbacks array of {model, effort} objects permits an ordered alternative when the primary selection is absent from the signed-in local catalogue; actual selection is recorded. No unconfigured model is silently selected. Local Codex owns sign-in. Environment API keys are not passed; apps/plugins/hooks, subagents, memories and desktop/image tools are disabled to keep work inside the project and preserve the no-visual/background boundary. No approval dialogs or desktop input are requested.
+Configured model/effort remains primary. On Windows, select the installed Microsoft Store Codex executable and explicitly choose `--follow-codex-desktop` with `configure-unity` or the stopped-owner `set-repair-model` command. If an app update removes that path, GitFlow resolves one current registration of the same Codex package family and architecture from the same WindowsApps root and rechecks the selected model and effort. Use `set-repair-model --pin-codex-executable` to keep the exact selected executable path, or supply a new exact executable without the follow option. Missing or ambiguous registrations keep the request recoverable and stop before inference. The original repair deadline includes executable discovery. An optional repair.fallbacks array of {model, effort} objects permits an ordered alternative when the primary selection is absent from the signed-in local catalogue; actual selection is recorded. No unconfigured model is silently selected. Local Codex owns sign-in. Environment API keys are not passed; apps/plugins/hooks, subagents, memories and desktop/image tools are disabled to keep work inside the project and preserve the no-visual/background boundary. No approval dialogs or desktop input are requested.
 
 Find Python and Codex executables and DiscoverModelsAsync retain their local discovery behavior. DiagnoseAsync remains a separately authorized read-only proposal API; discovery alone does not prove inference access. Repair/source acceptance uses controlled transports, not a claim that live paid inference or a game has passed.
 
@@ -239,7 +239,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.0",
+  "packageVersion": "0.17.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

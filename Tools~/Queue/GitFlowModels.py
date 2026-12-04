@@ -6,7 +6,8 @@ configuration, starts a queue, writes source or permits model tools.
 import argparse
 import json
 import os
-from pathlib import Path
+import re
+from pathlib import Path, PureWindowsPath
 import queue
 import subprocess
 import sys
@@ -29,6 +30,72 @@ def executable(path):
     if not path.is_file() or os.name == 'nt' and path.suffix.casefold() != '.exe':
         raise QueueError('Select the installed native Codex executable; shell wrappers are unsupported.')
     return str(path)
+
+
+DESKTOP_PACKAGE = re.compile(r'OpenAI\.Codex_\d+\.\d+\.\d+\.\d+_(x64|arm64)__2p2nqsd0c76g0', re.IGNORECASE)
+DESKTOP_FAMILY = 'OpenAI.Codex_2p2nqsd0c76g0'
+DESKTOP_LOCATION = ('app', 'resources', 'codex.exe')
+
+
+def desktop_package_identity(program):
+    path = PureWindowsPath(program)
+    package = path.parents[2] if len(path.parents) > 2 else None
+    if (not path.is_absolute() or tuple(part.casefold() for part in path.parts[-3:]) != DESKTOP_LOCATION
+            or package is None or package.parent.name.casefold() != 'windowsapps'):
+        return None
+    match = DESKTOP_PACKAGE.fullmatch(package.name)
+    return (package, match[1].casefold()) if match else None
+
+
+def registered_desktop_packages():
+    if os.name != 'nt':
+        raise QueueError('Registered Codex desktop recovery requires Windows.')
+    script = (
+        '$ErrorActionPreference = "Stop"; [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
+        '$items = @(Get-AppxPackage -Name "OpenAI.Codex" | Select-Object Name, '
+        'PackageFullName, PackageFamilyName, InstallLocation); '
+        'ConvertTo-Json -InputObject $items -Compress'
+    )
+    try:
+        result = process_run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, **console_options())
+        packages = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        raise QueueError('The registered Codex desktop package could not be verified.') from error
+    if not isinstance(packages, list):
+        raise QueueError('The registered Codex desktop package could not be verified.')
+    return packages
+
+
+def repair_executable(settings):
+    program = settings['executable']
+    if settings.get('follow_codex_desktop') is not True:
+        return executable(program)
+    original = desktop_package_identity(program)
+    if original is None:
+        raise QueueError('Desktop recovery requires the configured Microsoft Store Codex executable.')
+    try:
+        return executable(program)
+    except FileNotFoundError:
+        pass
+    original_package, architecture = original
+    candidates = set()
+    for row in registered_desktop_packages():
+        if not isinstance(row, dict) or row.get('Name') != 'OpenAI.Codex' or row.get('PackageFamilyName') != DESKTOP_FAMILY:
+            continue
+        location = row.get('InstallLocation')
+        if not isinstance(location, str) or not location:
+            continue
+        package = PureWindowsPath(location)
+        target = package.joinpath(*DESKTOP_LOCATION)
+        identity = desktop_package_identity(target)
+        if (identity != (package, architecture) or package.parent != original_package.parent
+                or row.get('PackageFullName') != package.name):
+            continue
+        candidates.add(str(target))
+    if len(candidates) != 1:
+        raise QueueError('The selected Codex desktop package is missing or has ambiguous registration.')
+    return executable(candidates.pop())
 
 
 class Connection:
@@ -174,7 +241,9 @@ def repair_project(settings, context, workspace, evidence, maximum_seconds, revi
     """Use normal file/shell tools in an isolated copy; a separate read-only pass reviews its diff."""
     if maximum_seconds <= 0:
         raise QueueError('The original repair budget is exhausted.')
-    catalogue = discover(settings['executable'])
+    deadline = time.monotonic() + maximum_seconds
+    program = repair_executable(settings)
+    catalogue = discover(program)
     choices = [dict(model=settings['model'], effort=settings['effort']), *settings.get('fallbacks', [])]
     selected = None
     if catalogue['account_state'] == 'signed_in':
@@ -192,7 +261,7 @@ def repair_project(settings, context, workspace, evidence, maximum_seconds, revi
                                       summary=dict(type='string'), limitations=dict(type='string')))
     schema.write_text(json.dumps(dict(type='object', additionalProperties=False,
                                      required=list(properties), properties=properties)), encoding='utf-8')
-    arguments = [executable(settings['executable']), 'exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
+    arguments = [program, 'exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
                  '--skip-git-repo-check', '--sandbox', 'read-only' if review else 'workspace-write',
                  '--color', 'never', '--model', selected['model'],
                  '-c', 'model_reasoning_effort=' + json.dumps(selected['effort']),
@@ -244,10 +313,13 @@ def repair_project(settings, context, workspace, evidence, maximum_seconds, revi
     prompt = common + instruction + '\n\n' + encoded(context)
     from GitFlowLease import ACTIVE
     owner = ACTIVE.get()
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        raise QueueError('The original repair budget is exhausted before the model invocation.')
     with (evidence / (phase + '-process.log')).open('xb') as log:
         try:
             result = process_run(arguments, cwd=workspace, env=environment(), input=prompt.encode('utf-8'),
-                                 stdout=log, stderr=log, timeout=maximum_seconds, cancelled=owner.stop if owner else None, **console_options())
+                                 stdout=log, stderr=log, timeout=seconds, cancelled=owner.stop if owner else None, **console_options())
         except subprocess.TimeoutExpired as error:
             raise QueueError('The original repair budget expired; isolated artifacts retained without application.') from error
     if result.returncode or not output.is_file():
@@ -256,7 +328,7 @@ def repair_project(settings, context, workspace, evidence, maximum_seconds, revi
     if set(proposal) != set(properties) or any(not isinstance(proposal[name], bool if name == 'approved' else str) for name in properties):
         raise QueueError('Local Codex returned a malformed ' + phase + ' report; candidate retained.')
     return dict(schema=1, model=selected['model'], effort=selected['effort'], model_invoked=True,
-                applied=False, proposal=proposal)
+                applied=False, proposal=proposal, executable=program)
 
 
 if __name__ == '__main__':

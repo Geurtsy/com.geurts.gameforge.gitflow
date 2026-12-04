@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 — 5 December 2026
+
+- Let an explicitly configured publisher recover a vanished Codex desktop executable from the same registered Windows package while retaining its selected model and repair budget.
+
 ## 0.17.0 — 2026-12-05
 
 - Keep a selected local main worktree current from verified integrations while preserving unrelated local changes.

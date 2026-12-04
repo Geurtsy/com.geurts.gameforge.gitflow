@@ -479,6 +479,12 @@ def validate_policy(policy):
     repair = policy.get('repair', {})
     if 'native_folder_metadata' in repair and type(repair['native_folder_metadata']) is not bool:
         raise QueueError('native_folder_metadata must be a boolean.')
+    if 'follow_codex_desktop' in repair and type(repair['follow_codex_desktop']) is not bool:
+        raise QueueError('follow_codex_desktop must be a reviewed boolean.')
+    if repair.get('follow_codex_desktop'):
+        from GitFlowModels import desktop_package_identity
+        if not isinstance(repair.get('executable'), str) or desktop_package_identity(repair['executable']) is None:
+            raise QueueError('Desktop recovery requires the configured Microsoft Store Codex executable.')
     if 'native_script_metadata' in repair and type(repair['native_script_metadata']) is not bool:
         raise QueueError('native_script_metadata must be a boolean.')
     from GitFlowRepair import conflict_paths
@@ -624,7 +630,7 @@ def set_repair_conflict_paths(root, expected_configuration, paths):
         return dict(state='repair_conflict_scope_updated', paths=paths, configuration_identity=digest(revised))
 
 
-def set_repair_model(root, expected_configuration, model, effort, codex_executable=None, enable_repair=False):
+def set_repair_model(root, expected_configuration, model, effort, codex_executable=None, enable_repair=False, follow_codex_desktop=None):
     """Explicit stopped-owner selection; preserve gates, fallback order and original repair clocks."""
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'service.lock'), exclusive(control / 'processor.lock'), exclusive(control / 'configuration.lock'):
@@ -633,12 +639,19 @@ def set_repair_model(root, expected_configuration, model, effort, codex_executab
             raise QueueError('Configuration changed; review it before selecting repair reasoning.')
         if inspect_owner(root, prior['remote'])['state'] not in {'released', 'not_configured'}:
             raise QueueError('Shared owner must be verifiably released before selecting repair reasoning.')
-        from GitFlowModels import discover, executable
+        from GitFlowModels import desktop_package_identity, discover, executable, repair_executable
         settings = prior['policy'].get('repair', {})
         selected_program = codex_executable if codex_executable is not None else settings.get('executable')
         if not selected_program:
             raise QueueError('Supply the installed Codex executable before selecting its repair model.')
-        program = executable(selected_program) if codex_executable is not None else selected_program
+        if follow_codex_desktop is None:
+            follow_codex_desktop = codex_executable is None and settings.get('follow_codex_desktop') is True
+        if follow_codex_desktop and desktop_package_identity(selected_program) is None:
+            raise QueueError('Select the installed Microsoft Store Codex executable before enabling desktop recovery.')
+        if follow_codex_desktop:
+            program = repair_executable(dict(executable=selected_program, follow_codex_desktop=True))
+        else:
+            program = executable(selected_program) if codex_executable is not None else selected_program
         catalogue = discover(program)
         if catalogue['account_state'] != 'signed_in' or not any(
                 item['model'] == model and effort in item['efforts'] for item in catalogue['models']):
@@ -646,8 +659,12 @@ def set_repair_model(root, expected_configuration, model, effort, codex_executab
         revised = json.loads(encoded(prior))
         revised_settings = revised['policy'].setdefault('repair', {})
         revised_settings.update(model=model, effort=effort)
-        if codex_executable is not None:
+        if codex_executable is not None or follow_codex_desktop:
             revised_settings['executable'] = program
+        if follow_codex_desktop:
+            revised_settings['follow_codex_desktop'] = True
+        else:
+            revised_settings.pop('follow_codex_desktop', None)
         if enable_repair:
             revised_settings.update(enabled=True, window_seconds=10800)
         validate_policy(revised['policy'])
@@ -1507,6 +1524,8 @@ def main():
     unity_setup.add_argument('--test-filter', default='')
     unity_setup.add_argument('--enable-repair', action='store_true')
     unity_setup.add_argument('--codex-executable', default='')
+    unity_setup.add_argument('--follow-codex-desktop', action='store_true',
+                             help='Recover a missing selected Microsoft Store Codex executable from matching local registration.')
     unity_setup.add_argument('--model', default='')
     unity_setup.add_argument('--effort', default='')
     processing = subcommands.add_parser('process')
@@ -1546,6 +1565,11 @@ def main():
     model.add_argument('--effort', required=True)
     model.add_argument('--codex-executable', help='Explicitly select an installed Codex executable.')
     model.add_argument('--enable-repair', action='store_true', help='Explicitly authorize the existing bounded source-repair policy.')
+    codex_selection = model.add_mutually_exclusive_group()
+    codex_selection.add_argument('--follow-codex-desktop', action='store_true', default=None,
+                                 help='Follow updates to the configured Microsoft Store Codex package.')
+    codex_selection.add_argument('--pin-codex-executable', dest='follow_codex_desktop', action='store_false',
+                                 help='Require the configured exact executable path.')
     documentation = subcommands.add_parser('set-documentation-checks')
     documentation.add_argument('--operator', action='store_true', required=True)
     documentation.add_argument('--expected-configuration', required=True)
@@ -1578,6 +1602,8 @@ def main():
         from GitFlowPublisher import unity_policy
         repair = dict(enabled=arguments.enable_repair, window_seconds=10800,
                       executable=arguments.codex_executable, model=arguments.model, effort=arguments.effort)
+        if arguments.follow_codex_desktop:
+            repair['follow_codex_desktop'] = True
         policy = unity_policy(sys.modules[__name__], root, arguments.unity, arguments.test_filter, repair)
         result = configure(root, arguments.remote, arguments.workspace_root, policy)
         result = dict(result, configuration_identity=digest(result))
@@ -1614,7 +1640,7 @@ def main():
         result = resume_service(root, arguments.expected_configuration)
     elif arguments.command == 'set-repair-model':
         result = set_repair_model(root, arguments.expected_configuration, arguments.model, arguments.effort,
-                                  arguments.codex_executable, arguments.enable_repair)
+                                  arguments.codex_executable, arguments.enable_repair, arguments.follow_codex_desktop)
     elif arguments.command == 'set-documentation-checks':
         result = set_documentation_checks(root, arguments.expected_configuration, arguments.check)
     elif arguments.command == 'set-local-unity-packages':

@@ -12,6 +12,48 @@ import GitFlowModels as models
 import TestGitFlowQueue as fixtures
 
 
+
+class CodexDesktopRecovery(unittest.TestCase):
+    old = r"C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\codex.exe"
+    package = "OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0"
+    location = r"C:\Program Files\WindowsApps" + "\\" + package
+    replacement = location + r"\app\resources\codex.exe"
+
+    def test_installed_path_stays_exact_and_pinning_never_discovers_a_replacement(self):
+        with mock.patch.object(models, 'executable', return_value=self.old) as exact, \
+                mock.patch.object(models, 'registered_desktop_packages') as registry:
+            self.assertEqual(models.repair_executable(dict(executable=self.old, follow_codex_desktop=True)), self.old)
+            registry.assert_not_called()
+            exact.side_effect = FileNotFoundError(self.old)
+            with self.assertRaises(FileNotFoundError):
+                models.repair_executable(dict(executable=self.old))
+            registry.assert_not_called()
+
+    def test_missing_desktop_rebinds_to_exact_registered_family_and_architecture(self):
+        registered = dict(Name="OpenAI.Codex", PackageFullName=self.package,
+                          PackageFamilyName=models.DESKTOP_FAMILY, InstallLocation=self.location)
+        alien = dict(registered, PackageFamilyName="OpenAI.Codex_alien")
+        with mock.patch.object(models, 'registered_desktop_packages', return_value=[alien, registered]), \
+                mock.patch.object(models, 'executable', side_effect=[FileNotFoundError(self.old), self.replacement]) as inspect:
+            self.assertEqual(models.repair_executable(dict(executable=self.old, follow_codex_desktop=True)), self.replacement)
+            self.assertEqual(inspect.call_args_list, [mock.call(self.old), mock.call(self.replacement)])
+
+    def test_other_windowsapps_root_or_ambiguous_registration_fails_closed(self):
+        registered = dict(Name="OpenAI.Codex", PackageFullName=self.package,
+                          PackageFamilyName=models.DESKTOP_FAMILY, InstallLocation=self.location)
+        external = dict(registered, InstallLocation=r"D:\WindowsApps" + "\\" + self.package)
+        extra_name = self.package.replace("26.1123.13983.0", "26.1124.100.0")
+        extra = dict(registered, PackageFullName=extra_name, InstallLocation=self.location.replace(self.package, extra_name))
+        with mock.patch.object(models, 'executable', side_effect=FileNotFoundError(self.old)) as inspect, \
+                mock.patch.object(models, 'registered_desktop_packages', return_value=[external]) as registry:
+            with self.assertRaisesRegex(queue.QueueError, 'missing or has ambiguous registration'):
+                models.repair_executable(dict(executable=self.old, follow_codex_desktop=True))
+            registry.return_value = [registered, extra]
+            with self.assertRaisesRegex(queue.QueueError, 'missing or has ambiguous registration'):
+                models.repair_executable(dict(executable=self.old, follow_codex_desktop=True))
+            self.assertEqual(inspect.call_count, 2)
+
+
 class ProjectRepairAcceptance(unittest.TestCase):
     setUp = fixtures.QueueAcceptance.setUp
     tearDown = fixtures.QueueAcceptance.tearDown
