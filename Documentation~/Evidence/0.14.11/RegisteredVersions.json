@@ -1,0 +1,123 @@
+{
+    "packages": [
+        {
+            "identity": "com.geurts.gameforge.angels",
+            "packageVersion": "0.12.15",
+            "gitCommit": "dab2459667c0c3580f85bbccdb1e7947edd344d5",
+            "registeredVersion": "0.12.15",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.archangels",
+            "packageVersion": "0.1.2",
+            "gitCommit": "aa943d04ac852436d8f2d78ac151b4356dcd5cfa",
+            "registeredVersion": "0.1.2",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.audio",
+            "packageVersion": "0.9.21",
+            "gitCommit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
+            "registeredVersion": "0.9.21",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.bigbang",
+            "packageVersion": "0.9.7",
+            "gitCommit": "44729dd7ab868e8db81698fa603844f7dffa701c",
+            "registeredVersion": "",
+            "independent": true
+        },
+        {
+            "identity": "com.geurts.gameforge.compatibility",
+            "packageVersion": "0.6.6",
+            "gitCommit": "131fa849f3e670d3be4af294632be193534df047",
+            "registeredVersion": "",
+            "independent": true
+        },
+        {
+            "identity": "com.geurts.gameforge.diagnostics",
+            "packageVersion": "0.11.22",
+            "gitCommit": "efc8a7755d39cdbe3dd9af7d2316928c60832a7e",
+            "registeredVersion": "0.11.22",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.documentation",
+            "packageVersion": "0.16.4",
+            "gitCommit": "f308894a3e8b1523386565d5d174e82ffc5c4a22",
+            "registeredVersion": "",
+            "independent": true
+        },
+        {
+            "identity": "com.geurts.gameforge.gitflow",
+            "packageVersion": "0.14.11",
+            "gitCommit": "390c061b8b6f741a4959cce44055d91ad7922956",
+            "registeredVersion": "0.14.11",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.gitlfs",
+            "packageVersion": "0.1.3",
+            "gitCommit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
+            "registeredVersion": "0.1.3",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.god",
+            "packageVersion": "0.50.5",
+            "gitCommit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
+            "registeredVersion": "0.50.5",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.multiplayer",
+            "packageVersion": "0.7.0",
+            "gitCommit": "35893dcaecc7dde37989b35aa7af20789d534e23",
+            "registeredVersion": "0.7.0",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.objectpooling",
+            "packageVersion": "0.9.9",
+            "gitCommit": "63306392db1d282307ee90db9f5e6d75a3ee470e",
+            "registeredVersion": "0.9.9",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.saveload",
+            "packageVersion": "0.6.13",
+            "gitCommit": "4e44f72bf4640e76257b21a62bdeb5520297f590",
+            "registeredVersion": "0.6.13",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.sceneloading",
+            "packageVersion": "0.7.16",
+            "gitCommit": "6a05ff6a67c95c5170769930a10234aa501a3c2e",
+            "registeredVersion": "0.7.16",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.settings",
+            "packageVersion": "0.9.11",
+            "gitCommit": "d4dd0711267b2298d55dbce973090e3facc267cf",
+            "registeredVersion": "0.9.11",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.steam",
+            "packageVersion": "0.6.5",
+            "gitCommit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
+            "registeredVersion": "0.6.5",
+            "independent": false
+        },
+        {
+            "identity": "com.geurts.gameforge.userinterface",
+            "packageVersion": "0.15.11",
+            "gitCommit": "81951aefec5360d8568a0afbf748ea9e1560c354",
+            "registeredVersion": "0.15.11",
+            "independent": false
+        }
+    ]
+}
