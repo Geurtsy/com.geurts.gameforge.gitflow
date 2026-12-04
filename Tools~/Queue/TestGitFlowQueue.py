@@ -82,8 +82,8 @@ class QueueAcceptance(unittest.TestCase):
         config = queue.configuration(self.repository)
         process = queue.process_once
 
-        def process_and_stop(root):
-            result = process(root)
+        def process_and_stop(root, **options):
+            result = process(root, **options)
             queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA))
             return result
 
@@ -1168,6 +1168,38 @@ class ReferenceReadAcceptance(unittest.TestCase):
             with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
                 queue.read_requests(self.writer, [*requests, '0' * 40])
         self.assertEqual([call.args[0][-1] for call in commands.call_args_list], ['--batch-check'])
+
+    def test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip(self):
+        terminal, withdrawn, active = self.records(3)
+        integrated = {}
+        expected_integrated = {}
+        pushes = []
+        for original, record in (terminal, withdrawn):
+            reference = queue.PREFIX + record['id']
+            identity = queue.object_commit(self.writer, original, dict(record, state='integrated'), 'Integrated')
+            expected_integrated[reference] = identity
+            pushes.append(identity + ':' + reference)
+        queue.git(self.writer, 'push', '--atomic', 'origin', *pushes)
+        pending = queue.pending_requests(self.reader, 'origin', integrated)
+        self.assertEqual([value for _, _, value in pending], [active[1]])
+        self.assertEqual(integrated, expected_integrated)
+
+        with mock.patch.object(queue, 'read_requests', wraps=queue.read_requests) as reads, \
+                mock.patch.object(queue, 'run', wraps=queue.run) as commands:
+            self.assertEqual(queue.pending_requests(self.reader, 'origin', integrated), pending)
+        reads.assert_called_once_with(self.reader, [active[0]])
+        self.assertEqual(sum(call.args[0][1] == 'ls-remote' for call in commands.call_args_list), 1)
+
+        first_ref, removed_ref = (queue.PREFIX + record['id'] for _, record in (terminal, withdrawn))
+        first_old = integrated[first_ref]
+        blocked = dict(terminal[1], state='blocked')
+        moved = queue.object_commit(self.writer, first_old, blocked, 'Same request is blocked')
+        queue.git(self.writer, 'push', '--atomic', 'origin', moved + ':' + first_ref, ':' + removed_ref)
+        queue.commit_objects(self.reader, 'origin', [moved])
+        queue.git(self.reader, 'replace', moved, first_old)
+        self.assertEqual([value for _, _, value in queue.pending_requests(self.reader, 'origin', integrated)],
+                         [active[1], blocked])
+        self.assertEqual(integrated, {})
 
     def test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs(self):
         records = self.records(18)  # Cross a native blob-batch boundary.

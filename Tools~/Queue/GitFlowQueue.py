@@ -263,7 +263,8 @@ def commit_objects(root, remote, identities):
     supplied = ('\n'.join(identities) + '\n').encode('ascii')
 
     def missing_objects():
-        rows = run(['git', 'cat-file', '--batch-check'], root, data=supplied).decode('ascii').splitlines()
+        rows = run(['git', 'cat-file', '--batch-check'], root, data=supplied,
+                   environment={'GIT_NO_REPLACE_OBJECTS': '1'}).decode('ascii').splitlines()
         if len(rows) != len(identities):
             raise QueueError('Incomplete local control-object verification.')
         missing = []
@@ -287,15 +288,16 @@ def read_requests(root, identities):
     """Preflight exact control headers once, then verify bounded groups of payloads."""
     if not identities:
         return []
+    exact = {'GIT_NO_REPLACE_OBJECTS': '1'}
     objects = [identity + ':' + REQUEST + '\n' for identity in identities]
-    headers = run(['git', 'cat-file', '--batch-check'], root, data=''.join(objects).encode('ascii'))
+    headers = run(['git', 'cat-file', '--batch-check'], root, data=''.join(objects).encode('ascii'), environment=exact)
     rows = headers.decode('ascii').splitlines()
     if len(rows) != len(objects) or any(not re.fullmatch(r'[0-9a-f]{40} blob [0-9]+', row) for row in rows):
         raise QueueError('Missing or malformed control blob in request batch.')
     values = []
     for offset in range(0, len(objects), 16):
         supplied = ''.join(objects[offset:offset + 16]).encode('ascii')
-        output = run(['git', 'cat-file', '--batch'], root, data=supplied)
+        output = run(['git', 'cat-file', '--batch'], root, data=supplied, environment=exact)
         position = 0
         for expected in rows[offset:offset + 16]:
             end = output.find(b'\n', position)
@@ -340,6 +342,10 @@ def clean(root):
 
 def entries(root, remote, request_ids=None):
     """Observe refs once, fetch missing commits once and batch-read exact request objects."""
+    return read_entries(root, remote, request_refs(root, remote, request_ids))
+
+
+def request_refs(root, remote, request_ids=None):
     if request_ids is not None and (not isinstance(request_ids, (list, tuple)) or any(not isinstance(value, str) or not re.fullmatch('request_[0-9a-f]{40}', value) for value in request_ids)):
         raise QueueError('Dependency reads require exact request identities.')
     patterns = list(dict.fromkeys(PREFIX + value for value in request_ids)) if request_ids is not None else [PREFIX + '*']
@@ -354,6 +360,10 @@ def entries(root, remote, request_ids=None):
         identity, reference = fields
         references.add(reference)
         advertised.append((identity, reference))
+    return advertised
+
+
+def read_entries(root, remote, advertised):
     identities = [identity for identity, _ in advertised]
     commit_objects(root, remote, identities)
     values = []
@@ -1079,8 +1089,28 @@ def synchronize(root, config, workspace, value):
     return dict(publisher='passed', original=original, verified_main=main)
 
 
-def pending_requests(root, remote):
-    return [row for row in entries(root, remote) if row[2]['state'] != 'integrated']
+def pending_requests(root, remote, integrated=None):
+    """Reuse terminal control identities within one publisher, with a fresh ref advertisement on every pass."""
+    if integrated is None:
+        return [row for row in entries(root, remote) if row[2]['state'] != 'integrated']
+
+    confirmed = {}
+    unread = []
+    for identity, reference in request_refs(root, remote):
+        if integrated.get(reference) == identity:
+            confirmed[reference] = identity
+        else:
+            unread.append((identity, reference))
+
+    pending = []
+    for identity, reference, value in read_entries(root, remote, unread):
+        if value['state'] == 'integrated':
+            confirmed[reference] = identity
+        else:
+            pending.append((identity, reference, value))
+    integrated.clear()
+    integrated.update(confirmed)
+    return pending
 
 
 def reviewed_priority(rows, control_commit, expected_request):
@@ -1113,7 +1143,7 @@ def process_priority(root, control_commit, expected_configuration, expected_requ
         return process_once(root, expected_request, expected_candidate, priority_control=control_commit)
 
 
-def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None):
+def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None, integrated=None):
     """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
     config = configuration(root)
@@ -1121,7 +1151,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
     with exclusive(control / 'processor.lock'):
         require_push_guard(sys.modules[__name__], root, config)
         remote = config['remote']
-        rows = pending_requests(root, remote)
+        rows = pending_requests(root, remote, integrated)
         if priority_control is not None:
             previous, reference, value = reviewed_priority(rows, priority_control, expected_request)
         elif rows:
@@ -1421,6 +1451,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             return
         require_push_guard(sys.modules[__name__], root, config)
         recovery = None
+        integrated = {}
         if consumer_checkout is not None:
             from GitFlowCheckoutSync import selected_worktree
             if expected_configuration is None:
@@ -1447,9 +1478,9 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     index = Path(git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
                     if file_digest(index) != recovery['index'] or git(workspace, 'rev-parse', 'HEAD') != recovery['candidate']:
                         raise QueueError('Candidate/index changed during ownership recovery; originals retained.')
-                    result = process_once(root, recovery['control'], recovery['candidate'])
+                    result = process_once(root, recovery['control'], recovery['candidate'], integrated=integrated)
                 else:
-                    result = process_once(root)
+                    result = process_once(root, integrated=integrated)
                 if result['state'] not in {'integrated', 'idle'}:
                     return
                 if result['state'] == 'integrated':

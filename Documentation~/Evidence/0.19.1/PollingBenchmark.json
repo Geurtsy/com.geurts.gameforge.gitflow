@@ -1,0 +1,74 @@
+{
+  "observedUtc": "2026-12-04T21:29:12.227165+00:00",
+  "source": "Fixed ref advertisement from the active ComeSwimWithMe repository; local object reads only",
+  "refCount": 236,
+  "integratedCount": 213,
+  "pendingCount": 23,
+  "cold": {
+    "advertisements": 1,
+    "git_object_reads": 17,
+    "decoded_payloads": 236,
+    "seconds": 2.4511551999894436
+  },
+  "pairedSamples": [
+    {
+      "baseline": {
+        "advertisements": 1,
+        "git_object_reads": 17,
+        "decoded_payloads": 236,
+        "seconds": 9.980946399999084
+      },
+      "reuse": {
+        "advertisements": 1,
+        "git_object_reads": 4,
+        "decoded_payloads": 23,
+        "seconds": 2.689325599989388
+      }
+    },
+    {
+      "reuse": {
+        "advertisements": 1,
+        "git_object_reads": 4,
+        "decoded_payloads": 23,
+        "seconds": 1.8991978999983985
+      },
+      "baseline": {
+        "advertisements": 1,
+        "git_object_reads": 17,
+        "decoded_payloads": 236,
+        "seconds": 3.6361438000167254
+      }
+    },
+    {
+      "baseline": {
+        "advertisements": 1,
+        "git_object_reads": 17,
+        "decoded_payloads": 236,
+        "seconds": 2.517054200026905
+      },
+      "reuse": {
+        "advertisements": 1,
+        "git_object_reads": 4,
+        "decoded_payloads": 23,
+        "seconds": 0.622108700015815
+      }
+    },
+    {
+      "reuse": {
+        "advertisements": 1,
+        "git_object_reads": 4,
+        "decoded_payloads": 23,
+        "seconds": 2.014524199999869
+      },
+      "baseline": {
+        "advertisements": 1,
+        "git_object_reads": 17,
+        "decoded_payloads": 236,
+        "seconds": 30.68241740000667
+      }
+    }
+  ],
+  "baselineMedianSeconds": 6.808545100007905,
+  "reuseMedianSeconds": 1.9568610499991337,
+  "identicalPendingRecords": true
+}

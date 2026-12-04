@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 — 5 December 2026
+
+- Reuse verified integrated request identities during publisher polling. Every poll reads a fresh remote ref advertisement and reloads changed controls.
+
 ## 0.19.0 — 5 December 2026
 
 - Require local main protection during confirmed first-time Unity publisher setup. Retain the exact configuration after an interrupted guard installation and verify the installed guard before startup, resume and publication.
