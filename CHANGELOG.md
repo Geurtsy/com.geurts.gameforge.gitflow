@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.14 — 2026-12-04
+
+- Recover an additive cursor texture and hotspot with their matching script fields through the configured batch Editor, preserving both parents and the final validation gate.
+- Apply the publisher's existing local Unity dependency profile during native scene recovery and restore the tracked package files afterward.
+
 ## 0.14.13 — 2026-12-04
 
 - Recover exact Unity-generated metadata for newly added first-party C# scripts before publication, with the full compilation gate on the final candidate.

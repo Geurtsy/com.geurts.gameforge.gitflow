@@ -1,14 +1,21 @@
 """Guard the native planner against silently discarding scene changes."""
+import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from GitFlowSceneRecovery import plan
+from threading import Event
+from types import SimpleNamespace
+from unittest import mock
+
+import GitFlowQueue as queue
+from GitFlowSceneRecovery import cursor_code_merge, plan, try_merge, verify_scene
 
 START = b'%YAML 1.1\n--- !u!114 &123\nMonoBehaviour:\n  m_Enabled: 1\n'
 END = b'  _input: {fileID: 44}\n'
 COMMON = b'  _common: {fileID: 0}\n'
 LINE = b'  _art: {fileID: 11400000, guid: 1234567890abcdef1234567890abcdef, type: 2}\n'
+HOTSPOT = b'  _artHotspot: {x: 12, y: 11}\n'
 
 
 class SceneRecoveryTest(unittest.TestCase):
@@ -39,6 +46,88 @@ class SceneRecoveryTest(unittest.TestCase):
             self.assertIsNotNone(match)
             self.assertEqual(match[0]['component'],'123')
             self.assertEqual(match[1],START+COMMON+LINE+END)
+
+    def test_adjacent_cursor_properties_and_code_preserve_both_parents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            owner = Path(directory)
+            root = owner/'Game'
+            root.mkdir()
+            def git(*args, check=True):
+                return subprocess.run(['git','-C',str(root),*args],capture_output=True,check=check)
+            git('init','-b','main')
+            git('config','user.name','Fixture')
+            git('config','user.email','fixture@example.test')
+            git('config','core.autocrlf','false')
+            scene_path = 'Assets/_Project/Level.unity'
+            script_path = 'Assets/_Project/View.cs'
+            scene, script = root/scene_path, root/script_path
+            scene.parent.mkdir(parents=True)
+            settings = root/'ProjectSettings'
+            settings.mkdir()
+            (settings/'ProjectVersion.txt').write_text('m_EditorVersion: 6000.6.10f1\n')
+            editor = owner/'6000.6.10f1/Editor/Unity.exe'
+            editor.parent.mkdir(parents=True)
+            editor.touch()
+            header, footer = b'class View {\n', b'}\n'
+            badges = b'    [SerializeField]\n    private Sprite _badge = null;\n'
+            cursor = (b'    [SerializeField, Required]\n    private Texture2D _art = null;\n\n'
+                      b'    [SerializeField]\n    private Vector2 _artHotspot = Vector2.zero;\n')
+            scene.write_bytes(START+END)
+            script.write_bytes(header+footer)
+            git('add','.')
+            git('commit','-m','base')
+            git('switch','-c','incoming')
+            scene.write_bytes(START+LINE+HOTSPOT+END)
+            script.write_bytes(header+cursor+footer)
+            git('commit','-am','cursor settings')
+            source = git('rev-parse','HEAD').stdout.decode().strip()
+            git('switch','main')
+            scene.write_bytes(START+COMMON+END)
+            script.write_bytes(header+badges+footer)
+            git('commit','-am','badge appearance')
+            self.assertEqual(git('merge','--no-ff','incoming',check=False).returncode,1)
+            stages = [git('show',f':{i}:{scene_path}').stdout for i in (1,2,3)]
+            request, scene_bytes = plan(*stages,scene.read_bytes(),[b'+'+LINE.rstrip(),b'+'+HOTSPOT.rstrip()])
+            self.assertEqual(scene_bytes,START+COMMON+LINE+HOTSPOT+END)
+            self.assertEqual((request['hotspotField'],request['hotspotX'],request['hotspotY']),('_artHotspot',12,11))
+            folder = owner/'Evidence'
+            folder.mkdir()
+            lease = SimpleNamespace(stop=Event(),guard=lambda: None)
+            resolved = cursor_code_merge(queue,root,folder,script_path,request,lease)
+            self.assertEqual(resolved,header+badges+cursor+footer)
+            self.assertIn(b'<<<<<<<',script.read_bytes())
+            output = (b'<<<<<<< published\n' + badges + b'||||||| base\n=======\n' +
+                      cursor + b'    private bool _skipInput;\n>>>>>>> queued\n')
+            tracked_process = queue.process_run
+            def inject_changed_hunk(arguments, **options):
+                if arguments[:2] == ['git','merge-file']:
+                    return subprocess.CompletedProcess(arguments,1,stdout=output)
+                return tracked_process(arguments,**options)
+            with mock.patch.object(queue,'process_run',side_effect=inject_changed_hunk):
+                self.assertIsNone(cursor_code_merge(queue,root,folder,script_path,request,lease))
+
+            def save_scene(arguments, **options):
+                if not arguments or arguments[0] != str(editor):
+                    return tracked_process(arguments,**options)
+                native_request=Path(arguments[arguments.index('-gitFlowSceneRecoveryRequest')+1])
+                native_request_data=json.loads(native_request.read_bytes())
+                self.assertEqual(native_request_data['hotspotField'],'_artHotspot')
+                self.assertEqual(scene.read_bytes(),START+COMMON+END)
+                self.assertEqual(script.read_bytes(),resolved)
+                scene.write_bytes(scene_bytes)
+                log=Path(arguments[arguments.index('-logFile')+1])
+                log.write_text('GITFLOW_NATIVE_SCENE_RECOVERY_PASS:' + native_request_data['token'])
+                return subprocess.CompletedProcess(arguments,0)
+
+            policy=dict(checks=[dict(command=['native','--unity',str(editor)])])
+            with mock.patch.object(queue,'process_run',side_effect=save_scene):
+                proof, native_folder=try_merge(queue,root,dict(source=source,id='request_'+source),policy,folder,lease)
+            candidate=git('rev-parse','HEAD').stdout.decode().strip()
+            self.assertEqual(proof['code_path'],script_path)
+            self.assertTrue((native_folder/'native-result.json').is_file())
+            self.assertEqual(git('rev-list','--parents','-1',candidate).stdout.decode().split()[-1],source)
+            self.assertEqual(git('status','--porcelain').stdout,b'')
+            verify_scene(queue,root,proof,candidate)
 
     def test_does_not_swallow_unrelated_or_competing_edits(self):
         base, ours = START+END, START+COMMON+END
