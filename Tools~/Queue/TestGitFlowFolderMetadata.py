@@ -107,6 +107,43 @@ class FolderMetadataAcceptance(unittest.TestCase):
         self.assertEqual(len(callbacks),1);self.assertEqual(callbacks[0]['native_returncode'],1);q.clean(self.root)
         self.assertEqual((self.root/'version.txt').read_text(),'1.0.0\n')
 
+    def test_new_csharp_sidecar_recovery_does_not_require_model_repair(self):
+        base = self.head
+        included = self.root / 'Game/Assets/_Generated/Terrain/NewHud.cs'
+        for asset in (included, included.parent / 'Mesh.asset', included.parent / 'ThirdParty/Vendor.cs'):
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            asset.write_text('tracked source')
+        q.git(self.root, 'add', '.')
+        q.git(self.root, 'commit', '-m', 'New scripts and unrelated imported assets')
+        head = q.git(self.root, 'rev-parse', 'HEAD')
+        self.policy['repair'] = {'enabled': False}
+        helper = self.base / 'NativeFixture.py'
+        helper.write_text(NATIVE_FIXTURE.replace('SOURCE', repr(str(Path(q.__file__).parent))).replace('EXIT_CODE', '0'))
+        check = dict(name='native_compilation', kind='compilation', inputs=['.'], timeout_seconds=30,
+                     command=[sys.executable, str(helper), '{evidence}', '{candidate}', '{run}', '--unity', str(self.editor)])
+        self.policy['native_version_command'] = check['command']
+        expected = included.relative_to(self.root).as_posix() + '.meta'
+        self.policy['repair']['native_script_metadata'] = False
+        self.assertIsNone(metadata.prepare(q, self.root, self.evidence, self.policy, base_main=base))
+        self.policy['repair'].pop('native_script_metadata')
+        cache = {}
+        with self.assertRaises(metadata.Recovered) as recovered:
+            q.execute_gate(self.root, self.evidence, check, head, q.digest(self.policy), cache, self.policy, base_main=base)
+        proof = recovered.exception.proof
+        candidate = proof['candidate']
+        self.assertEqual([item['metadata'] for item in proof['outputs']], [expected])
+        self.assertEqual(proof['recovered_folders'], 0)
+        self.assertEqual(proof['recovered_scripts'], 1)
+        self.assertFalse(proof['model_invoked'])
+        self.assertEqual(q.git(self.root, 'diff', '--name-only', head, candidate), expected)
+        self.assertEqual(q.run(['git', 'show', candidate + ':' + expected], self.root),
+                         (self.root / expected).read_bytes())
+        self.assertFalse(cache)
+        passed = q.execute_gate(self.root, self.evidence, check, candidate, q.digest(self.policy), cache, self.policy, base_main=base)
+        self.assertEqual(passed['candidate'], candidate)
+        self.assertFalse(passed['reused'])
+        q.clean(self.root)
+
     def test_gate_recovery_discards_old_candidate_result_and_requires_new_run(self):
         helper=self.base/'NativeFixture.py';helper.write_text(NATIVE_FIXTURE.replace('SOURCE',repr(str(Path(q.__file__).parent))).replace('EXIT_CODE','0'))
         check=dict(name='native_compilation',kind='compilation',inputs=['.'],timeout_seconds=30,command=[sys.executable,str(helper),'{evidence}','{candidate}','{run}','--unity',str(self.editor)])

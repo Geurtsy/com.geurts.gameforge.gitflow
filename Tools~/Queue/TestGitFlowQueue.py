@@ -62,6 +62,35 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(self.repository, 'commit', '-m', 'Task source')
         return queue.submit(self.repository, 'origin', 'Task', 'patch', 'Focused acceptance change')
 
+    def test_fresh_unity_publisher_requires_the_committed_version_seed(self):
+        from GitFlowPublisher import settings
+        fresh = self.root / 'Fresh'
+        queue.git(self.root, 'clone', '--branch', 'main', str(self.remote), str(fresh))
+        queue.git(fresh, 'config', 'user.name', 'GitFlow disposable acceptance')
+        queue.git(fresh, 'config', 'user.email', 'acceptance@example.invalid')
+        project_settings = fresh / 'ProjectSettings'
+        project_settings.mkdir()
+        (project_settings / 'ProjectVersion.txt').write_text('m_EditorVersion: 6000.6.10f1\n')
+        initial = project_settings / 'GeurtsGameForgeQueueVersion.txt'
+        initial.write_text('1.2.3\n')
+        editor = self.root / '6000.6.10f1' / 'Editor' / 'Unity.exe'
+        editor.parent.mkdir(parents=True)
+        editor.touch()
+        control = queue.common(fresh) / 'gameforge_queue'
+        with self.assertRaisesRegex(queue.QueueError, 'ordinary committed version record'):
+            settings(queue, fresh, 'origin', str(editor))
+        self.assertFalse(control.exists())
+        self.assertEqual(initial.read_text(), '1.2.3\n')
+        queue.git(fresh, 'add', 'ProjectSettings')
+        queue.git(fresh, 'commit', '-m', 'Seed fresh Unity publisher')
+        queue.git(fresh, 'push', 'origin', 'main')
+        ready = settings(queue, fresh, 'origin', str(editor))
+        self.assertEqual(ready['state'], 'new_publisher')
+        self.assertEqual(ready['initial_version'], '1.2.3')
+        self.assertFalse(ready['automatic_repair'])
+        self.assertFalse(control.exists())
+        self.assertFalse(Path(ready['workspace_root']).exists())
+
     def test_submission_batches_preflight_and_reuses_the_existing_request(self):
         (self.repository / 'feature.txt').write_text('Candidate content\n')
         queue.git(self.repository, 'add', 'feature.txt')
@@ -825,6 +854,24 @@ class QueueAcceptance(unittest.TestCase):
         final=queue.configuration(self.repository)
         self.assertEqual(final['policy']['repair'],updated['policy']['repair'])
         self.assertEqual(final['policy']['checks'],[dict(updated['policy']['checks'][0],session_outputs=['session.meta'])])
+
+    def test_repair_configuration_can_select_an_executable_before_explicit_enablement(self):
+        import GitFlowModels
+        initial = queue.configuration(self.repository)
+        program = self.root / ('Codex.exe' if os.name == 'nt' else 'codex')
+        program.touch()
+        catalogue = dict(account_state='signed_in', models=[dict(model='configured', efforts=['high'])])
+        with mock.patch.object(GitFlowModels, 'discover', return_value=catalogue):
+            selected = queue.set_repair_model(self.repository, queue.digest(initial), 'configured', 'high', str(program))
+            self.assertFalse(selected['automatic_repair'])
+            configured = queue.configuration(self.repository)
+            enabled = queue.set_repair_model(self.repository, queue.digest(configured), 'configured', 'high', enable_repair=True)
+        self.assertTrue(enabled['automatic_repair'])
+        final = queue.configuration(self.repository)
+        self.assertEqual(final['policy']['checks'], initial['policy']['checks'])
+        self.assertEqual(final['policy']['repair'], dict(enabled=True, executable=str(program.resolve()),
+                                                         model='configured', effort='high', window_seconds=10800))
+        self.assertEqual(queue.read_json(self.workspace_root / 'ownership.json'), final)
 
     def test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance(self):
         check = dict(self.policy['checks'][0], kind='specialist', inputs=['feature.txt', 'Gate.py'])
