@@ -1,6 +1,10 @@
-# GitFlow 0.17.0 validation
+# GitFlow 0.17.1 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.17.0 validation
+
+Three real-Git cases cover guarded local synchronization, overlapping local work, unreceipted remote main, and the original dirty-worktree boundary. See the [0.17.0 validation record](History/AIUsabilityValidation-0.17.0.json).
 
 ## GitFlow 0.16.3 validation
 
@@ -124,7 +128,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.17.0",
+  "packageVersion": "0.17.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
