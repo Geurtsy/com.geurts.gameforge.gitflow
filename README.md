@@ -10,6 +10,7 @@ Forge package and documentation updates remain manual. Opening, refreshing and q
 
 - [Human guide, rendered inside Unity](Documentation~/QueueLocalChanges.md)
 - [Supported AI and automation usage](Documentation~/AIUsability.md)
+- [Keep a separate local main worktree current](Documentation~/AIUsability.md#keep-a-separate-local-main-worktree-current)
 - [Actual validation and remaining blockers](Documentation~/Validation.md)
 
 Install from the authoritative released catalogue. Publication and consumer installation are separate; installed projects update only through an explicit user action.
@@ -18,7 +19,7 @@ Install from the authoritative released catalogue. Publication and consumer inst
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.3",
+  "packageVersion": "0.17.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

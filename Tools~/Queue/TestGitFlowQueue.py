@@ -62,6 +62,64 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(self.repository, 'commit', '-m', 'Task source')
         return queue.submit(self.repository, 'origin', 'Task', 'patch', 'Focused acceptance change')
 
+    def test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree(self):
+        from GitFlowCheckoutSync import snapshot
+
+        queued = self.source()
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        (local / 'Gate.py').unlink()
+        (local / 'staged.txt').write_text('staged bytes')
+        queue.git(local, 'add', 'staged.txt')
+        (local / 'staged.txt').write_text('newer working bytes')
+        (local / 'draft.txt').write_text('untracked bytes')
+        (local / 'Library').mkdir()
+        cache = local / 'Library/cache'
+        cache.write_bytes(b'ignored bytes')
+        before = snapshot(queue, local)
+        control = queue.common(self.repository) / 'gameforge_queue'
+        config = queue.configuration(self.repository)
+        process = queue.process_once
+
+        def process_and_stop(root):
+            result = process(root)
+            queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA))
+            return result
+
+        with mock.patch.object(queue, 'process_once', side_effect=process_and_stop):
+            queue.serve(self.repository, queue.digest(config), local)
+        receipt = queue.read_json(control / 'checkout_sync.json')
+        self.assertEqual(receipt['state'], 'synchronized')
+        self.assertEqual(receipt['request'], queued['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), receipt['main'])
+        self.assertEqual(snapshot(queue, local), before)
+        self.assertEqual(cache.read_bytes(), b'ignored bytes')
+
+    def test_selected_sync_blocks_overlap_and_unreceipted_remote_main(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        config = queue.configuration(self.repository)
+        (local / 'feature.txt').write_bytes(b'local feature')
+        accepted = queue.process_once(self.repository)
+        blocked = sync(queue, self.repository, config, local)
+        self.assertEqual(accepted['state'], 'integrated')
+        self.assertEqual(blocked['state'], 'blocked')
+        self.assertIn('feature.txt', blocked['detail'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+        self.assertEqual((local / 'feature.txt').read_bytes(), b'local feature')
+
+        # A nonqueue push in this disposable fixture must not advance local main.
+        queue.git(self.repository, 'switch', '--detach', accepted['main_commit'])
+        queue.git(self.repository, 'commit', '--allow-empty', '-m', 'No queue receipt')
+        queue.git(self.repository, 'push', 'origin', 'HEAD:refs/heads/main')
+        blocked = sync(queue, self.repository, config, local)
+        self.assertEqual(blocked['state'], 'blocked')
+        self.assertIn('exact integrated queue receipt', blocked['detail'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+
     def test_fresh_unity_publisher_requires_the_committed_version_seed(self):
         from GitFlowPublisher import settings
         fresh = self.root / 'Fresh'
