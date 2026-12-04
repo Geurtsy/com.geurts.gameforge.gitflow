@@ -1,0 +1,83 @@
+{
+  "entries": 2211,
+  "pairs": [
+    {
+      "baseline": {
+        "seconds": 2.940098399994895,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761,
+          "exists": 2211,
+          "is_file": 2211
+        }
+      },
+      "candidate": {
+        "seconds": 2.36579250000068,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761
+        }
+      }
+    },
+    {
+      "candidate": {
+        "seconds": 2.3963080999965314,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761
+        }
+      },
+      "baseline": {
+        "seconds": 2.778822799999034,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761,
+          "exists": 2211,
+          "is_file": 2211
+        }
+      }
+    },
+    {
+      "baseline": {
+        "seconds": 2.696847900020657,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761,
+          "exists": 2211,
+          "is_file": 2211
+        }
+      },
+      "candidate": {
+        "seconds": 2.0229926999891177,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761
+        }
+      }
+    },
+    {
+      "candidate": {
+        "seconds": 3.1752696000039577,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761
+        }
+      },
+      "baseline": {
+        "seconds": 4.921644199988805,
+        "entries": 2211,
+        "calls": {
+          "lstat": 20761,
+          "exists": 2211,
+          "is_file": 2211
+        }
+      }
+    }
+  ],
+  "verified_identical_snapshots": true,
+  "median_seconds": {
+    "baseline": 2.8594605999969644,
+    "candidate": 2.3810502999986056
+  },
+  "scope": "Matched read-only local preservation snapshots, including worktree file contents and staged index entries."
+}
