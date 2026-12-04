@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.2 — 2026-12-05
+
+- Send routine lease heartbeats every 30 seconds and allow a heartbeat push up to 45 seconds. An uncertain push still fences the owner without another write.
+
 ## 0.16.1 — 2026-12-05
 
 - Read request headers in one Git invocation while retaining the small payload groups and checking each payload against its preflight header.

@@ -19,7 +19,8 @@ import uuid
 PROTOCOL = 1
 SECONDS = 600
 COMPATIBLE_SECONDS = frozenset({180, 1800, SECONDS})
-HEARTBEAT = 10
+HEARTBEAT = 30
+HEARTBEAT_PUSH_TIMEOUT = 45
 TRANSPORT_TIMEOUT = 300
 COORDINATION_TIMEOUT = 20
 RETRIED_REF_READ_TIMEOUT = 45
@@ -291,6 +292,8 @@ class Lease:
         with self.mutex:
             self.guard()
             timeout = TRANSPORT_TIMEOUT if updates else COORDINATION_TIMEOUT
+            if operation == 'heartbeat' and not updates:
+                timeout = HEARTBEAT_PUSH_TIMEOUT
             reserve = timeout + VERIFICATION_BUDGET
             if operation != 'heartbeat' and self.deadline - self.clock() < reserve + COORDINATION_TIMEOUT:
                 # Renew before constructing the child, so it descends from the
@@ -330,7 +333,7 @@ class Lease:
                         self.guard(write=True, reserve=reserve)
                         # Same immutable child, one normal FF retry, no new deadline.
                         transport(self.q, self.repo, 'push', '--atomic', self.remote,
-                                  child + ':' + self.q.LOCK, timeout=COORDINATION_TIMEOUT)
+                                  child + ':' + self.q.LOCK, timeout=timeout)
                 self.verification = verify_child(self.q, self.repo, self.remote, child,
                                                  released=state == "released", expected_owner=self.owner)
                 # A late ACK/verification must not revive the previous ownership.

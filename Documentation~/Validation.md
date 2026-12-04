@@ -1,8 +1,12 @@
-# GitFlow 0.16.1 validation
+# GitFlow 0.16.2 validation
+
+Disposable Git tests cover a 35-second heartbeat, permanent fencing after an uncertain write, the full five-minute destination transfer and rejection of a late verification. The heartbeat interval is 30 seconds and its lease-only push has a 45-second bound. [Exact validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.16.1 validation
 
 A read-only comparison of 206 request records on the ComeSwimWithMe publisher host returned identical records in four alternating pairs. The single header scan used 14 Git processes instead of 26 and reduced median local record-read time from 8.29 seconds to 2.76 seconds. This measures record reads on one host.
 
-The disposable Git lease check simulates a ref read taking 35 seconds. The first 20-second read times out, the one retry proves the exact child within the 90-second verification allowance, and the heartbeat is pushed once. Existing tests cover changed owners, exhausted verification time and late writes. [Exact validation record](AIUsabilityValidation.json).
+The disposable Git lease check simulates a ref read taking 35 seconds. The first 20-second read times out, the one retry proves the exact child within the 90-second verification allowance, and the heartbeat is pushed once. Existing tests cover changed owners, exhausted verification time and late writes. [0.16.1 validation record](History/AIUsabilityValidation-0.16.1.json).
 
 ## GitFlow 0.16.0 validation
 
@@ -112,7 +116,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.1",
+  "packageVersion": "0.16.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
