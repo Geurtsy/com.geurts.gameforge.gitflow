@@ -126,7 +126,7 @@ class TimingAcceptance(unittest.TestCase):
         def slow(api, root, *arguments, **options):
             if arguments[0] == 'push':
                 pushes.append(options['timeout'])
-                delay = 35
+                delay = 60
                 clock[0] += min(delay, options['timeout'])
                 if delay > options['timeout']:
                     raise subprocess.TimeoutExpired('git push --atomic', options['timeout'])
@@ -138,6 +138,38 @@ class TimingAcceptance(unittest.TestCase):
         self.assertEqual(pushes, [leases.HEARTBEAT_PUSH_TIMEOUT])
         self.assertNotEqual(owner.oid, original)
         self.assertEqual(owner.deadline, deadline)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), owner.oid)
+        owner.close()
+
+    def test_late_verified_publication_preserves_the_next_heartbeat_reserve(self):
+        clock = [0.0]
+        owner = self.owner(clock)
+        target = 'refs/heads/gameforge/heartbeat-reserve-fixture'
+        real_commit = q.object_commit
+        real_transport = leases.transport
+
+        def prepare(*args, **kwargs):
+            clock[0] += 20.0
+            return real_commit(*args, **kwargs)
+
+        def transfer(api, root, *arguments, **options):
+            result = real_transport(api, root, *arguments, **options)
+            if arguments[0] == 'push':
+                clock[0] += 295.0
+            elif arguments[0] == 'ls-remote':
+                clock[0] += 85.0
+            return result
+
+        with mock.patch.object(q, 'object_commit', side_effect=prepare), mock.patch.object(leases, 'transport', side_effect=transfer):
+            owner.publish(self.repository, 'origin', [self.base + ':' + target])
+        self.assertEqual(clock[0], 400.0)
+        self.assertEqual(owner.deadline, 600.0)
+        self.assertEqual(owner.next_heartbeat, 415.0)
+        self.assertLess(owner.next_heartbeat, clock[0] + leases.HEARTBEAT)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', target), self.base)
+        clock[0] = owner.next_heartbeat
+        owner.advance()
+        self.assertEqual(owner.deadline, 1015.0)
         self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), owner.oid)
         owner.close()
 

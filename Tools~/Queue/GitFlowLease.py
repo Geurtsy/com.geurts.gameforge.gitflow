@@ -20,7 +20,7 @@ PROTOCOL = 1
 SECONDS = 600
 COMPATIBLE_SECONDS = frozenset({180, 1800, SECONDS})
 HEARTBEAT = 30
-HEARTBEAT_PUSH_TIMEOUT = 45
+HEARTBEAT_PUSH_TIMEOUT = 75
 TRANSPORT_TIMEOUT = 300
 COORDINATION_TIMEOUT = 20
 RETRIED_REF_READ_TIMEOUT = 45
@@ -268,6 +268,13 @@ class Lease:
             self.failed(LeaseError("Insufficient ownership time for a bounded Git publication"))
             raise LeaseError("Lease owner fenced: " + self.failure)
 
+    def record_verified_renewal(self, child, dispatch):
+        """Schedule within the verified lease, reserving time to prepare the next child."""
+        self.oid, self.deadline = child, dispatch + SECONDS
+        self.guard()
+        heartbeat_reserve = HEARTBEAT_PUSH_TIMEOUT + VERIFICATION_BUDGET + COORDINATION_TIMEOUT
+        self.next_heartbeat = min(self.clock() + HEARTBEAT, self.deadline - heartbeat_reserve)
+
     def acquire(self):
         with self.mutex:
             if self.oid or self.failure or self.closed:
@@ -297,9 +304,7 @@ class Lease:
                         raise Contended("Another contender won lease acquisition") from None
                     raise
                 self.verification = verify_child(self.q, self.repo, self.remote, child, expected_owner=self.owner)
-                self.oid, self.deadline = child, dispatch + SECONDS
-                self.guard()
-                self.next_heartbeat = self.clock() + HEARTBEAT
+                self.record_verified_renewal(child, dispatch)
                 OBSERVED.pop(self.identity, None)
                 return self
             except Contended:
@@ -363,9 +368,7 @@ class Lease:
                     receipt.update(state='verified', verification=self.verification)
                     self.q.durable(path, receipt)
                     self.guard()
-                self.oid, self.deadline = child, dispatch + SECONDS
-                self.guard()
-                self.next_heartbeat = self.clock() + HEARTBEAT
+                self.record_verified_renewal(child, dispatch)
                 return child
             except Exception as error:
                 self.failed(error)
