@@ -1035,6 +1035,21 @@ class ReferenceReadAcceptance(unittest.TestCase):
         queue.git(self.writer, 'push', 'origin', 'refs/heads/gameforge/queue/*:refs/heads/gameforge/queue/*')
         return values
 
+    def test_request_headers_are_verified_once_before_reading_multiple_payload_groups(self):
+        first = dict(message='one')
+        second = dict(message='two')
+        first_commit = queue.object_commit(self.writer, self.base, first, 'First')
+        second_commit = queue.object_commit(self.writer, first_commit, second, 'Second')
+        requests = [first_commit, second_commit] * 17
+        with mock.patch.object(queue, 'run', wraps=queue.run) as commands:
+            self.assertEqual(queue.read_requests(self.writer, requests), [first, second] * 17)
+        self.assertEqual([call.args[0][-1] for call in commands.call_args_list],
+                         ['--batch-check', '--batch', '--batch', '--batch'])
+        with mock.patch.object(queue, 'run', wraps=queue.run) as commands:
+            with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
+                queue.read_requests(self.writer, [*requests, '0' * 40])
+        self.assertEqual([call.args[0][-1] for call in commands.call_args_list], ['--batch-check'])
+
     def test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs(self):
         records = self.records(18)  # Cross a native blob-batch boundary.
         (self.reader / 'tracked.txt').write_bytes(b'staged\r\n')
