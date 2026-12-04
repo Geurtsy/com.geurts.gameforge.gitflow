@@ -1,0 +1,9 @@
+test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip (TestGitFlowQueue.ReferenceReadAcceptance.test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip) ... ok
+test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs (TestGitFlowQueue.ReferenceReadAcceptance.test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 136.912s
+
+OK

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.0",
+  "packageVersion": "0.19.1",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T21:13:24.561738+00:00",
-  "documentationAuthorityCommit": "9fa6b3d4b435911c99c5f1567f6d136e77cb2aa9",
+  "recordedUtc": "2026-12-04T21:37:26.194284+00:00",
+  "documentationAuthorityCommit": "9d91294e01892de837954848257f8c7845da1e0f",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "d3b8d5315ee4a6cd805f1c9931dd36075f0a774c",
+  "testedSourceCommit": "698968e751984a13343bf469116af9d07fef2365",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.0",
+      "version": "0.19.1",
       "source": "git",
-      "commit": "d3b8d5315ee4a6cd805f1c9931dd36075f0a774c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#d3b8d5315ee4a6cd805f1c9931dd36075f0a774c"
+      "commit": "698968e751984a13343bf469116af9d07fef2365",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#698968e751984a13343bf469116af9d07fef2365"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.0/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.1/Native.xml",
   "queueAcceptance": {
-    "passed": 2,
+    "passed": 4,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.0/QueueAcceptance-verified.log",
-    "testedSourceCommit": "d3b8d5315ee4a6cd805f1c9931dd36075f0a774c",
-    "scope": "First-time guarded setup, missing-guard refusal and retained configuration, successful isolated startup, rejection of a changed hook on resume, and compatible real-Git queue publication through the preserved hook."
+    "report": "Documentation~/Evidence/0.19.1/QueueAcceptance.log",
+    "testedSourceCommit": "698968e751984a13343bf469116af9d07fef2365",
+    "scope": "Fresh ref polling, exact terminal control reuse, changed and removed refs, local replacement object isolation, guarded consumer sync, and retention through verification/access interruption."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.0/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.1/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.0/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.1/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.0/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.1/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.18.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.0.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
