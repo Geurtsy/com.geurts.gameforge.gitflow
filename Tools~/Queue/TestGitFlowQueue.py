@@ -91,6 +91,68 @@ class QueueAcceptance(unittest.TestCase):
         self.assertFalse(control.exists())
         self.assertFalse(Path(ready['workspace_root']).exists())
 
+        from GitFlowPublisher import unity_policy
+        from GitFlowProcess import child_process
+        import time
+
+        blank_policy = unity_policy(queue, fresh, str(editor), ' ', dict(enabled=False))
+        self.assertEqual([item['kind'] for item in blank_policy['checks']], ['compilation'])
+        cli = [sys.executable, str(Path(queue.__file__)), '--repository', str(fresh)]
+        workspace = self.root / 'UnityPublisher'
+        filter_value = 'Game.Tests.Saves;Game.Tests.Lobby'
+        setup = [*cli, 'configure-unity', '--workspace-root', str(workspace),
+                 '--unity', str(editor), '--test-filter', filter_value]
+        def configure_with(*flags, expected_code):
+            result = subprocess.run([*setup, *flags], cwd=self.root, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, check=False, timeout=45)
+            self.assertEqual(result.returncode, expected_code, (result.stdout, result.stderr))
+            return result.stdout
+
+        configure_with(expected_code=2)
+        rejected = json.loads(configure_with('--operator', '--enable-repair', expected_code=1))
+        self.assertEqual(rejected['state'], 'blocked')
+        self.assertFalse(workspace.exists())
+        config_reply = json.loads(configure_with('--operator', expected_code=0))
+        configured = queue.configuration(fresh)
+        identity = queue.digest(configured)
+        self.assertEqual(config_reply['configuration_identity'], identity)
+        self.assertFalse((control / 'state.json').exists())
+        self.assertFalse(configured['policy']['repair']['enabled'])
+        compiler, final = configured['policy']['checks']
+        native = str(Path(configured['runner']).with_name('GitFlowUnity.py'))
+        self.assertEqual(compiler['kind'], 'compilation')
+        self.assertEqual(compiler['command'], [sys.executable, native, 'compile-project',
+                         '--repository', '{repository}', '--unity', str(editor), '--evidence', '{evidence}',
+                         '--run', '{run}', '--candidate', '{candidate}'])
+        self.assertEqual(final['kind'], 'final')
+        self.assertEqual(final['command'], [sys.executable, native, 'run-tests', *compiler['command'][3:],
+                                           '--test-filter', filter_value])
+        native_version = configured['policy']['native_version_command']
+        self.assertEqual(native_version[:3], [sys.executable, native, 'synchronize-version'])
+        self.assertEqual(native_version[-2:], ['--version', '{version}'])
+        self.assertEqual(configured['policy']['native_version_outputs'], ['ProjectSettings/ProjectSettings.asset'])
+        self.assertEqual(queue.git(fresh, 'status', '--porcelain', '--untracked-files=all'), '')
+        self.assertEqual(configured, queue.read_json(workspace / 'ownership.json'))
+
+        with child_process([*cli, 'serve', '--operator', '--expected-configuration', identity],
+                           cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                if (control / 'state.json').is_file():
+                    state = queue.read_json(control / 'state.json')
+                    if state['state'] == 'idle':
+                        break
+                if process.poll() is not None:
+                    self.fail('The configured publisher exited before reporting idle.')
+                time.sleep(0.1)
+            else:
+                self.fail('The configured publisher never reported idle.')
+            self.assertEqual(state['pid'], process.pid)
+            queue.run([*cli, 'request-stop', '--operator'], self.root)
+            process.communicate(timeout=20)
+            self.assertEqual(process.returncode, 0)
+        self.assertEqual(queue.read_json(control / 'state.json')['state'], 'stopped')
+
     def test_submission_batches_preflight_and_reuses_the_existing_request(self):
         (self.repository / 'feature.txt').write_text('Candidate content\n')
         queue.git(self.repository, 'add', 'feature.txt')

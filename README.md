@@ -18,7 +18,7 @@ Install from the authoritative released catalogue. Publication and consumer inst
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.15.0",
+  "packageVersion": "0.16.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
@@ -29,6 +29,6 @@ Install from the authoritative released catalogue. Publication and consumer inst
 
 Queue console and selected-repository setup: [supported workflow and limits](Documentation~/QueueConsole.md). See the source-bound validation record for exact Editor and dependency coverage. Visual checks are informational after the user removed them as a release requirement. No live consumer was changed.
 
-Use **Auto-fill fields and start processor** in Operator controls, then **Refresh Queue Panel**. The panel lists every modern request and its status. Optional **Live queue updates** refreshes while this view is open; opening alone stays offline. See the [queue workflow](Documentation~/QueueConsole.md).
+Use **Auto-fill fields and start processor** in Operator controls, then **Refresh Queue Panel**. The panel lists every modern request and its status. Optional **Live queue updates** refreshes while this view is open; opening alone stays offline. See the [queue workflow](Documentation~/QueueConsole.md) or the [agent setup route](Documentation~/AIUsability.md#agent-setup-for-a-new-unity-project).
 
 Queue item details use labelled, read-only controls grouped into Overview, Source and dependencies, Validation and progress, and Additional evidence. Expand only the details needed; full identifiers remain selectable.
