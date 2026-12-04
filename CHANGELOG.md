@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 — 2026-12-05
+
+- Let a stopped operator process an exact waiting request ahead of other waiting work. Require the reviewed configuration, preserve request ancestry, and run the normal gates before publication.
+
 ## 0.14.14 — 2026-12-04
 
 - Recover an additive cursor texture and hotspot with their matching script fields through the configured batch Editor, preserving both parents and the final validation gate.
