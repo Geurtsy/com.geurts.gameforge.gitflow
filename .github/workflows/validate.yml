@@ -41,6 +41,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowLeaseTiming.TimingAcceptance.test_slow_heartbeat_push_has_time_and_the_same_original_deadline TestGitFlowLeaseTiming.TimingAcceptance.test_timed_out_heartbeat_push_is_fenced_without_a_second_write TestGitFlowLeaseTiming.TimingAcceptance.test_large_publication_renews_first_and_retains_full_five_minute_transport TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline
+      - name: Validate exact lease objects and fresh remote refs
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: python -m unittest -v TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_missing_exact_commit_fetch_recovers_read_only TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_index_stops_automatic_continuation_and_preserves_source
       - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh

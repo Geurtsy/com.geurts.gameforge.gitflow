@@ -1,0 +1,13 @@
+test_changed_index_stops_automatic_continuation_and_preserves_source (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_index_stops_automatic_continuation_and_preserves_source) ... ok
+test_changed_owner_during_read_retry_is_never_accepted (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_owner_during_read_retry_is_never_accepted) ... ok
+test_failed_read_cannot_extend_verification_budget (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_failed_read_cannot_extend_verification_budget) ... ok
+test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable) ... ok
+test_missing_exact_commit_fetch_recovers_read_only (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_missing_exact_commit_fetch_recovers_read_only) ... ok
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+test_timed_out_ref_retry_can_use_more_of_the_original_budget (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_timed_out_ref_retry_can_use_more_of_the_original_budget) ... ok
+test_late_delivery_verification_cannot_revive_old_deadline (TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 727.794s
+
+OK

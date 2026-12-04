@@ -19,23 +19,52 @@ class OwnershipAcceptance(unittest.TestCase):
         q.git(self.repository, 'update-ref', 'refs/remotes/origin/main', self.base)
         return leases.Lease(q, self.repository, 'origin').acquire()
 
-    def test_one_failed_fetch_recovers_without_repeating_heartbeat_push(self):
+    def test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable(self):
         owner = self.owner()
         real = leases.transport
+        operations = []
+
+        def observed(api, root, *arguments, **options):
+            operations.append(arguments[0])
+            if arguments[0] == 'fetch':
+                raise subprocess.TimeoutExpired('git fetch exact lease', options['timeout'])
+            return real(api, root, *arguments, **options)
+
+        with mock.patch.object(leases, 'transport', side_effect=observed):
+            owner.advance()
+            oid, record = leases.snapshot(q, self.repository, 'origin')
+        self.assertEqual(operations.count('ls-remote'), 2)
+        self.assertEqual(operations.count('push'), 1)
+        self.assertNotIn('fetch', operations)
+        self.assertFalse(owner.failure)
+        self.assertEqual(owner.verification['expected_object_location'], 'local')
+        self.assertEqual(owner.verification['observations'], [owner.oid])
+        self.assertEqual(oid, owner.oid)
+        self.assertEqual(record['owner'], owner.owner)
+        owner.close()
+
+    def test_missing_exact_commit_fetch_recovers_read_only(self):
+        owner = self.owner()
+        observer = self.root / 'Observer'
+        observer.mkdir()
+        q.git(observer, 'init')
+        q.git(observer, 'remote', 'add', 'origin', str(self.remote))
+        real = leases.transport
         counts = dict(fetch=0, push=0)
+
         def once(api, root, *arguments, **options):
             if arguments[0] in counts:
                 counts[arguments[0]] += 1
             if arguments[0] == 'fetch' and counts['fetch'] == 1:
                 raise leases.Rejected('Injected exit 128; no output')
             return real(api, root, *arguments, **options)
+
         with mock.patch.object(leases, 'transport', side_effect=once):
-            owner.advance()
-        self.assertEqual(counts, dict(fetch=2, push=1))
-        self.assertFalse(owner.failure)
-        proof = q.read_json(q.common(self.repository) / 'gameforge_queue' / ('verification_' + owner.oid + '.json'))
+            proof = leases.verify_child(q, observer, 'origin', owner.oid, expected_owner=owner.owner)
+        self.assertEqual(counts, dict(fetch=2, push=0))
         self.assertEqual(len(proof['read_failures']), 1)
         self.assertEqual(proof['matched'], 'exact_child')
+        self.assertEqual(proof['expected_object_location'], 'fetched')
         self.assertEqual(proof['observations'], [owner.oid, owner.oid])
         owner.close()
 
@@ -74,14 +103,14 @@ class OwnershipAcceptance(unittest.TestCase):
         real = leases.transport
         failures = []
         def moved(api, root, *arguments, **options):
-            if arguments[0] == 'fetch' and not failures:
+            if arguments[0] == 'ls-remote' and not failures:
                 failures.append(True)
                 held = q.remote_ref(root, 'origin', q.LOCK)
                 value = owner.metadata('owned', 'competing owner')
                 value['owner'] = 'f' * 32
                 child = q.object_commit(root, held, value, 'Competing owner during read')
                 real(api, root, 'push', 'origin', child + ':' + q.LOCK)
-                raise leases.Rejected('Injected fetch interruption')
+                raise leases.Rejected('Injected ref read interruption')
             return real(api, root, *arguments, **options)
         with mock.patch.object(leases, 'transport', side_effect=moved):
             self.assertRaises(leases.LeaseError, owner.advance)
@@ -93,16 +122,16 @@ class OwnershipAcceptance(unittest.TestCase):
         owner = self.owner()
         real = leases.transport
         clock = [0.0]
-        fetches = []
+        reads = []
         def late(api, root, *arguments, **options):
-            if arguments[0] == 'fetch':
-                fetches.append(arguments)
+            if arguments[0] == 'ls-remote':
+                reads.append(arguments)
                 clock[0] = leases.VERIFICATION_BUDGET + 1
                 raise leases.Rejected('Read exhausted the original verification allowance')
             return real(api, root, *arguments, **options)
         with mock.patch.object(leases.time, 'monotonic', side_effect=lambda: clock[0]), mock.patch.object(leases, 'transport', side_effect=late):
             self.assertRaises(leases.LeaseError, leases.verify_child, q, self.repository, 'origin', owner.oid, expected_owner=owner.owner)
-        self.assertEqual(len(fetches), 1)
+        self.assertEqual(len(reads), 1)
         owner.close()
 
     def service_case(self, tamper=False):
@@ -119,15 +148,15 @@ class OwnershipAcceptance(unittest.TestCase):
             owner = real_lease(*args, **dict(kwargs, clock=lambda: clock[0]))
             owners.append(owner)
             return owner
-        def broken_fetch(api, root, *arguments, **options):
-            if arguments[0] == 'fetch':
+        def broken_ref_read(api, root, *arguments, **options):
+            if arguments[0] == 'ls-remote':
                 failures.append(arguments)
-                raise leases.Rejected('Injected heartbeat verification fetch failure')
+                raise leases.Rejected('Injected heartbeat verification ref read failure')
             return real_transport(api, root, *arguments, **options)
         def gate(*args, **kwargs):
             calls.append(args[3])
             if len(calls) == 1:
-                with mock.patch.object(leases, 'transport', side_effect=broken_fetch):
+                with mock.patch.object(leases, 'transport', side_effect=broken_ref_read):
                     leases.ACTIVE.get().advance()
             return real_gate(*args, **kwargs)
         interrupted = []

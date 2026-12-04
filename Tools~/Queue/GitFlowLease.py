@@ -45,7 +45,8 @@ class Rejected(LeaseError):
 def transport(q, repo, *arguments, timeout=TRANSPORT_TIMEOUT):
     if not 0 < timeout <= TRANSPORT_TIMEOUT:
         raise LeaseError("Invalid bounded lease transport timeout")
-    environment = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never")
+    environment = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never",
+                       GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
     try:
         result = q.process_run(["git", *map(str, arguments)], cwd=repo, env=environment,
                                 timeout=timeout, capture_output=True, text=True,
@@ -63,18 +64,36 @@ def transport(q, repo, *arguments, timeout=TRANSPORT_TIMEOUT):
     return result.stdout.rstrip("\r\n")
 
 
+def require_commit(read, remote, oid):
+    """Validate an exact local Git commit and fetch it only when Git cannot read it."""
+    location = "local"
+    try:
+        kind = read("cat-file", "-t", oid)
+    except Rejected:
+        read("fetch", "--no-write-fetch-head", remote, oid)
+        kind = read("cat-file", "-t", oid)
+        location = "fetched"
+    if kind != "commit":
+        raise LeaseError("Advertised lease object is not a commit")
+    return location
+
+
 def snapshot(q, repo, remote):
-    """Use immutable objects without racing the controller's FETCH_HEAD."""
-    rows = transport(q, repo, "ls-remote", remote, q.LOCK, timeout=COORDINATION_TIMEOUT).splitlines()
+    """Observe the remote ref afresh and reuse only its exact immutable commit."""
+    def read(*arguments):
+        return transport(q, repo, *arguments, timeout=COORDINATION_TIMEOUT)
+
+    rows = read("ls-remote", remote, q.LOCK).splitlines()
     if not rows:
         return None, None
-    oid = rows[0].split()[0]
-    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+    parts = rows[0].split()
+    if len(rows) != 1 or len(parts) != 2 or parts[1] != q.LOCK or not re.fullmatch(r"[0-9a-f]{40}", parts[0]):
         raise LeaseError("Invalid remote lease object identity")
-    transport(q, repo, "fetch", "--no-write-fetch-head", remote, oid, timeout=COORDINATION_TIMEOUT)
+    oid = parts[0]
+    require_commit(read, remote, oid)
     try:
-        value = q.read_request(repo, oid)
-    except (ValueError, q.QueueError) as error:
+        value = json.loads(read("show", oid + ":" + q.REQUEST))
+    except (ValueError, Rejected) as error:
         raise LeaseError("Unreadable lock metadata; preserve it for operator review") from error
     return oid, value
 
@@ -135,8 +154,7 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
     def verify(ref_read_timeout):
         current = observed(ref_read_timeout)
         evidence["phase"] = "expected_object"
-        read("fetch", "--no-write-fetch-head", remote, child)
-        read("cat-file", "-e", child + "^{commit}")
+        evidence["expected_object_location"] = require_commit(read, remote, child)
         expected = metadata(child)
         if (expected["state"] != ("released" if released else "owned")
                 or expected_owner is not None and expected["owner"] != expected_owner):
@@ -161,7 +179,7 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
                 return evidence
             raise LeaseError("Exact parent observation did not resolve to the published child")
         if released:
-            read("fetch", "--no-write-fetch-head", remote, current)
+            require_commit(read, remote, current)
             metadata(current)
             if read("merge-base", child, current) == child:
                 evidence.update(phase="complete", matched="released_descendant")
