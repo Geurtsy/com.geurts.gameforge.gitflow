@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.9766028">
+  <test-suite type="TestSuite" id="1000" name="MultiplayerQualification" fullname="MultiplayerQualification" runstate="Runnable" testcasecount="1272" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.976603" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1203" name="Geurts.GameForge.GitFlow.Editor.Tests.dll" fullname="F:/Projects/GFT1414/Library/ScriptAssemblies/Geurts.GameForge.GitFlow.Editor.Tests.dll" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.061224" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="6100" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1204" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.059591" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1205" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.058613" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1206" name="GitFlow" fullname="Geurts.GameForge.GitFlow" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.057391" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1207" name="Tests" fullname="Geurts.GameForge.GitFlow.Tests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.055679" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1184" name="GitFlowPresentationTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.050224" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1190" name="BrickReportsItsResolvedPackageVersion" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.BrickReportsItsResolvedPackageVersion" methodname="BrickReportsItsResolvedPackageVersion" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="1907011083" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:30Z" duration="0.022826" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2020" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="F:/Projects/GFT1414/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="677" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.600977" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="6100" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2021" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="677" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.526375" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2022" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="677" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.442971" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2023" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="675" result="Passed" start-time="2026-12-04 16:28:30Z" end-time="2026-12-04 16:28:31Z" duration="0.329023" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2028" name="Tests" fullname="Geurts.GameForge.God.Tests" runstate="Runnable" testcasecount="473" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.238220" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1687" name="ForgeAutomationTests" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" testcasecount="31" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.105223" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1703" name="EveryInstalledDeclarationMatchesRealOwnerOperations" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations" methodname="EveryInstalledDeclarationMatchesRealOwnerOperations" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" seed="574431039" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.083771" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="2029" name="Validation" fullname="Geurts.GameForge.Validation" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.022396" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2016" name="InstalledBrickVersionProbe" fullname="Geurts.GameForge.Validation.InstalledBrickVersionProbe" classname="Geurts.GameForge.Validation.InstalledBrickVersionProbe" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.020145" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2017" name="AllRegisteredVersionsMatchUnityPackages" fullname="Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages" methodname="AllRegisteredVersionsMatchUnityPackages" classname="Geurts.GameForge.Validation.InstalledBrickVersionProbe" runstate="Runnable" seed="1723241028" result="Passed" start-time="2026-12-04 16:28:31Z" end-time="2026-12-04 16:28:31Z" duration="0.018052" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/david_3oqzree/AppData/LocalLow/GeurtsForgeQualification/MultiplayerQualification\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

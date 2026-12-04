@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.14",
+  "packageVersion": "0.15.0",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T15:55:58.750345+00:00",
-  "documentationAuthorityCommit": "6ff22e38aa8f983f5ecb329fd6c6d2dafb9c5c7e",
+  "recordedUtc": "2026-12-04T16:28:38.673348+00:00",
+  "documentationAuthorityCommit": "350ed067bb70e0fb271ab48c940f07ef7a380d52",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
+  "testedSourceCommit": "28381050f659602a8857d7a988269249545fdaea",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.14",
+      "version": "0.15.0",
       "source": "git",
-      "commit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#8302ed26ed749055dc0c958b2695d1cc3e98604c"
+      "commit": "28381050f659602a8857d7a988269249545fdaea",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#28381050f659602a8857d7a988269249545fdaea"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,35 +148,31 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.14/Native.xml",
+  "testResult": "Documentation~/Evidence/0.15.0/Native.xml",
   "queueAcceptance": {
-    "passed": 3,
+    "passed": 2,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.14/QueueAcceptance.log",
-    "testedSourceCommit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
-    "scope": "Native additive scene and C# conflict planning, related field validation, portable proof, and rejection of unproven changes in disposable repositories."
+    "report": "Documentation~/Evidence/0.15.0/QueueAcceptance.log",
+    "testedSourceCommit": "28381050f659602a8857d7a988269249545fdaea",
+    "scope": "Real Git priority publication of a later waiting request, unchanged older request, guarded stopped service with exact identity, refusal to bypass a blocked request and normal order after resumption."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.14/Compiler.json"
+    "report": "Documentation~/Evidence/0.15.0/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.14/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.15.0/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.14/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.15.0/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.13.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.14.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ],
-  "nativeMixedSceneReplay": {
-    "status": "passed",
-    "report": "Documentation~/Evidence/0.14.14/NativeMixedSceneResult.json"
-  }
+  ]
 }
