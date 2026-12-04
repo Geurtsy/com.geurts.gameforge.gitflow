@@ -37,6 +37,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_timed_out_ref_retry_can_use_more_of_the_original_budget TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_owner_during_read_retry_is_never_accepted TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_failed_read_cannot_extend_verification_budget
+      - name: Validate paced heartbeats and uncertain write fencing
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: python -m unittest -v TestGitFlowLeaseTiming.TimingAcceptance.test_slow_heartbeat_push_has_time_and_the_same_original_deadline TestGitFlowLeaseTiming.TimingAcceptance.test_timed_out_heartbeat_push_is_fenced_without_a_second_write TestGitFlowLeaseTiming.TimingAcceptance.test_large_publication_renews_first_and_retains_full_five_minute_transport TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline
       - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh

@@ -142,7 +142,7 @@ The publisher verifies the candidate pin and package identities, then selects th
 
 Final receipt publication inherits the evidence blobs from the verified published record. GitFlow still verifies the remote request before recording synchronization and rechecks portable evidence when resuming.
 
-Publisher ref reads batch missing exact Git objects, check control headers in one pass and retain small request payload groups. Sensitive ref and lease checks still read the remote freshly. After a ref-query timeout, the one verification retry may use up to 45 seconds for that ref query within a shared 90-second read allowance. The write limits and exact-owner verification still apply. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
+Publisher ref reads batch missing exact Git objects, check control headers in one pass and retain small request payload groups. Sensitive ref and lease checks still read the remote freshly. After a ref-query timeout, the one verification retry may use up to 45 seconds for that ref query within a shared 90-second read allowance. A routine heartbeat runs every 30 seconds and reserves up to 45 seconds for its lease-only write. A timed-out write fences the owner for exact stopped-owner reconciliation. Destination publication, ownership expiry and exact-owner verification retain their normal bounds. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
 
 ## Native compiler prerequisite and evidence
 
@@ -222,7 +222,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.1",
+  "packageVersion": "0.16.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

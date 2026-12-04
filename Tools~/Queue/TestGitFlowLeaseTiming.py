@@ -1,5 +1,6 @@
 """Real-Git controls for shorter leases with unchanged large-publication allowance."""
 import datetime
+import subprocess
 import unittest
 from unittest import mock
 
@@ -71,12 +72,58 @@ class TimingAcceptance(unittest.TestCase):
         with mock.patch.object(leases, 'transport', side_effect=record):
             owner.publish(self.repository, 'origin', [self.base+':'+target])
         self.assertEqual(len(writes), 2)
-        self.assertEqual(writes[0]['timeout'], leases.COORDINATION_TIMEOUT)
+        self.assertEqual(writes[0]['timeout'], leases.HEARTBEAT_PUSH_TIMEOUT)
         self.assertFalse(any(target in arg for arg in writes[0]['arguments']))
         self.assertEqual(writes[1]['timeout'], 300)
         self.assertGreaterEqual(writes[1]['remaining'], 300+leases.VERIFICATION_BUDGET)
         self.assertEqual(q.remote_ref(self.repository, 'origin', target), self.base)
         owner.close()
+
+    def test_slow_heartbeat_push_has_time_and_the_same_original_deadline(self):
+        clock = [0.0]
+        owner = self.owner(clock)
+        original = owner.oid
+        deadline = owner.deadline
+        real = leases.transport
+        pushes = []
+
+        def slow(api, root, *arguments, **options):
+            if arguments[0] == 'push':
+                pushes.append(options['timeout'])
+                delay = 35
+                clock[0] += min(delay, options['timeout'])
+                if delay > options['timeout']:
+                    raise subprocess.TimeoutExpired('git push --atomic', options['timeout'])
+                self.assertLess(clock[0], deadline)
+            return real(api, root, *arguments, **options)
+
+        with mock.patch.object(leases, 'transport', side_effect=slow):
+            owner.advance()
+        self.assertEqual(pushes, [leases.HEARTBEAT_PUSH_TIMEOUT])
+        self.assertNotEqual(owner.oid, original)
+        self.assertEqual(owner.deadline, deadline)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), owner.oid)
+        owner.close()
+
+    def test_timed_out_heartbeat_push_is_fenced_without_a_second_write(self):
+        owner = self.owner([0.0])
+        held = owner.oid
+        deadline = owner.deadline
+        real = leases.transport
+        pushes = []
+
+        def uncertain(api, root, *arguments, **options):
+            if arguments[0] == 'push':
+                pushes.append(arguments)
+                raise subprocess.TimeoutExpired('git push --atomic', options['timeout'])
+            return real(api, root, *arguments, **options)
+
+        with mock.patch.object(leases, 'transport', side_effect=uncertain):
+            self.assertRaises(leases.LeaseError, owner.advance)
+            self.assertRaises(leases.LeaseError, owner.advance)
+        self.assertEqual(len(pushes), 1)
+        self.assertEqual(owner.deadline, deadline)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), held)
 
     def test_late_delivery_verification_cannot_revive_old_deadline(self):
         clock = [0.0]
