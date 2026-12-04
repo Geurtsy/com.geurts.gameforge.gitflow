@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.0",
+  "packageVersion": "0.16.1",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T17:01:26.554081+00:00",
-  "documentationAuthorityCommit": "f798909074d391e3181eccb2a486f142bc9c68ee",
+  "recordedUtc": "2026-12-04T17:19:55.334692+00:00",
+  "documentationAuthorityCommit": "9c4027995270f0e9460c447e01dac6c4f5aaf934",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "263fac0ff9d9e5b7ff0cc20f72bee08f581781d7",
+  "testedSourceCommit": "20aa0023ff9eb5053568d3bb44aac4a3e218894a",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.16.0",
+      "version": "0.16.1",
       "source": "git",
-      "commit": "263fac0ff9d9e5b7ff0cc20f72bee08f581781d7",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#263fac0ff9d9e5b7ff0cc20f72bee08f581781d7"
+      "commit": "20aa0023ff9eb5053568d3bb44aac4a3e218894a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#20aa0023ff9eb5053568d3bb44aac4a3e218894a"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.16.0/Native.xml",
+  "testResult": "Documentation~/Evidence/0.16.1/Native.xml",
   "queueAcceptance": {
-    "passed": 1,
+    "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.16.0/QueueAcceptance.log",
-    "testedSourceCommit": "263fac0ff9d9e5b7ff0cc20f72bee08f581781d7",
-    "scope": "Fresh Unity publisher preflight, exact initial version, shared native configuration policy, authorized required gates, stop control and exact-configuration background startup in a disposable Git repository."
+    "report": "Documentation~/Evidence/0.16.1/QueueAcceptance.log",
+    "testedSourceCommit": "20aa0023ff9eb5053568d3bb44aac4a3e218894a",
+    "scope": "Real Git request preflight and exact payload checks, read-only recovery after a 35-second ref read, changed-owner rejection, bounded verification and deadline tests for both late and five-minute deliveries."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.16.0/Compiler.json"
+    "report": "Documentation~/Evidence/0.16.1/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.16.0/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.16.1/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.16.0/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.16.1/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.15.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.16.0.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
