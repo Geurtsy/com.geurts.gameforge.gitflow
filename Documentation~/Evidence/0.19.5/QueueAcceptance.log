@@ -1,0 +1,11 @@
+test_recent_publication_defers_redundant_heartbeat (TestGitFlowLeaseTiming.TimingAcceptance.test_recent_publication_defers_redundant_heartbeat) ... ok
+test_slow_heartbeat_push_has_time_and_the_same_original_deadline (TestGitFlowLeaseTiming.TimingAcceptance.test_slow_heartbeat_push_has_time_and_the_same_original_deadline) ... ok
+test_late_verified_publication_preserves_the_next_heartbeat_reserve (TestGitFlowLeaseTiming.TimingAcceptance.test_late_verified_publication_preserves_the_next_heartbeat_reserve) ... ok
+test_timed_out_heartbeat_push_is_fenced_without_a_second_write (TestGitFlowLeaseTiming.TimingAcceptance.test_timed_out_heartbeat_push_is_fenced_without_a_second_write) ... ok
+test_large_publication_renews_first_and_retains_full_five_minute_transport (TestGitFlowLeaseTiming.TimingAcceptance.test_large_publication_renews_first_and_retains_full_five_minute_transport) ... ok
+test_late_delivery_verification_cannot_revive_old_deadline (TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 166.441s
+
+OK
