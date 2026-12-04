@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.4 — 5 December 2026
+
+- Reuse validated file metadata when recording changes in a local checkout. Each preservation scan still hashes the bytes of changed files and reads their index entries.
+
 ## 0.19.3 — 5 December 2026
 
 - Schedule a standalone heartbeat after 30 seconds without a verified lease write. A recent atomic publication already renews the lease.

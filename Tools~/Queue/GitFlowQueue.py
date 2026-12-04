@@ -163,10 +163,16 @@ def git(root, *arguments, env=None):
 
 def plain(path):
     """Validate every existing ancestor before creating a task-owned descendant."""
+    return plain_with_stat(path)[0]
+
+
+def plain_with_stat(path):
+    """Validate the path and retain the leaf metadata from the same no-follow check."""
     path = Path(os.path.abspath(path))
     if len(str(path)) > 259:
         raise QueueError('Path exceeds 259 characters: ' + str(path))
-    for current in (path, *path.parents):
+    leaf = None
+    for index, current in enumerate((path, *path.parents)):
         try:
             state = current.lstat()
         except (FileNotFoundError, NotADirectoryError):
@@ -174,7 +180,9 @@ def plain(path):
             continue
         if stat.S_ISLNK(state.st_mode) or getattr(state, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise QueueError('Reparse/link path is not an owned ordinary directory: ' + str(current))
-    return path
+        if index == 0:
+            leaf = state
+    return path, leaf
 
 
 def durable(path, value):

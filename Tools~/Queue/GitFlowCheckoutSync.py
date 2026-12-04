@@ -3,6 +3,7 @@
 """Update an explicitly selected local main worktree from a verified queue delivery."""
 from pathlib import Path
 import os
+import stat
 
 
 def selected_worktree(queue, root, config, path):
@@ -33,10 +34,10 @@ def snapshot(queue, target):
         state, name = entry[:2], entry[3:]
         if 'U' in state or state in {'AA', 'DD'}:
             raise queue.QueueError('The local index has unresolved entries.')
-        path = queue.plain(target / name)
-        if not path.exists():
+        path, leaf = queue.plain_with_stat(target / name)
+        if leaf is None:
             working[name] = None
-        elif path.is_file():
+        elif stat.S_ISREG(leaf.st_mode):
             working[name] = queue.file_digest(path)
         else:
             raise queue.QueueError('Review the non-file local change before synchronizing: ' + name)

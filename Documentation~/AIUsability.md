@@ -136,7 +136,7 @@ The guard requires the corresponding GitFlow receipt and lease successor when a 
 
 Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operator --expected-configuration <identity>` command. Use a separate linked worktree as the controller, with the local game worktree on main. The target must belong to the same Git repository and lie outside the owned publisher workspace. Set this option only when the user authorized local synchronization.
 
-GitFlow checks the target at service startup, after successful publication and while idle. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work or an active Git operation. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
+GitFlow checks the target at service startup, after successful publication and while idle. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work or an active Git operation. Each preservation scan uses the no-follow path check to classify regular files and records their exact byte hashes and index entries. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
 
 If release of the lease fails after an integrated receipt is verified, the publisher attempts the same guarded local fast-forward for that delivery. It records the request and candidate in the stopped publisher diagnostic and stops shared writes for ownership reconciliation.
 
@@ -252,7 +252,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.3",
+  "packageVersion": "0.19.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
