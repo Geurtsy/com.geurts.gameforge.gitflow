@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.12",
+  "packageVersion": "0.14.13",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T06:15:05.655515+00:00",
-  "documentationAuthorityCommit": "22cd0cb4a644a2026430f9d4e61b1423ab09c471",
+  "recordedUtc": "2026-12-04T14:55:49.940071+00:00",
+  "documentationAuthorityCommit": "d37658e076ada86a75d00cb6a05288fe3c648d22",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b",
+  "testedSourceCommit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.12",
+      "version": "0.14.13",
       "source": "git",
-      "commit": "fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b"
+      "commit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a38bdf7c7502dfffff401d96b918342b3cf9b76b"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,44 +148,31 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.12/Native.xml",
+  "testResult": "Documentation~/Evidence/0.14.13/Native.xml",
   "queueAcceptance": {
-    "passed": 8,
+    "passed": 12,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.12/QueueAcceptance.log",
-    "testedSourceCommit": "fed11fd5ff1e9a2fc5c5f41de69659e8d0b8602b",
-    "scope": "Exact publication, receipt preservation and recovery, stale owner fencing and local Unity package isolation in disposable repositories."
+    "report": "Documentation~/Evidence/0.14.13/QueueAcceptance.log",
+    "testedSourceCommit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
+    "scope": "Native C# and folder sidecar provenance, required revalidation, strict fresh Unity setup preflight and explicit stopped-publisher model configuration in disposable repositories."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.12/Compiler.json"
+    "report": "Documentation~/Evidence/0.14.13/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.12/CompilerQualification.json"
-  },
-  "receiptBenchmark": {
-    "report": "Documentation~/Evidence/0.14.12/ReceiptBenchmark.json",
-    "previousGitBlobWrites": 15,
-    "newGitBlobWrites": 1,
-    "medianSeconds": {
-      "baseline": 3.6168538999918383,
-      "candidate": 1.7506073999975342
-    },
-    "evidenceBlobsPreserved": 14
+    "report": "Documentation~/Evidence/0.14.13/CompilerQualification.json"
   },
   "registeredVersionAudit": {
-    "report": "Documentation~/Evidence/0.14.12/RegisteredVersions.json",
-    "probeSource": "Documentation~/Evidence/0.14.12/InstalledBrickVersionProbe.cs.txt",
-    "installedPackages": 17,
-    "registeredBricks": 14,
-    "fixtureCommandmentsCommit": "22cd0cb4a644a2026430f9d4e61b1423ab09c471",
-    "scope": "Exact Commandments catalogue cohort with the GitFlow candidate replacing the published pin. Compares the actual registered Editor instances to Unity Git package metadata."
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.13/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.11.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.12.json",
   "limits": [
-    "Windows Editor compile and registry parity in an isolated Git-resolved fixture. Publication timing covers the final receipt in local disposable Git repositories."
+    "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
+    "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ]
 }

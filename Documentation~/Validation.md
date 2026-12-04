@@ -2,6 +2,8 @@
 
 The publisher recovers Unity-created C# metadata for added first-party scripts, checks the exact native bytes, and runs all required validation on the resulting candidate. Focused real-Git cases cover revalidation, the model opt-in and fresh publisher version preflight.
 
+Unity 6000.6.10f1 resolved the exact Git candidate and rebuilt 115 assemblies with zero warnings or errors. Three selected Edit Mode tests and twelve focused real-Git tests passed. [Exact validation record](AIUsabilityValidation.json).
+
 ## GitFlow 0.14.12 validation
 
 The loaded GitFlow brick reports its exact Unity package version. The release gate rejects a different version literal.
