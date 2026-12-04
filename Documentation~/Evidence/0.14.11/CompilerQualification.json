@@ -1,0 +1,18 @@
+{
+  "run": "fdacdc09d75b40b3b10442e03416f68f",
+  "candidate": "390c061b8b6f741a4959cce44055d91ad7922956",
+  "status": "passed",
+  "diagnostic_policy_version": "native-default-diagnostics-v1",
+  "assemblies": 115,
+  "diagnostics": 0,
+  "inputs_unchanged": true,
+  "policy_copies_unchanged": true,
+  "qualifier_observation": {
+    "modified_ns": 1796344103501023400,
+    "size": 14963,
+    "unchanged": true
+  },
+  "duration_seconds": 62.21899160000612,
+  "parallel_workers": 4,
+  "unity": "6000.6.10f1"
+}

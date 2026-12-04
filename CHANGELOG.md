@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.11 — 2026-12-04
+
+- Verify committed Unity metadata in the existing Windows release job.
+
 ## 0.14.10 — 2026-12-04
 
 - Report the correct package version from the registered GitFlow brick and check its manifest parity during release validation.
