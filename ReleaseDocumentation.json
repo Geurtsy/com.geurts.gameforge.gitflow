@@ -1,6 +1,6 @@
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.13",
+  "packageVersion": "0.14.14",
   "currentDocuments": [
     "README.md",
     "Documentation~/AIUsability.md",
@@ -34,5 +34,5 @@
       "symbol": "InspectionExample"
     }
   ],
-  "previousVersion": "0.14.12"
+  "previousVersion": "0.14.13"
 }

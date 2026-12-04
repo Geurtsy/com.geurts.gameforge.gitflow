@@ -1,4 +1,8 @@
-# GitFlow 0.14.13 validation
+# GitFlow 0.14.14 validation
+
+The native recovery planner accepts a single additive cursor texture and hotspot with matching declarations in one first-party C# conflict. It retains the published additions and uses the configured Unity Editor to save and reopen the scene.
+
+## GitFlow 0.14.13 validation
 
 The publisher recovers Unity-created C# metadata for added first-party scripts, checks the exact native bytes, and runs all required validation on the resulting candidate. Focused real-Git cases cover revalidation, the model opt-in and fresh publisher version preflight.
 
@@ -92,7 +96,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.13",
+  "packageVersion": "0.14.14",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

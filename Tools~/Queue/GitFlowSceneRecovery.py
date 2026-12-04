@@ -1,12 +1,14 @@
-"""Deterministic Unity owner for an unambiguous additive scene reference conflict."""
+"""Resolve proven additive Unity scene references through native serialization."""
 from pathlib import Path
 import re
 import subprocess
 import uuid
 
+from GitFlowLocalUnityPackages import inputs
 from GitFlowSession import Snapshot
 
 REFERENCE = re.compile(rb'  (?P<field>[A-Za-z_][A-Za-z_0-9]*): \{fileID: (?P<fileid>-?[1-9][0-9]*), guid: (?P<guid>[a-f0-9]{32}), type: [23]\}')
+HOTSPOT = re.compile(rb'  (?P<name>[A-Za-z_][A-Za-z_0-9]*): \{x: (?P<x>[0-9]{1,4}), y: (?P<y>[0-9]{1,4})\}')
 COMPONENT = re.compile(rb'^--- !u!114 &(-?[1-9][0-9]*)$', re.M)
 BLOCK = re.compile(rb'^<<<<<<< [^\n]+\n(?P<ours>.*?)(?:^\|\|\|\|\|\|\| [^\n]+\n.*?)?^=======\n(?P<theirs>.*?)^>>>>>>> [^\n]+\n', re.M | re.S)
 CONFLICT = re.compile(rb'^(?:<<<<<<< |=======\s*$|>>>>>>> |\|\|\|\|\|\|\| )', re.M)
@@ -27,7 +29,11 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
     public static class SceneReference
     {
         [Serializable]
-        private class Request { public string scene = "", component = "", field = "", guid = "", fileid = "", token = ""; }
+        private class Request
+        {
+            public string scene = "", component = "", field = "", guid = "", fileid = "", token = "", hotspotField = "";
+            public int hotspotX = 0, hotspotY = 0;
+        }
         public static void Save()
         {
             try
@@ -36,7 +42,8 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
                 var args = Environment.GetCommandLineArgs();
                 var index = Array.IndexOf(args, "-gitFlowSceneRecoveryRequest");
                 if (index < 0 || index + 1 >= args.Length) throw new InvalidOperationException("Missing exact recovery input.");
-                var input = JsonUtility.FromJson<Request>(File.ReadAllText(args[index + 1]));
+                var input = new Request();
+                EditorJsonUtility.FromJsonOverwrite(File.ReadAllText(args[index + 1]), input);
                 long fileId = long.Parse(input.fileid, CultureInfo.InvariantCulture);
                 ulong component = unchecked((ulong)long.Parse(input.component, CultureInfo.InvariantCulture));
                 var assetPath = AssetDatabase.GUIDToAssetPath(input.guid);
@@ -52,14 +59,26 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
                 if (property == null || property.propertyType != SerializedPropertyType.ObjectReference || property.objectReferenceValue)
                     throw new InvalidOperationException("The reviewed field isn't a vacant serialized object reference.");
                 Undo.RecordObject(target, "Recover queued scene reference");
+                if (!string.IsNullOrEmpty(input.hotspotField))
+                {
+                    var hotspot = obj.FindProperty(input.hotspotField);
+                    if (asset is not Texture2D texture || hotspot == null || hotspot.propertyType != SerializedPropertyType.Vector2 ||
+                        hotspot.vector2Value != Vector2.zero || input.hotspotX < 0 || input.hotspotY < 0 ||
+                        input.hotspotX >= texture.width || input.hotspotY >= texture.height)
+                        throw new InvalidOperationException("The cursor hotspot is not a vacant in-bounds Vector2.");
+                    hotspot.vector2Value = new Vector2(input.hotspotX, input.hotspotY);
+                }
                 property.objectReferenceValue = asset;
                 if (!obj.ApplyModifiedProperties() || property.objectReferenceValue != asset)
                     throw new InvalidOperationException("Unity refused the exact typed reference.");
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Unity could not save the scene.");
                 scene = EditorSceneManager.OpenScene(input.scene, OpenSceneMode.Single);
-                if (new SerializedObject(Find(scene, component)).FindProperty(input.field).objectReferenceValue != asset)
-                    throw new InvalidOperationException("The reference did not survive reopening the scene.");
+                var reopened = new SerializedObject(Find(scene, component));
+                if (reopened.FindProperty(input.field).objectReferenceValue != asset ||
+                    (!string.IsNullOrEmpty(input.hotspotField) &&
+                     reopened.FindProperty(input.hotspotField).vector2Value != new Vector2(input.hotspotX, input.hotspotY)))
+                    throw new InvalidOperationException("The authored fields did not survive reopening the scene.");
                 Debug.Log("GITFLOW_NATIVE_SCENE_RECOVERY_PASS:" + input.token);
                 EditorApplication.Exit(0);
             }
@@ -89,38 +108,79 @@ def unique_component(data, component):
 
 
 def plan(base, ours, theirs, conflict, additions):
-    """Read only: require exactly one incoming external reference and no other semantic scene delta."""
+    """Require one additive reference, or a texture reference and its cursor hotspot."""
     base, ours, theirs, conflict = map(normalized, (base, ours, theirs, conflict))
     blocks = list(BLOCK.finditer(conflict))
     if len(blocks) != 1 or len(CONFLICT.findall(conflict)) not in (3, 4):
         return None
     match = blocks[0]
-    if match['ours'] or not match['theirs'].endswith(b'\n') or match['theirs'].count(b'\n') != 1:
+    lines = match['theirs'].splitlines()
+    if not match['theirs'].endswith(b'\n') or len(lines) not in (1, 2):
         return None
-    line = match['theirs'].rstrip(b'\n')
+    line = lines[0]
     ref = REFERENCE.fullmatch(line)
-    if not ref:
+    hotspot = HOTSPOT.fullmatch(lines[1]) if len(lines) == 2 else None
+    if not ref or (len(lines) == 2 and (not hotspot or ref['field'] == hotspot['name'])):
         return None
     prefix, suffix = conflict[:match.start()], conflict[match.end():]
-    if prefix + suffix != ours or any(not row.startswith(b'+') for row in additions):
+    if prefix + match['ours'] + suffix != ours or any(not row.startswith(b'+') for row in additions):
         return None
     previous = list(COMPONENT.finditer(prefix))
     if not previous or b'\n--- !u!' in prefix[previous[-1].end():]:
         return None
     component = previous[-1][1]
     ancestor, current, incoming = [unique_component(tree, component) for tree in (base, ours, theirs)]
-    if not all((ancestor, current, incoming)) or line not in incoming.splitlines():
+    if not all((ancestor, current, incoming)):
         return None
-    field = b'  ' + ref['field'] + b':'
-    if any(row.startswith(field) for row in (ancestor + current).splitlines()):
-        return None
-    if additions.count(b'+' + line) != 1:
-        return None
-    for item in additions:
-        if item != b'+' + line and (item[1:] not in current.splitlines() or item[1:] not in incoming.splitlines()):
+    fields = [ref['field']] + ([hotspot['name']] if hotspot else [])
+    existing = (ancestor + current).splitlines()
+    for field, incoming_line in zip(fields, lines):
+        if (incoming.splitlines().count(incoming_line) != 1 or additions.count(b'+' + incoming_line) != 1 or
+                any(row.startswith(b'  ' + field + b':') for row in existing)):
             return None
-    return dict(component=component.decode(), field=ref['field'].decode(),
-                guid=ref['guid'].decode(), fileid=ref['fileid'].decode()), prefix + line + b'\n' + suffix
+    for item in additions:
+        if item[1:] not in lines and (item[1:] not in current.splitlines() or item[1:] not in incoming.splitlines()):
+            return None
+    request = dict(component=component.decode(), field=ref['field'].decode(), guid=ref['guid'].decode(),
+                   fileid=ref['fileid'].decode())
+    if hotspot and theirs.replace(match['theirs'],b'',1) != base:
+        return None
+    if hotspot:
+        request.update(hotspotField=hotspot['name'].decode(), hotspotX=int(hotspot['x']), hotspotY=int(hotspot['y']))
+    return request, prefix + match['ours'] + match['theirs'] + suffix
+
+
+def cursor_code_merge(q, workspace, folder, path, request, lease):
+    """Join sibling additions only when the new script fields match the native scene plan."""
+    q.plain(workspace/path)
+    staged = q.run(['git','ls-files','-u','-z','--',path],workspace).split(b'\0')[:-1]
+    headers = [row.split(b'\t',1)[0].split() for row in staged]
+    if len(headers) != 3 or any(row[0] != b'100644' or row[2] != str(i).encode() for i,row in enumerate(headers,1)):
+        return None
+    source_paths = []
+    for stage, name in ((2, 'published'), (1, 'base'), (3, 'queued')):
+        source = folder/(name+'.cs')
+        source.write_bytes(q.run(['git','show',f':{stage}:{path}'],workspace))
+        source_paths.append(str(source))
+    command = ['git','merge-file','--diff3','-p','-L','published','-L','base','-L','queued',*source_paths]
+    result = q.process_run(command,cwd=workspace,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                           timeout=30,cancelled=lease.stop,**q.console_options())
+    if result.returncode != 1:
+        return None
+    data = normalized(result.stdout)
+    block = re.compile(rb'^<<<<<<< published\n(?P<ours>.*?)^\|{7} base\n^=======\n(?P<theirs>.*?)^>>>>>>> queued\n', re.M | re.S)
+    matches = list(block.finditer(data))
+    if len(matches) != 1 or len(CONFLICT.findall(data)) != 4 or not matches[0]['ours'].strip():
+        return None
+    match = matches[0]
+    lines = [row.strip() for row in match['theirs'].splitlines() if row.strip()]
+    fields = [b'private Texture2D ' + request['field'].encode() + b' = null;',
+              b'private Vector2 ' + request['hotspotField'].encode() + b' = Vector2.zero;']
+    if (len(lines) != 4 or lines[1::2] != fields or
+            any(not re.fullmatch(rb'\[SerializeField(?:, [^\[\];]+)?\]', row) for row in lines[::2]) or
+            any(re.search(rb'\b' + re.escape(request[key].encode()) + rb'\b', match['ours']) for key in ('field','hotspotField'))):
+        return None
+    return data[:match.start()] + match['ours'] + match['theirs'] + data[match.end():]
 
 
 def try_merge(q, workspace, value, policy, evidence_root, lease):
@@ -132,9 +192,11 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
         error.diagnostic = dict(schema=1,state='failed',stage='merge',cause_code=code,cause=reason,
                                 observed_utc=q.utc(), next_action='Preserve the original merge. Use a licensed native Unity save and resume this exact request.')
         raise error
-    if len(names) != 1 or Path(names[0]).suffix != '.unity':
-        refuse('mixed or multiple conflicts; original inputs retained.')
-    relative = names[0]
+    scenes = [name for name in names if Path(name).suffix == '.unity']
+    if len(scenes) != 1 or len(names) > 2:
+        refuse('multiple scenes or unsupported mixed conflicts; original inputs retained.')
+    relative = scenes[0]
+    code_path = next((name for name in names if name != relative), None)
     if relative in policy.get('protected_paths', []) or relative in policy.get('native_version_outputs', []):
         refuse('the scene is protected by policy.')
     parts = relative.split('/')
@@ -166,12 +228,21 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
     if planned is None:
         refuse('the conflict is not one unambiguous additive typed reference; the scene was preserved.')
     request, expected = planned
+    project_prefix = '/'.join(parts[:asset])
+    code_prefix = (project_prefix + '/' if project_prefix else '') + 'Assets/_Project/'
+    if code_path and (not request.get('hotspotField') or not code_path.startswith(code_prefix) or
+                      Path(code_path).suffix != '.cs' or code_path in policy.get('protected_paths', []) or
+                      {part.casefold() for part in code_path.split('/')} & {'thirdparty', '_thirdparty', 'plugins', 'vendor'}):
+        refuse('the other conflict is not an eligible first-party cursor field script.')
     evidence_root.mkdir(parents=True,exist_ok=True)
     folder = q.plain(evidence_root / ('scene_recovery_' + uuid.uuid4().hex))
     folder.mkdir()
     request.update(scene='/'.join(parts[asset:]),token=uuid.uuid4().hex)
     q.durable(folder/'native-request.json',request)
     (folder/'conflict.unity').write_bytes(original)
+    code = cursor_code_merge(q, workspace, folder, code_path, request, lease) if code_path else None
+    if code_path and code is None:
+        refuse('C# conflict changes more than the two matching additive cursor fields.')
     session_paths = sorted({name for check in policy['checks'] for name in check.get('session_outputs',[])})
     helper = q.plain(project/'Assets/GitFlowQueueNativeSceneRecovery.cs')
     meta = helper.with_suffix('.cs.meta')
@@ -184,8 +255,24 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
     lease.guard()
     created = successful = False
     session = None
+    index = Path(q.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
+    original_index = index.read_bytes()
+    original_code = (workspace/code_path).read_bytes() if code_path else None
+    staged_index = original_index
+    if code_path:
+        if b'\r\n' in original_code:
+            code = code.replace(b'\n', b'\r\n')
+        (folder/'conflict.cs').write_bytes(original_code)
+        (folder/'original-index.bin').write_bytes(original_index)
     try:
+        if code_path:
+            (workspace/code_path).write_bytes(code)
+            q.git(workspace,'add','--',code_path)
+            staged_index = index.read_bytes()
+            q.git(workspace,'diff','--cached','--check','--',code_path)
         q.git(workspace,'checkout','--ours','--',relative)
+        if code_path:
+            staged_index = index.read_bytes()
         if q.run(['git','ls-files','-u','-z','--',relative],workspace).split(b'\0')[:-1] != stage_rows:
             refuse('Git changed the retained stages during the native preflight.')
         # Checkout of the baseline refreshes index bookkeeping while keeping the
@@ -198,8 +285,14 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
         args = [str(editor),'-batchmode','-nographics','-nosound','-disable-audio','-projectPath',str(project),
                 '-logFile',str(log),'-executeMethod','Geurts.GameForge.GitFlow.NativeRecovery.SceneReference.Save',
                 '-gitFlowSceneRecoveryRequest',str(folder/'native-request.json')]
-        with (folder/'process.log').open('xb') as out:
-            result = q.process_run(args,cwd=project,stdout=out,stderr=out,timeout=900,cancelled=lease.stop,**q.console_options())
+        package_command = next((command for command in commands if 'compile-project' in command), [])
+        packages_folder = folder/'package-session'
+        packages_folder.mkdir()
+        with inputs(q,workspace,packages_folder,policy,package_command) as verify_resolution:
+            with (folder/'process.log').open('xb') as out:
+                result = q.process_run(args,cwd=project,stdout=out,stderr=out,timeout=900,cancelled=lease.stop,**q.console_options())
+            if result.returncode == 0:
+                verify_resolution()
         text = log.read_text(encoding='utf-8-sig',errors='replace') if log.is_file() else ''
         if result.returncode or 'GITFLOW_NATIVE_SCENE_RECOVERY_PASS:' + request['token'] not in text:
             if re.search(r'com\.unity\.editor\.headless|Licensing::.*(?:timed.out|refused)|no valid Unity Editor license',text,re.I):
@@ -231,6 +324,10 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
                     and q.git(workspace,'rev-parse','HEAD') == session.head and session.index.read_bytes() == session.index_before):
                 (folder/'native-failed.unity').write_bytes(path.read_bytes())
                 path.write_bytes(original)
+            if (not successful and code_path and index.read_bytes() == staged_index and
+                    q.git(workspace,'rev-parse','MERGE_HEAD') == value['source'] and (workspace/code_path).read_bytes() == code):
+                (workspace/code_path).write_bytes(original_code)
+                index.write_bytes(original_index)
     lease.guard()
     if set(q.git(workspace,'diff','--name-only').splitlines()) != {relative} or q.git(workspace,'ls-files','--others','--exclude-standard'):
         refuse('native run left unexpected worktree changes; review the retained bytes.')
@@ -244,6 +341,8 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
                  scene_blob=q.git(workspace,'rev-parse',':'+relative),scene_sha256=q.file_digest(path),
                  request_sha256=q.file_digest(folder/'native-request.json'),native_log_sha256=log_hash,
                  result_sha256=q.file_digest(folder/'native-result.json'),unity=version[1],model_invoked=False)
+    if code_path:
+        proof.update(code_path=code_path, code_blob=q.git(workspace,'rev-parse',':'+code_path))
     q.durable(folder/'native-proof.json',proof)
     q.git(workspace,'commit','-m','Reconcile queued Unity scene through native serialization')
     q.clean(workspace)
@@ -253,6 +352,8 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
 def verify_scene(q, workspace, proof, candidate):
     if proof.get('protocol') != 1 or q.git(workspace,'rev-parse',candidate+':'+proof['path']) != proof['scene_blob']:
         raise q.QueueError('The scene no longer matches the native recovery proof.')
+    if 'code_path' in proof and q.git(workspace,'rev-parse',candidate+':'+proof['code_path']) != proof.get('code_blob'):
+        raise q.QueueError('The cursor script no longer matches the native recovery proof.')
 
 
 def proof_artifacts(q, proof, read):

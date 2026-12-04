@@ -28,6 +28,10 @@ Metadata recovery is not compiler success. Native version failures retain their 
 
 Install the complete published runner/native family, then use the stopped-owner runner-adoption procedure. Older controllers invoking the newer native adapter without the plan environment keep their prior behavior; a new controller requires matching native provenance and never invents a fallback report. No managed documentation content update or unrelated project update is implied.
 
+## Additive cursor scene conflicts
+
+The publisher can retain published scene fields and apply one incoming texture reference with a matching Vector2 cursor hotspot. A simultaneous conflict in one first-party script can be recovered when its conflicting incoming hunk consists only of the matching serialized field declarations. The publisher keeps the exact source ancestry, verifies both fields in the reopened Unity scene and checks that no additional scene bytes changed. Unproven or competing edits remain actionable. The final configured checks run for the resulting merge.
+
 ## Documentation-only queue changes
 
 Compilation gates default to code-only applicability. The processor examines the complete merged change before version assignment, independently of the submission title. Only regular, non-executable UTF-8 `.md`/`.txt` files under root `Docs/` or `Documentation~/`, and root `README.md`/`CHANGELOG.md`, qualify. Nested Unity `Docs/`/`Documentation~/` require a tracked `ProjectSettings/ProjectVersion.txt` in both revisions. Imported assets, code, packages, configuration, binary/link/mode changes, unknown paths and mixed changes run full validation. A rename is checked as its deletion and addition.
@@ -198,7 +202,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.13",
+  "packageVersion": "0.14.14",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
