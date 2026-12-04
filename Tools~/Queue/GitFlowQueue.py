@@ -283,17 +283,20 @@ def commit_objects(root, remote, identities):
 
 
 def read_requests(root, identities):
-    """Read exact control blobs in small native batches with preflighted record bounds."""
+    """Preflight exact control headers once, then verify bounded groups of payloads."""
+    if not identities:
+        return []
+    objects = [identity + ':' + REQUEST + '\n' for identity in identities]
+    headers = run(['git', 'cat-file', '--batch-check'], root, data=''.join(objects).encode('ascii'))
+    rows = headers.decode('ascii').splitlines()
+    if len(rows) != len(objects) or any(not re.fullmatch(r'[0-9a-f]{40} blob [0-9]+', row) for row in rows):
+        raise QueueError('Missing or malformed control blob in request batch.')
     values = []
-    for offset in range(0, len(identities), 16):
-        selected = identities[offset:offset + 16]
-        supplied = ''.join(identity + ':' + REQUEST + '\n' for identity in selected).encode('ascii')
-        rows = run(['git', 'cat-file', '--batch-check'], root, data=supplied).decode('ascii').splitlines()
-        if len(rows) != len(selected) or any(not re.fullmatch(r'[0-9a-f]{40} blob [0-9]+', row) for row in rows):
-            raise QueueError('Missing or malformed control blob in request batch.')
+    for offset in range(0, len(objects), 16):
+        supplied = ''.join(objects[offset:offset + 16]).encode('ascii')
         output = run(['git', 'cat-file', '--batch'], root, data=supplied)
         position = 0
-        for expected in rows:
+        for expected in rows[offset:offset + 16]:
             end = output.find(b'\n', position)
             if end < 0 or output[position:end] != expected.encode('ascii'):
                 raise QueueError('Control blob changed during batch verification.')

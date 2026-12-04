@@ -1,0 +1,11 @@
+test_request_headers_are_verified_once_before_reading_multiple_payload_groups (TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups) ... ok
+test_timed_out_ref_retry_can_use_more_of_the_original_budget (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_timed_out_ref_retry_can_use_more_of_the_original_budget) ... ok
+test_changed_owner_during_read_retry_is_never_accepted (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_owner_during_read_retry_is_never_accepted) ... ok
+test_failed_read_cannot_extend_verification_budget (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_failed_read_cannot_extend_verification_budget) ... ok
+test_large_publication_renews_first_and_retains_full_five_minute_transport (TestGitFlowLeaseTiming.TimingAcceptance.test_large_publication_renews_first_and_retains_full_five_minute_transport) ... ok
+test_late_delivery_verification_cannot_revive_old_deadline (TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 55.157s
+
+OK

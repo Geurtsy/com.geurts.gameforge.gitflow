@@ -1,6 +1,12 @@
-# GitFlow 0.16.0 validation
+# GitFlow 0.16.1 validation
 
-Fresh-publisher acceptance uses a disposable Git remote to verify version-seed preparation, explicitly authorized Unity policy configuration, unaltered compiler and selected test commands, the preserved inactive state after setup, and startup bound to the exact returned configuration. [Exact validation record](AIUsabilityValidation.json).
+A read-only comparison of 206 request records on the ComeSwimWithMe publisher host returned identical records in four alternating pairs. The single header scan used 14 Git processes instead of 26 and reduced median local record-read time from 8.29 seconds to 2.76 seconds. This measures record reads on one host.
+
+The disposable Git lease check simulates a ref read taking 35 seconds. The first 20-second read times out, the one retry proves the exact child within the 90-second verification allowance, and the heartbeat is pushed once. Existing tests cover changed owners, exhausted verification time and late writes. [Exact validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.16.0 validation
+
+Fresh-publisher acceptance uses a disposable Git remote to verify version-seed preparation, explicitly authorized Unity policy configuration, unaltered compiler and selected test commands, the preserved inactive state after setup, and startup bound to the exact returned configuration. [0.16.0 validation record](History/AIUsabilityValidation-0.16.0.json).
 
 ## GitFlow 0.15.0 validation
 
@@ -106,7 +112,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.0",
+  "packageVersion": "0.16.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
