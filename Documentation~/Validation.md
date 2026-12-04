@@ -1,4 +1,4 @@
-# GitFlow 0.14.10 validation
+# GitFlow 0.14.11 validation
 
 The loaded GitFlow brick reports its exact Unity package version. The release gate rejects a different version literal.
 
@@ -86,7 +86,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.10",
+  "packageVersion": "0.14.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

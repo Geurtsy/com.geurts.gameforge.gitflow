@@ -9,6 +9,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Verify committed Unity metadata
+        uses: Geurtsy/GeurtsGameForge_Commandments/Tools/GitHub/ValidateBrickMetadata@16196c41c842a5f73bc6bf2119e8941256e6886b
       - name: Validate source and release declarations
         shell: pwsh
         run: ./Tools~/Validate-Release.ps1 -RequireUnityEvidence
