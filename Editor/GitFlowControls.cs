@@ -177,6 +177,7 @@ namespace Geurts.GameForge.GitFlow.Editor
                 JObject detected = await Host().ExecuteQueueAsync(_actionPreferences,
                     new[] { "publisher-settings", "--unity", EditorApplication.applicationPath }, cancellation: _requestCancellation.Token);
                 bool existing = (string)detected["state"] == "configured";
+                bool guardRequired = !existing || (bool?)detected["push_guard_required"] == true;
                 workspace.value = (string)detected["workspace_root"];
                 unity.value = (string)detected["unity"];
                 string testFilter = existing ? (string)detected["test_filter"] : tests.value;
@@ -189,8 +190,9 @@ namespace Geurts.GameForge.GitFlow.Editor
                     return new JObject { ["state"] = "already_running", ["detail"] = "Fields filled from the existing policy. The local publisher is already running; no second process was launched." };
                 }
                 string repairNotice = DescribeRepair(repair.value, existing ? null : _actionPreferences);
+                string guardNotice = guardRequired ? "\n\nInstall or verify the local pre-push guard while stopped. The existing hook is preserved. The processor requires this guard to publish." : "";
                 if (!EditorUtility.DisplayDialog("Start GitFlow processor", "Repository: " + _actionPreferences.Repository + "\nRemote: " + _actionPreferences.Remote +
-                    "\nWorkspace: " + workspace.value + "\nUnity: " + unity.value + "\nEdit Mode tests: " + testScope + "\n\n" + repairNotice +
+                    "\nWorkspace: " + workspace.value + "\nUnity: " + unity.value + "\nEdit Mode tests: " + testScope + "\n\n" + repairNotice + guardNotice +
                     (existing ? "\n\nKeep the existing validation policy and start its processor. Blocked requests and evidence are preserved." :
                         "\n\nConfigure this new publisher and start it. A supplied test filter is a required gate. Required failures stop publication. The initial queue version record must already be committed on remote main."), "Start processor", "Cancel"))
                     return new JObject { ["state"] = "cancelled", ["detail"] = "Fields filled. No publisher was configured or started." };
@@ -198,12 +200,16 @@ namespace Geurts.GameForge.GitFlow.Editor
                 string expectedIdentity = (string)detected["configuration_identity"];
                 if (!existing)
                 {
-                    JObject configured = await Host().ConfigureUnityAsync(_actionPreferences, workspace.value, unity.value, testFilter, repair.value, _requestCancellation.Token);
+                    JObject configured = await Host().ConfigureGuardedUnityAsync(_actionPreferences, workspace.value, unity.value, testFilter, repair.value, _requestCancellation.Token);
                     expectedIdentity = (string)configured["configuration_identity"];
                 }
                 if (string.IsNullOrEmpty(expectedIdentity)) throw new InvalidOperationException("Publisher setup returned no configuration identity. Inspect its retained records before starting.");
                 Host().Save(_actionPreferences);
-                if (existing) await Host().ExecuteQueueAsync(_actionPreferences, new[] { "resume-service", "--operator", "--expected-configuration", expectedIdentity }, cancellation: _requestCancellation.Token);
+                if (existing)
+                {
+                    if (guardRequired) await Host().InstallPushGuardAsync(_actionPreferences, expectedIdentity, _requestCancellation.Token);
+                    await Host().ExecuteQueueAsync(_actionPreferences, new[] { "resume-service", "--operator", "--expected-configuration", expectedIdentity }, cancellation: _requestCancellation.Token);
+                }
                 Host().StartPublisher(_actionPreferences, expectedIdentity);
                 await RefreshQueuePanel();
                 return new JObject { ["state"] = "start_requested", ["detail"] = "Processor start requested. The Queue Panel reports the observed local process and all queue items; refresh to observe later changes." };
@@ -223,14 +229,34 @@ namespace Geurts.GameForge.GitFlow.Editor
                 string testScope = string.IsNullOrWhiteSpace(tests.value) ? "None selected. Zero-warning compilation is required." : tests.value;
                 if (!EditorUtility.DisplayDialog("Configure GitFlow publisher", "Reserve " + workspace.value + " for one reusable publisher of " + _configuration.Repository + "?\nEdit Mode tests: " + testScope +
                     "\n\n" + DescribeRepair(repair.value, _actionPreferences) +
-                    "\n\nRequired checks stop publication on failure. Configuration leaves the publisher stopped.", "Configure", "Cancel")) return new JObject { ["state"] = "cancelled" };
-                return await Host().ConfigureUnityAsync(_actionPreferences, workspace.value, unity.value, tests.value, repair.value, _requestCancellation.Token);
+                    "\n\nInstall local main protection and preserve the existing Git hook. Configuration leaves the publisher stopped.", "Configure", "Cancel")) return new JObject { ["state"] = "cancelled" };
+                return await Host().ConfigureGuardedUnityAsync(_actionPreferences, workspace.value, unity.value, tests.value, repair.value, _requestCancellation.Token);
             });
-            Button(publisher, "Start configured background publisher", () =>
+            Button(publisher, "Install or verify local push guard", async () =>
             {
-                if (!EditorUtility.DisplayDialog("Start configured publisher", "Start the configured background publisher? It runs independently of this window and publishes after required checks pass. If the saved policy enables repair, these limits apply.\n\n" + RepairScope, "Start", "Cancel")) return Task.FromResult(new JObject { ["state"] = "cancelled" });
-                Host().StartPublisher(_actionPreferences);
-                return Task.FromResult(new JObject { ["state"] = "start_requested", ["detail"] = "Read the recorded processor state to verify startup. A start request is not proof of ownership or readiness." });
+                JObject detected = await Host().ExecuteQueueAsync(_actionPreferences,
+                    new[] { "publisher-settings", "--unity", EditorApplication.applicationPath }, cancellation: _requestCancellation.Token);
+                string expected = (string)detected["configuration_identity"];
+                if (string.IsNullOrEmpty(expected)) throw new InvalidOperationException("Configure the publisher before installing its push guard.");
+                if (!EditorUtility.DisplayDialog("Protect local main", "Install or verify local main protection for " + _actionPreferences.Repository +
+                    "? The publisher must be stopped. GitFlow preserves the existing Git hook.", "Install or verify", "Cancel"))
+                    return new JObject { ["state"] = "cancelled" };
+                return await Host().InstallPushGuardAsync(_actionPreferences, expected, _requestCancellation.Token);
+            });
+            Button(publisher, "Start configured background publisher", async () =>
+            {
+                JObject detected = await Host().ExecuteQueueAsync(_actionPreferences,
+                    new[] { "publisher-settings", "--unity", EditorApplication.applicationPath }, cancellation: _requestCancellation.Token);
+                string expected = (string)detected["configuration_identity"];
+                if (string.IsNullOrEmpty(expected)) throw new InvalidOperationException("Configure the publisher before starting it.");
+                if ((string)detected["process_health"] == "running") return new JObject { ["state"] = "already_running" };
+                bool guardRequired = (bool?)detected["push_guard_required"] == true;
+                string guardNotice = guardRequired ? "\n\nInstall or verify the required local push guard before launch. GitFlow preserves the existing hook." : "";
+                if (!EditorUtility.DisplayDialog("Start configured publisher", "Start the configured background publisher? It runs independently of this window and publishes after required checks pass." + guardNotice +
+                    "\n\nIf the saved policy enables repair, these limits apply.\n\n" + RepairScope, "Start", "Cancel")) return new JObject { ["state"] = "cancelled" };
+                if (guardRequired) await Host().InstallPushGuardAsync(_actionPreferences, expected, _requestCancellation.Token);
+                Host().StartPublisher(_actionPreferences, expected);
+                return new JObject { ["state"] = "start_requested", ["detail"] = "Read the recorded processor state to verify startup. A start request is not proof of ownership or readiness." };
             });
             Button(publisher, "Request graceful publisher stop", () => Host().ExecuteQueueAsync(_actionPreferences, new[] { "request-stop", "--operator" }, cancellation: _requestCancellation.Token));
             Button(publisher, "Prepare stopped publisher to resume", () => Host().ExecuteQueueAsync(_actionPreferences, new[] { "resume-service", "--operator" }, cancellation: _requestCancellation.Token));

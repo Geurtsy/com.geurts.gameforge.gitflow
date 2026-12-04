@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 — 5 December 2026
+
+- Require local main protection during confirmed first-time Unity publisher setup. Retain the exact configuration after an interrupted guard installation and verify the installed guard before startup, resume and publication.
+
 ## 0.18.0 — 5 December 2026
 
 - Add an explicit setup command for local GitFlow pre-push protection with an intact prior hook and a metadata-only fast path for the known default Git LFS hook.

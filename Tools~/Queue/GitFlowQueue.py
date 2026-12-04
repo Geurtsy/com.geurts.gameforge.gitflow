@@ -21,6 +21,7 @@ import time
 import uuid
 
 import GitFlowLease as leases
+from GitFlowPushGuard import require_installed as require_push_guard
 from GitFlowStorage import inspect_storage
 from GitFlowProcess import process_run
 
@@ -72,7 +73,7 @@ def failure_diagnostic(error, stage, folder=None, check_name=None):
     if isinstance(recorded, dict):
         return dict(recorded)
     if stage not in {'command', 'processor', 'dependencies', 'workspace_preparation', 'merge', 'version_assignment', 'required_check',
-                     'prepublication_verification', 'publication', 'synchronization', 'published_evidence_verification', 'receipt_publication'}:
+                     'prepublication_verification', 'publication', 'synchronization', 'published_evidence_verification', 'receipt_publication', 'push_guard'}:
         stage = 'unknown'
     message = str(error)
     underlying = error
@@ -522,7 +523,7 @@ def publisher_base(root, remote, version_file):
     return version
 
 
-def configure(root, remote, workspace_root, policy):
+def configure(root, remote, workspace_root, policy, *, push_guard_required=False):
     """Operator setup reserves a single new root; an existing reservation is never overwritten."""
     root, workspace_root = plain(root), plain(workspace_root)
     validate_policy(policy)
@@ -544,6 +545,8 @@ def configure(root, remote, workspace_root, policy):
         config = dict(schema=SCHEMA, repository=str(root), remote=remote, workspace_root=str(workspace_root),
                       remote_url=git(root, 'remote', 'get-url', remote), policy=policy, policy_hash=digest(policy),
                       **deployment, created_utc=utc())
+        if push_guard_required:
+            config['push_guard_required'] = True
         durable(workspace_root / 'ownership.json', config)
         durable(control / 'configuration.json', config)
         return config
@@ -1116,6 +1119,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
     config = configuration(root)
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'processor.lock'):
+        require_push_guard(sys.modules[__name__], root, config)
         remote = config['remote']
         rows = pending_requests(root, remote)
         if priority_control is not None:
@@ -1292,6 +1296,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',previous+':scene-recovery-'+name],root))
                 receipt['native_scene_recovery'] = proof
             artifacts['receipt.json'] = encoded(receipt).encode()
+            require_push_guard(sys.modules[__name__], root, config)
             value.update(state='published', main_commit=candidate, receipt=receipt)
             update_state(root, state='publishing', request=value['id'], candidate=candidate)
             stage = 'publication'
@@ -1327,7 +1332,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             # An uncertain write must never be followed by another write from that owner.
             if not lease.failure:
                 if value['state'] != 'published':
-                    value['state'] = 'validation_failed' if value['state'] == 'validating' else 'blocked'
+                    value['state'] = ('validation_failed' if value['state'] == 'validating'
+                                      and diagnostic['cause_code'] != 'push_guard_unverified' else 'blocked')
                 value['failure'] = diagnostic['cause_code'] + ': ' + diagnostic['cause']
                 try:
                     publish_record(root, remote, lease, previous, reference, value)
@@ -1407,17 +1413,19 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
     configuration(root)
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'service.lock'):
-        if expected_configuration is not None and digest(configuration(root)) != expected_configuration:
+        config = configuration(root)
+        if expected_configuration is not None and digest(config) != expected_configuration:
             raise QueueError('The reviewed publisher configuration changed. Review it again before starting.')
         if (control / 'stop.json').exists():
             update_state(root, state='stopped', detail='A graceful stop is recorded. Explicit operator resume is required.')
             return
+        require_push_guard(sys.modules[__name__], root, config)
         recovery = None
         if consumer_checkout is not None:
             from GitFlowCheckoutSync import selected_worktree
             if expected_configuration is None:
                 raise QueueError('Starting with a local main worktree requires the reviewed configuration identity.')
-            consumer_config = configuration(root)
+            consumer_config = config
             consumer_checkout = selected_worktree(sys.modules[__name__], root, consumer_config, consumer_checkout)
             refresh_consumer(root, consumer_config, consumer_checkout)
         while not (control / 'stop.json').exists():
@@ -1482,8 +1490,10 @@ def resume_service(root, expected_configuration=None):
     configuration(root)
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'service.lock'), exclusive(control / 'processor.lock'):
-        if expected_configuration is not None and digest(configuration(root)) != expected_configuration:
+        config = configuration(root)
+        if expected_configuration is not None and digest(config) != expected_configuration:
             raise QueueError('The reviewed publisher configuration changed. The existing stop marker is preserved.')
+        require_push_guard(sys.modules[__name__], root, config)
         path = plain(control / 'stop.json')
         if path.exists():
             if read_json(path).get('schema') != SCHEMA:
@@ -1522,6 +1532,8 @@ def main():
     unity_setup.add_argument('--unity', required=True)
     unity_setup.add_argument('--operator', action='store_true', required=True)
     unity_setup.add_argument('--test-filter', default='')
+    unity_setup.add_argument('--require-push-guard', action='store_true',
+                             help='Require verified local main protection before starting or publishing.')
     unity_setup.add_argument('--enable-repair', action='store_true')
     unity_setup.add_argument('--codex-executable', default='')
     unity_setup.add_argument('--follow-codex-desktop', action='store_true',
@@ -1608,7 +1620,8 @@ def main():
         if arguments.follow_codex_desktop:
             repair['follow_codex_desktop'] = True
         policy = unity_policy(sys.modules[__name__], root, arguments.unity, arguments.test_filter, repair)
-        result = configure(root, arguments.remote, arguments.workspace_root, policy)
+        result = configure(root, arguments.remote, arguments.workspace_root, policy,
+                           push_guard_required=arguments.require_push_guard)
         result = dict(result, configuration_identity=digest(result))
     elif arguments.command == 'publisher-settings':
         from GitFlowPublisher import settings

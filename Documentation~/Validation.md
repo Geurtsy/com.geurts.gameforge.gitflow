@@ -1,6 +1,10 @@
-# GitFlow 0.18.0 validation
+# GitFlow 0.19.0 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.18.0 validation
+
+The real-Git acceptance verified original hook preservation, direct-push rejection and queue publication through the preserved hook. See the [0.18.0 validation record](History/AIUsabilityValidation-0.18.0.json).
 
 ## GitFlow 0.17.1 validation
 
@@ -132,7 +136,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.18.0",
+  "packageVersion": "0.19.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
