@@ -121,6 +121,45 @@ class QueueAcceptance(unittest.TestCase):
         self.assertIn('exact integrated queue receipt', blocked['detail'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
 
+    def test_service_syncs_verified_delivery_after_lease_release_is_rejected(self):
+        from GitFlowCheckoutSync import snapshot
+
+        queued = self.source()
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        (local / 'draft.txt').write_text('keep the local draft')
+        before = snapshot(queue, local)
+        config = queue.configuration(self.repository)
+        control = queue.common(self.repository) / 'gameforge_queue'
+        advance = queue.leases.Lease.advance
+
+        def reject_release(lease, state='owned', operation='heartbeat', updates=()):
+            if operation == 'release':
+                failure = queue.leases.LeaseError('The remote rejected the lease release.')
+                lease.failed(failure)
+                raise failure
+            return advance(lease, state, operation, updates)
+
+        with mock.patch.object(queue.leases.Lease, 'advance', new=reject_release):
+            queue.serve(self.repository, queue.digest(config), local)
+
+        identity, _, value = queue.entries(self.repository, 'origin')[0]
+        self.assertEqual(value['id'], queued['id'])
+        self.assertEqual(value['state'], 'integrated')
+        queue.verify_published_evidence(self.repository, identity, value)
+        sync = queue.read_json(control / 'checkout_sync.json')
+        self.assertEqual(sync['state'], 'synchronized')
+        self.assertEqual(sync['request'], queued['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), value['main_commit'])
+        self.assertEqual(snapshot(queue, local), before)
+        stopped = queue.read_json(control / 'state.json')
+        self.assertEqual(stopped['state'], 'blocked')
+        self.assertEqual(stopped['request'], queued['id'])
+        self.assertEqual(stopped['candidate'], value['main_commit'])
+        self.assertEqual(stopped['diagnostic']['cause_code'], 'ownership_uncertain')
+        _, still_owned = queue.leases.snapshot(queue, self.repository, 'origin')
+        self.assertEqual(still_owned['state'], 'owned')
+
 
     def test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication(self):
         hooks = queue.common(self.repository) / 'hooks'

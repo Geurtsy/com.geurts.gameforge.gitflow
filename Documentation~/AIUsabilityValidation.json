@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.1",
+  "packageVersion": "0.19.2",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T21:37:26.194284+00:00",
-  "documentationAuthorityCommit": "9d91294e01892de837954848257f8c7845da1e0f",
+  "recordedUtc": "2026-12-04T22:40:05.201577+00:00",
+  "documentationAuthorityCommit": "220c334911ed119098ede00b1ff6527ceb104406",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "698968e751984a13343bf469116af9d07fef2365",
+  "testedSourceCommit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.1",
+      "version": "0.19.2",
       "source": "git",
-      "commit": "698968e751984a13343bf469116af9d07fef2365",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#698968e751984a13343bf469116af9d07fef2365"
+      "commit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1a4dd16908503f8119617f616a35fe53dfc0cd7c"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.1/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.2/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 2,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.1/QueueAcceptance.log",
-    "testedSourceCommit": "698968e751984a13343bf469116af9d07fef2365",
-    "scope": "Fresh ref polling, exact terminal control reuse, changed and removed refs, local replacement object isolation, guarded consumer sync, and retention through verification/access interruption."
+    "report": "Documentation~/Evidence/0.19.2/QueueAcceptance.log",
+    "testedSourceCommit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
+    "scope": "Retained a verified delivery and synchronized the selected local main after rejection of a lease release while preserving unrelated working changes and keeping ownership fenced."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.1/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.2/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.1/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.2/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.1/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.2/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.1.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

@@ -1,6 +1,10 @@
-# GitFlow 0.19.1 validation
+# GitFlow 0.19.2 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.19.1 validation
+
+See the [0.19.1 validation record](History/AIUsabilityValidation-0.19.1.json).
 
 Four alternating pairs used the same 236 advertised ComeSwimWithMe request refs and returned identical pending records. After the first poll, each pass decoded 23 controls and issued four Git object-read processes, down from 236 controls and 17 processes. Median local read time fell from 6.81 seconds to 1.96 seconds. The captured advertisement was supplied to both paths for the [polling benchmark](Evidence/0.19.1/PollingBenchmark.json), so the comparison measures local processing time.
 
@@ -142,7 +146,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.1",
+  "packageVersion": "0.19.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
