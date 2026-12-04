@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.3 — 5 December 2026
+
+- Schedule a standalone heartbeat after 30 seconds without a verified lease write. A recent atomic publication already renews the lease.
+
 ## 0.19.2 — 5 December 2026
 
 - Complete the guarded local checkout sync when an exact integrated delivery is followed by a rejected lease release. Retain the delivery identity in the stopped publisher diagnostic.

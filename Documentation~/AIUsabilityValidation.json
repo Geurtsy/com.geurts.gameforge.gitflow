@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.2",
+  "packageVersion": "0.19.3",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T22:40:05.201577+00:00",
-  "documentationAuthorityCommit": "220c334911ed119098ede00b1ff6527ceb104406",
+  "recordedUtc": "2026-12-04T22:59:38.400050+00:00",
+  "documentationAuthorityCommit": "bcbc74af03d97a50fbf71686a7ba1f40f7bc3a47",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
+  "testedSourceCommit": "17cd4983bef517beaacfbaf9da0ca72c0b3632e7",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.2",
+      "version": "0.19.3",
       "source": "git",
-      "commit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1a4dd16908503f8119617f616a35fe53dfc0cd7c"
+      "commit": "17cd4983bef517beaacfbaf9da0ca72c0b3632e7",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#17cd4983bef517beaacfbaf9da0ca72c0b3632e7"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.2/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.3/Native.xml",
   "queueAcceptance": {
-    "passed": 2,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.2/QueueAcceptance.log",
-    "testedSourceCommit": "1a4dd16908503f8119617f616a35fe53dfc0cd7c",
-    "scope": "Retained a verified delivery and synchronized the selected local main after rejection of a lease release while preserving unrelated working changes and keeping ownership fenced."
+    "report": "Documentation~/Evidence/0.19.3/QueueAcceptance.log",
+    "testedSourceCommit": "17cd4983bef517beaacfbaf9da0ca72c0b3632e7",
+    "scope": "Deferred a redundant heartbeat after recent verified publication, retained the long delivery allowance and fenced uncertain or late writes under the original deadline."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.2/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.3/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.2/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.3/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.2/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.3/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.1.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.2.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

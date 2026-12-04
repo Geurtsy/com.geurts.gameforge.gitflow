@@ -12,7 +12,7 @@ After fresh ownership is acquired, the original candidate runs the unchanged req
 
 ### Shorter ownership timing and adoption
 
-New owners advertise a 600-second lease and renew every 30 seconds. Routine ownership commands use a 20-second bound. The lease-only heartbeat push may use up to 45 seconds. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
+New owners advertise a 600-second lease. A lease-only heartbeat is due 30 seconds after the last verified lease write, including an atomic publication that also renewed it. Routine ownership commands use a 20-second bound. The lease-only heartbeat push may use up to 45 seconds. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
 
 Named heartbeat continuations poll with 10-second bounded backoff; ordinary idle polling stays unchanged. The takeover observation duration comes from the actual unchanged record, never the new default or a wall-clock timestamp. Existing supported 180- and 1800-second records retain their full recorded windows. New 600-second records require GitFlow 0.12.0 or newer on every participating publisher; older readers refuse that unknown timing instead of guessing. Stopped-owner adoption can immediately use new durations after the preceding owner released. It never shortens a live older lease.
 
@@ -172,7 +172,7 @@ The publisher verifies the candidate pin and package identities, then selects th
 
 Final receipt publication inherits the evidence blobs from the verified published record. GitFlow still verifies the remote request before recording synchronization and rechecks portable evidence when resuming.
 
-Publisher ref reads batch missing exact Git objects, check control headers in one pass and retain small request payload groups. Sensitive ref and lease checks read the remote freshly. The lease commit is read locally by its exact advertised identity, using Git without replace objects. An unavailable local object is fetched by that exact identity and checked before its metadata is used. After a ref-query timeout, the one verification retry may use up to 45 seconds for that ref query within a shared 90-second read allowance. A routine heartbeat runs every 30 seconds and reserves up to 45 seconds for its lease-only write. A timed-out write fences the owner for exact stopped-owner reconciliation. Destination publication, ownership expiry and exact-owner verification retain their normal bounds. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
+Publisher ref reads batch missing exact Git objects, check control headers in one pass and retain small request payload groups. Sensitive ref and lease checks read the remote freshly. The lease commit is read locally by its exact advertised identity, using Git without replace objects. An unavailable local object is fetched by that exact identity and checked before its metadata is used. After a ref-query timeout, the one verification retry may use up to 45 seconds for that ref query within a shared 90-second read allowance. Apply the [publisher ownership timing](#shorter-ownership-timing-and-adoption) to heartbeat scheduling and write bounds. A timed-out write fences the owner for exact stopped-owner reconciliation. See [reference-read behavior and limits](QueueConsole.md#bounds-and-truthful-evidence). The source-only benchmark is `python Tools~/Queue/BenchmarkGitFlowReferences.py --output <new-task-owned-report.json>` from a Git source checkout retaining commit 2e5ab9a. It creates only disposable local repositories and requires an existing output directory; results are synthetic local evidence, not production or LFS savings forecasts.
 
 ## Native compiler prerequisite and evidence
 
@@ -252,7 +252,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.2",
+  "packageVersion": "0.19.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

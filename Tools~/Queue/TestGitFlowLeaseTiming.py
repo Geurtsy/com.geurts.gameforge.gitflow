@@ -79,6 +79,42 @@ class TimingAcceptance(unittest.TestCase):
         self.assertEqual(q.remote_ref(self.repository, 'origin', target), self.base)
         owner.close()
 
+    def test_recent_publication_defers_redundant_heartbeat(self):
+        clock = [0.0]
+        owner = self.owner(clock)
+        target = 'refs/heads/gameforge/recent-publication-fixture'
+        real = leases.transport
+        waits, writes = [], []
+
+        def record(api, root, *arguments, **options):
+            if arguments[0] == 'push':
+                writes.append((clock[0], any(target in spec for spec in arguments)))
+            return real(api, root, *arguments, **options)
+
+        def wait(delay):
+            waits.append(delay)
+            if len(waits) == 1:
+                clock[0] = 20.0
+                owner.publish(self.repository, 'origin', [self.base + ':' + target])
+                clock[0] = 30.0
+                return False
+            if len(waits) == 2:
+                clock[0] = 50.0
+                return False
+            return True
+
+        with mock.patch.object(leases.threading, 'Thread') as thread:
+            owner.start()
+        with mock.patch.object(owner.stop, 'wait', side_effect=wait), mock.patch.object(leases, 'transport', side_effect=record):
+            thread.call_args.kwargs['target']()
+        self.assertEqual(waits, [30.0, 20.0, 30.0])
+        self.assertEqual(writes, [(20.0, True), (50.0, False)])
+        self.assertEqual(owner.deadline, 50.0 + leases.SECONDS)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', target), self.base)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), owner.oid)
+        owner.thread = None
+        owner.close()
+
     def test_slow_heartbeat_push_has_time_and_the_same_original_deadline(self):
         clock = [0.0]
         owner = self.owner(clock)

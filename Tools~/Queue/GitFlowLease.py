@@ -235,6 +235,7 @@ class Lease:
         self.identity = (q.git(repo, "remote", "get-url", remote), q.LOCK)
         self.owner = uuid.uuid4().hex
         self.oid, self.deadline, self.failure, self.closed = None, 0, None, False
+        self.next_heartbeat = 0
         self.attempted_oid, self.verification = None, None
         self.last_operation = None
         self.mutex, self.stop = threading.RLock(), threading.Event()
@@ -298,6 +299,7 @@ class Lease:
                 self.verification = verify_child(self.q, self.repo, self.remote, child, expected_owner=self.owner)
                 self.oid, self.deadline = child, dispatch + SECONDS
                 self.guard()
+                self.next_heartbeat = self.clock() + HEARTBEAT
                 OBSERVED.pop(self.identity, None)
                 return self
             except Contended:
@@ -363,6 +365,7 @@ class Lease:
                     self.guard()
                 self.oid, self.deadline = child, dispatch + SECONDS
                 self.guard()
+                self.next_heartbeat = self.clock() + HEARTBEAT
                 return child
             except Exception as error:
                 self.failed(error)
@@ -400,9 +403,17 @@ class Lease:
 
     def start(self):
         def beat():
-            while not self.stop.wait(HEARTBEAT):
+            delay = HEARTBEAT
+            while not self.stop.wait(delay):
                 try:
-                    self.advance()
+                    with self.mutex:
+                        if self.stop.is_set():
+                            return
+                        self.guard()
+                        delay = self.next_heartbeat - self.clock()
+                        if delay <= 0:
+                            self.advance()
+                            delay = HEARTBEAT
                 except LeaseError:
                     return
         self.thread = threading.Thread(target=beat, name="integration-lease-heartbeat", daemon=True)
