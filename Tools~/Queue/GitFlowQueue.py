@@ -1376,7 +1376,16 @@ def inspect_owner(root, remote):
                     observed_utc=observed, process_health='unknown')
 
 
-def serve(root, expected_configuration=None):
+def refresh_consumer(root, config, path, recent=None):
+    from GitFlowCheckoutSync import sync
+    try:
+        sync(sys.modules[__name__], root, config, path, recent)
+    except (QueueError, OSError, ValueError) as error:
+        # A failure to store an optional local sync result cannot fence the publisher.
+        print('Local main synchronization result unavailable: ' + str(error), file=sys.stderr, flush=True)
+
+
+def serve(root, expected_configuration=None, consumer_checkout=None):
     """One background owner; narrowly proven heartbeat interruptions retain a continuation."""
     configuration(root)
     control = common(root) / 'gameforge_queue'
@@ -1387,6 +1396,13 @@ def serve(root, expected_configuration=None):
             update_state(root, state='stopped', detail='A graceful stop is recorded. Explicit operator resume is required.')
             return
         recovery = None
+        if consumer_checkout is not None:
+            from GitFlowCheckoutSync import selected_worktree
+            if expected_configuration is None:
+                raise QueueError('Starting with a local main worktree requires the reviewed configuration identity.')
+            consumer_config = configuration(root)
+            consumer_checkout = selected_worktree(sys.modules[__name__], root, consumer_config, consumer_checkout)
+            refresh_consumer(root, consumer_config, consumer_checkout)
         while not (control / 'stop.json').exists():
             try:
                 if recovery:
@@ -1416,7 +1432,11 @@ def serve(root, expected_configuration=None):
                         durable(control / ('ownership_recovered_' + recovery['failed_owner'] + '.json'),
                                 dict(request=recovery['request'], candidate=result.get('main_commit'), state='integrated', utc=utc()))
                         recovery = None
+                    if consumer_checkout is not None:
+                        refresh_consumer(root, consumer_config, consumer_checkout, result)
                     continue
+                if consumer_checkout is not None:
+                    refresh_consumer(root, consumer_config, consumer_checkout)
             except OwnershipRecovery as error:
                 recovery = error.continuation
                 update_state(root, state='waiting_for_owner', request=recovery['request'],
@@ -1501,11 +1521,17 @@ def main():
     defaults = subcommands.add_parser('publisher-settings')
     defaults.add_argument('--unity', default='')
     subcommands.add_parser('storage')
+    checkout = subcommands.add_parser('sync-checkout', help='Fast-forward a separate local main worktree to an exact integrated delivery.')
+    checkout.add_argument('--operator', action='store_true', required=True)
+    checkout.add_argument('--worktree', required=True)
+    checkout.add_argument('--expected-configuration', required=True)
     for name in ('serve', 'request-stop', 'resume-service'):
         command = subcommands.add_parser(name)
         command.add_argument('--operator', action='store_true', required=True)
         if name in ('serve', 'resume-service'):
             command.add_argument('--expected-configuration')
+        if name == 'serve':
+            command.add_argument('--sync-checkout', help='Keep this exact separate local main worktree updated after integrated deliveries.')
     upgrade = subcommands.add_parser('upgrade-runner')
     upgrade.add_argument('--operator', action='store_true', required=True)
     upgrade.add_argument('--expected-configuration', required=True)
@@ -1569,8 +1595,17 @@ def main():
                 raise QueueError('Use --expected-configuration with --prefer-control.')
             result = process_once(root, arguments.expected_request, arguments.expected_candidate)
     elif arguments.command == 'serve':
-        serve(root, arguments.expected_configuration)
+        serve(root, arguments.expected_configuration, arguments.sync_checkout)
         return
+    elif arguments.command == 'sync-checkout':
+        from GitFlowCheckoutSync import sync
+        config = configuration(root)
+        if digest(config) != arguments.expected_configuration:
+            raise QueueError('The reviewed publisher configuration changed. Review it again before synchronization.')
+        result = sync(sys.modules[__name__], root, config, arguments.worktree)
+        if result['state'] == 'blocked':
+            print(encoded({'state': 'blocked', 'detail': 'See gameforge_queue/checkout_sync.json in the common Git directory.'}))
+            sys.exit(1)
     elif arguments.command == 'request-stop':
         configuration(root)
         durable(common(root) / 'gameforge_queue/stop.json', dict(schema=SCHEMA, requested_utc=utc()))

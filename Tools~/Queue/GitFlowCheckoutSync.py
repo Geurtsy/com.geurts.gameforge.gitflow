@@ -1,0 +1,120 @@
+# IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md
+# and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+"""Update an explicitly selected local main worktree from a verified queue delivery."""
+from pathlib import Path
+import os
+
+
+def selected_worktree(queue, root, config, path):
+    """Require the exact root of a separate linked worktree of the configured repository."""
+    target = queue.plain(path)
+    workspace = queue.plain(config['workspace_root'])
+    if target == root or target == workspace or workspace in target.parents or target in workspace.parents:
+        raise queue.QueueError('Choose a separate project main worktree outside the publisher workspace.')
+    if queue.plain(queue.git(target, 'rev-parse', '--show-toplevel')) != target or queue.common(target) != queue.common(root):
+        raise queue.QueueError('The selected checkout must be an exact worktree of the configured repository.')
+    return target
+
+
+def head(queue, target):
+    if queue.git(target, 'branch', '--show-current') != 'main':
+        raise queue.QueueError('The selected worktree is no longer on main.')
+    git_dir = Path(queue.git(target, 'rev-parse', '--absolute-git-dir'))
+    for name in ('MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-apply', 'rebase-merge', 'sequencer', 'BISECT_START'):
+        if (git_dir / name).exists():
+            raise queue.QueueError('Finish the existing Git operation before synchronizing local main.')
+    return queue.git(target, 'rev-parse', 'HEAD')
+
+
+def snapshot(queue, target):
+    status = queue.git(target, 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all')
+    working = {}
+    for entry in filter(None, status.split('\0')):
+        state, name = entry[:2], entry[3:]
+        if 'U' in state or state in {'AA', 'DD'}:
+            raise queue.QueueError('The local index has unresolved entries.')
+        path = queue.plain(target / name)
+        if not path.exists():
+            working[name] = None
+        elif path.is_file():
+            working[name] = queue.file_digest(path)
+        else:
+            raise queue.QueueError('Review the non-file local change before synchronizing: ' + name)
+    index = {}
+    if working:
+        for row in filter(None, queue.git(target, 'ls-files', '--stage', '-z').split('\0')):
+            metadata, name = row.split('\t', 1)
+            if name in working:
+                index[name] = metadata
+    return status, working, index
+
+
+def overlap(local, incoming):
+    if os.name == 'nt':
+        local, incoming = {name.casefold() for name in local}, {name.casefold() for name in incoming}
+    else:
+        local, incoming = set(local), set(incoming)
+    local_parents = {str(parent).replace('\\', '/') for name in local for parent in Path(name).parents}
+    incoming_parents = {str(parent).replace('\\', '/') for name in incoming for parent in Path(name).parents}
+    return sorted((local & incoming) | (local & incoming_parents) | (incoming & local_parents))
+
+
+def fast_forward(queue, target, before, accepted):
+    if not queue.ancestor(target, before, accepted):
+        raise queue.QueueError('Local main diverged from the accepted delivery. Preserve its commits for review.')
+    incoming = queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0')
+    initial = snapshot(queue, target)
+    if conflict := overlap(initial[1], filter(None, incoming)):
+        raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
+    queue.git(target, 'read-tree', '-n', '-m', '-u', before, accepted)
+    if head(queue, target) != before or snapshot(queue, target) != initial:
+        raise queue.QueueError('The worktree changed during the fast-forward preflight.')
+    queue.git(target, 'merge', '--ff-only', '--no-autostash', '--no-overwrite-ignore', accepted)
+    if head(queue, target) != accepted or snapshot(queue, target) != initial:
+        raise queue.QueueError('Post-sync verification found a changed local worktree. Review it before continuing.')
+    return len(initial[1])
+
+
+def sync(queue, root, config, target, recent=None):
+    """Record a local result without changing the request, its gates or the owner's lease."""
+    control = queue.common(root) / 'gameforge_queue'
+    with queue.exclusive(control / 'checkout_sync.lock'):
+        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json')
+
+
+def sync_locked(queue, root, config, target, recent, record):
+    previous = queue.read_json(record) if record.is_file() else None
+    result = dict(schema=queue.SCHEMA, checkout=str(target), state='blocked')
+    try:
+        target = selected_worktree(queue, root, config, target)
+        before = head(queue, target)
+        result['before'] = before
+        main = queue.remote_ref(root, config['remote'], 'refs/heads/main')
+        result['main'] = main
+        if not main:
+            raise queue.QueueError('The configured remote did not advertise main.')
+        if before == main:
+            if (isinstance(previous, dict) and previous.get('checkout') == str(target)
+                    and previous.get('main') == main and previous.get('state') == 'synchronized'):
+                return previous
+            result['state'] = 'current'
+        else:
+            filters = [recent['id']] if recent and recent.get('main_commit') == main else None
+            matches = [(identity, value) for identity, _, value in queue.entries(root, config['remote'], filters)
+                       if value['state'] == 'integrated' and value.get('main_commit') == main]
+            if len(matches) != 1:
+                raise queue.QueueError('Remote main needs one exact integrated queue receipt before local synchronization.')
+            identity, value = matches[0]
+            result['request'] = value['id']
+            if (value.get('pulls', {}).get('publisher') != 'passed' or value.get('candidate') != main
+                    or not queue.ancestor(root, value['source'], main)):
+                raise queue.QueueError('The integrated request does not prove the exact accepted main.')
+            queue.verify_published_evidence(root, identity, value)
+            result.update(state='synchronized', preserved=fast_forward(queue, target, before, main))
+    except (queue.QueueError, OSError, ValueError, KeyError, TypeError) as error:
+        result.update(state='blocked', detail=type(error).__name__ + ': ' + str(error))
+    if isinstance(previous, dict) and {key: value for key, value in previous.items() if key != 'observed_utc'} == result:
+        return previous
+    result['observed_utc'] = queue.utc()
+    queue.durable(record, result)
+    return result

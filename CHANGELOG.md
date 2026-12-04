@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 — 2026-12-05
+
+- Keep a selected local main worktree current from verified integrations while preserving unrelated local changes.
+- Document the current lease timing in the agent guide.
+
 ## 0.16.3 — 2026-12-05
 
 - Verify the fresh remote lease ref against its exact commit. If Git already has that commit locally, verify its type and metadata without downloading it again. Fetch the exact commit when it is missing.

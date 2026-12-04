@@ -1,10 +1,10 @@
 # GitFlow supported automation contract
 
-Version 0.12.0 retains bounded heartbeat reconciliation, parent-owned native session restoration and explicit repair reasoning selection. Read [Validation.md](Validation.md) for evidence and limits.
+Read [Validation.md](Validation.md) for evidence and limits.
 
 ## Ownership verification recovery
 
-Transient failures of the remote `ls-remote`/exact-object `fetch` reads restart verification once, within the shared 60-second coordination allowance. The retry re-observes the exact expected child and owner; it does not repeat a push, sleep, extend the previous ownership deadline, accept a successor as current ownership or weaken atomic fencing. A recovered read retains `verification_<child>.json` with both observations and the original error.
+Transient failures of the remote `ls-remote`/exact-object `fetch` reads restart verification once within the 90-second read allowance. A retried ref query may use up to 45 seconds after a ref timeout. Verify a locally available object by its exact authenticated remote identity before using lease metadata. Fetch that exact object only if it is missing. The retry re-observes the exact expected child and owner; it does not repeat a push, sleep, extend the previous ownership deadline, accept a successor as current ownership or weaken atomic fencing. A recovered read retains `verification_<child>.json` with both observations and the original error.
 
 If both reads fail during a heartbeat, the old owner is permanently fenced and its native child tree is stopped/restored through existing containment. `serve` may retain an automatic continuation only after the heartbeat has stopped, the candidate is clean and its HEAD/index match the recorded validating request. It journals the original request/control/source/candidate, configuration and failed owner. The same service remains alive with bounded backoff; a new lease must observe the unchanged remote record for its normal recorded duration before takeover (600 seconds for new owners, or the supported older record's full 180/1800 seconds). Access failures reset observations and show `waiting_for_access`; healthy owners reset takeover observations. No remote timestamp, missing PID or exception grants early takeover.
 
@@ -12,7 +12,7 @@ After fresh ownership is acquired, the original candidate runs the unchanged req
 
 ### Shorter ownership timing and adoption
 
-New owners advertise a 600-second lease and renew every 10 seconds. Small coordination commands are bounded to 20 seconds; the complete verification, including its one read retry, shares 60 seconds. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
+New owners advertise a 600-second lease and renew every 30 seconds. Routine ownership commands use a 20-second bound. The lease-only heartbeat push may use up to 45 seconds. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
 
 Named heartbeat continuations poll with 10-second bounded backoff; ordinary idle polling stays unchanged. The takeover observation duration comes from the actual unchanged record, never the new default or a wall-clock timestamp. Existing supported 180- and 1800-second records retain their full recorded windows. New 600-second records require GitFlow 0.12.0 or newer on every participating publisher; older readers refuse that unknown timing instead of guessing. Stopped-owner adoption can immediately use new durations after the preceding owner released. It never shortens a live older lease.
 
@@ -105,14 +105,31 @@ Verify the selected Git remote and its initial main. The initial commit must con
 Locate `Tools~/Queue/GitFlowQueue.py` in the GitFlow package Unity actually resolved for this project and use the installed Python interpreter. Carry the returned configuration identity exactly between setup and start. The example uses the values returned by the first command.
 
 ```powershell
-& $python $runner --repository $project --remote origin publisher-settings
-& $python $runner --repository $project --remote origin configure-unity --operator --workspace-root $workspace --unity $unity
+$settingsJson = & $python $runner --repository $project --remote origin publisher-settings
+if ($LASTEXITCODE -ne 0) { throw 'Publisher settings could not be inspected.' }
+$settings = $settingsJson | ConvertFrom-Json
+if ($settings.state -ne 'new_publisher') { throw 'Use the existing owner workflow.' }
+
+# Review $settings.workspace_root and $settings.unity before configuring.
+$configJson = & $python $runner --repository $project --remote origin configure-unity --operator --workspace-root $settings.workspace_root --unity $settings.unity
+if ($LASTEXITCODE -ne 0) { throw 'Publisher setup did not complete.' }
+$configurationIdentity = ($configJson | ConvertFrom-Json).configuration_identity
+
+# Run this exact invocation under the approved host supervisor.
 & $python $runner --repository $project --remote origin serve --operator --expected-configuration $configurationIdentity
 ```
 
 With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. On a new publisher, use a reviewed short new workspace. `configure-unity` builds the same native policy as the Editor and reserves the root without launching a process. Compilation is required. Add `--test-filter <project-selection>` when required for functional coverage. The selected tests must all pass without skips. Automatic repair needs explicit `--enable-repair` and the selected `--codex-executable`, `--model` and `--effort`.
 
 Run the long-lived `serve` process under the chosen host supervisor, then use the separate `inspect` command to verify coverage, local process health and queue state. Dispatch alone does not prove readiness. When the owner is already running, reuse it. For a configured stopped owner, review its exact policy and use the guarded resume below. Queue first-party work once via the scoped local changes operation or `submit --committed-only` on its reviewed source. Track the returned request and verify its integrated receipt before claiming delivery.
+
+### Keep a separate local main worktree current
+
+Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operator --expected-configuration <identity>` command. Use a separate linked worktree as the controller, with the local game worktree on main. The target must belong to the same Git repository and lie outside the owned publisher workspace. Set this option only when the user authorized local synchronization.
+
+GitFlow checks the target at service startup, after successful publication and while idle. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work or an active Git operation. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
+
+To try one guarded fast-forward without starting a publisher, use `sync-checkout --operator --expected-configuration <identity> --worktree <absolute-project-root>`. Run it with the configured controller as `--repository`. Read `gameforge_queue/checkout_sync.json` in the common Git directory for the local outcome. The shared integration receipt and its gates stay governed by the normal publisher workflow.
 
 ## Publisher, ownership and recovery
 
@@ -126,7 +143,7 @@ Every applicable configured check is required. Outside the proven documentation-
 
 Required checks finish before an atomic update of main, request state and the shared lease. Portable receipts and raw gate artifacts live in the request commit, outside game source. Later states preserve them. Published recovery verifies the complete portable receipt/artifact hashes and main/source ancestry before completing required pulls, with no second version or repeated checks. Dirty original checkouts remain untouched and leave the request Published until explicitly reconciled. A non-main task branch is not silently moved.
 
-Queue refs use refs/heads/gameforge/queue and the shared lease uses refs/heads/gameforge/integration-lease. Lease protocol 1 uses 1800-second ownership, 30-second renewal and bounded 300-second transport; supported older 180-second records are observed for their declared interval. A contender observes an unchanged exact object for the full monotonic interval. PID and wall-clock timestamps never grant ownership. All publication targets are atomically fenced. Ambiguous writes fence the owner and preserve verification evidence. Owner inspection exposes machine, owner, request/stage and recorded renewal separately from unknown process health.
+Queue refs use refs/heads/gameforge/queue and the shared lease uses refs/heads/gameforge/integration-lease. Lease protocol 1 follows the [current ownership timing](#shorter-ownership-timing-and-adoption). Older supported records retain their declared interval. A contender observes an unchanged exact object for the full monotonic interval. PID and wall-clock timestamps never grant ownership. All publication targets are atomically fenced. Ambiguous writes fence the owner and preserve verification evidence. Owner inspection exposes machine, owner, request/stage and recorded renewal separately from unknown process health.
 
 Start configured background publisher starts one deterministic native program. It is not proof of readiness; inspect the shared owner and local recorded state. Graceful stop finishes the owned request before exiting. Prepare stopped publisher to resume only removes a known stop marker under OS ownership locks. Blocked requests require exact same-request continuation with reviewed request/candidate commits. Unchanged failed inputs are not retried.
 
@@ -222,7 +239,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.3",
+  "packageVersion": "0.17.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
