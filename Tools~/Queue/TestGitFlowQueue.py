@@ -304,6 +304,36 @@ class QueueAcceptance(unittest.TestCase):
         queue.verify_published_evidence(self.repository, integrated, result)
         self.assertEqual(queue.process_once(self.repository)['state'], 'idle')
 
+    def test_guarded_priority_runs_exact_waiting_request_then_restores_fifo(self):
+        first = self.source('first.txt', 'first\n')
+        queue.git(self.repository, 'switch', 'main')
+        later = self.source('later.txt', 'later\n')
+        before = {row[2]['id']: row for row in queue.entries(self.repository, 'origin')}
+        control = queue.common(self.repository) / 'gameforge_queue'
+        expected = queue.digest(queue.configuration(self.repository))
+        later_control = before[later['id']][0]
+        with self.assertRaisesRegex(queue.QueueError, 'Record a graceful stop'):
+            queue.process_priority(self.repository, later_control, expected)
+        queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA, requested_utc=queue.utc()))
+        with queue.exclusive(control / 'service.lock'):
+            with self.assertRaises(queue.QueueError):
+                queue.process_priority(self.repository, later_control, expected)
+        with self.assertRaisesRegex(queue.QueueError, 'configuration changed'):
+            queue.process_priority(self.repository, later_control, 'wrong')
+        with self.assertRaisesRegex(queue.QueueError, 'no longer pending'):
+            queue.process_priority(self.repository, later['source'], expected)
+
+        result = queue.process_priority(self.repository, later_control, expected)
+        self.assertEqual(result['id'], later['id'])
+        self.assertEqual(result['state'], 'integrated')
+        self.assertEqual(result['receipt']['checks'][0]['candidate'], result['main_commit'])
+        after = {row[2]['id']: row for row in queue.entries(self.repository, 'origin')}
+        self.assertEqual(after[first['id']], before[first['id']])
+        self.assertTrue(queue.ancestor(self.repository, later_control, after[later['id']][0]))
+        self.assertTrue((control / 'stop.json').is_file())
+        queue.resume_service(self.repository, expected)
+        self.assertEqual(queue.process_once(self.repository)['id'], first['id'])
+
     def test_failure_blocks_following_work_and_never_changes_main(self):
         value = self.source('fail.txt', 'fail\n')
         self.assertRaises(queue.QueueError, queue.process_once, self.repository)
@@ -314,6 +344,12 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(result['state'], 'validation_failed')
         rows = {row[2]['id']: row[2] for row in queue.entries(self.repository, 'origin')}
         self.assertEqual(rows[second['id']]['state'], 'queued')
+        control = queue.common(self.repository) / 'gameforge_queue'
+        queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA, requested_utc=queue.utc()))
+        second_control = queue.remote_ref(self.repository, 'origin', queue.PREFIX + second['id'])
+        with self.assertRaisesRegex(queue.QueueError, 'Finish the existing active or blocked request'):
+            queue.process_priority(self.repository, second_control, queue.digest(queue.configuration(self.repository)))
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', queue.PREFIX + second['id']), second_control)
         self.assertEqual(len(rows[value['id']]['attempts']), 1)
         diagnostic = rows[value['id']]['diagnostic']
         self.assertEqual(diagnostic['stage'], 'required_check')

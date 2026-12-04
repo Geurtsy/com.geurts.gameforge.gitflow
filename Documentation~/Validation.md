@@ -1,8 +1,12 @@
-# GitFlow 0.14.14 validation
+# GitFlow 0.15.0 validation
+
+Disposable Git acceptance covers a later waiting request going first, refusal when the service is active or the selected control or configuration changed, refusal to overtake blocked work, and normal oldest-first processing after resume. The selected request uses the same required checks and receipt. [Exact validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.14.14 validation
 
 The native recovery planner accepts a single additive cursor texture and hotspot with matching declarations in one first-party C# conflict. It retains the published additions and uses the configured Unity Editor to save and reopen the scene.
 
-A disposable Unity 6000.6.10f1 project reproduced the two conflicting files and proved save and reopen with both cursor fields and the previously published badge. The released package candidate rebuilt and qualified 115 assemblies with zero warnings and errors. Three Edit Mode checks and three focused queue tests passed. [Exact validation record](AIUsabilityValidation.json).
+A disposable Unity 6000.6.10f1 project reproduced the two conflicting files and proved save and reopen with both cursor fields and the previously published badge. The released package candidate rebuilt and qualified 115 assemblies with zero warnings and errors. Three Edit Mode checks and three focused queue tests passed. [0.14.14 validation record](History/AIUsabilityValidation-0.14.14.json).
 
 ## GitFlow 0.14.13 validation
 
@@ -98,7 +102,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.14",
+  "packageVersion": "0.15.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

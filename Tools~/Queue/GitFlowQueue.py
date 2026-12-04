@@ -1056,18 +1056,55 @@ def synchronize(root, config, workspace, value):
     return dict(publisher='passed', original=original, verified_main=main)
 
 
-def process_once(root, expected_request=None, expected_candidate=None):
-    """Drain one oldest request. Any blocked request stops progression; there is no bypass selector."""
+def pending_requests(root, remote):
+    return [row for row in entries(root, remote) if row[2]['state'] != 'integrated']
+
+
+def reviewed_priority(rows, control_commit, expected_request):
+    """Select a reviewed waiting request without stepping over unresolved work."""
+    selected = next((row for row in rows if row[0] == control_commit), None)
+    if selected is None:
+        raise QueueError('The reviewed priority control commit is no longer pending.')
+    if any(row[0] != control_commit and row[2]['state'] != 'queued' for row in rows):
+        raise QueueError('Finish the existing active or blocked request before prioritizing waiting work.')
+    if selected[2]['state'] == 'queued':
+        if expected_request is not None:
+            raise QueueError('A waiting priority request must begin with its normal merge and validation.')
+    elif expected_request != control_commit:
+        raise QueueError('An attempted priority request requires exact same-request continuation.')
+    return selected
+
+
+def process_priority(root, control_commit, expected_configuration, expected_request=None, expected_candidate=None):
+    """Run one explicitly selected request while the background service is stopped."""
+    root = plain(root)
+    control = common(root) / 'gameforge_queue'
+    with exclusive(control / 'service.lock'):
+        marker = control / 'stop.json'
+        if not marker.is_file() or read_json(marker).get('schema') != SCHEMA:
+            raise QueueError('Record a graceful stop and verify the background owner has exited before prioritizing.')
+        if digest(configuration(root)) != expected_configuration:
+            raise QueueError('The reviewed publisher configuration changed. Review it again before prioritizing.')
+        if expected_request is not None and expected_request != control_commit:
+            raise QueueError('Priority continuation must name the same exact control commit.')
+        return process_once(root, expected_request, expected_candidate, priority_control=control_commit)
+
+
+def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None):
+    """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
     config = configuration(root)
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'processor.lock'):
         remote = config['remote']
-        rows = [row for row in entries(root, remote) if row[2]['state'] != 'integrated']
-        if not rows:
+        rows = pending_requests(root, remote)
+        if priority_control is not None:
+            previous, reference, value = reviewed_priority(rows, priority_control, expected_request)
+        elif rows:
+            previous, reference, value = rows[0]
+        else:
             update_state(root, state='idle')
             return {'state': 'idle'}
-        previous, reference, value = rows[0]
         if value['state'] not in {'queued', 'published'} and not expected_request:
             update_state(root, state='blocked', request=value['id'], detail='Explicit same-request continuation required; no automatic retry.')
             return value
@@ -1079,6 +1116,14 @@ def process_once(root, expected_request=None, expected_candidate=None):
         git(root, 'update-ref', 'refs/remotes/' + remote + '/main', main)
         lease.acquire()
         lease.start()
+        if priority_control is not None:
+            try:
+                reviewed_priority(pending_requests(root, remote), priority_control, expected_request)
+                if remote_ref(root, remote, 'refs/heads/main') != main:
+                    raise QueueError('Main moved before the priority request acquired ownership. Review it again.')
+            except Exception:
+                lease.close()
+                raise
         ownership_token = leases.ACTIVE.set(lease)
         workspace = plain(Path(config['workspace_root']) / 'Workspace')
         evidence_root = plain(Path(config['workspace_root']) / 'Evidence' / value['id'])
@@ -1436,6 +1481,8 @@ def main():
     processing.add_argument('--operator', action='store_true', required=True)
     processing.add_argument('--expected-request')
     processing.add_argument('--expected-candidate')
+    processing.add_argument('--prefer-control', help='Process this exact waiting request control commit once, as a stopped operator.')
+    processing.add_argument('--expected-configuration', help='Required with --prefer-control.')
     observation = subcommands.add_parser('inspect')
     observation.add_argument('--offset', type=int, default=0)
     observation.add_argument('--limit', type=int, default=16)
@@ -1493,7 +1540,15 @@ def main():
         from GitFlowPublisher import settings
         result = settings(sys.modules[__name__], root, arguments.remote, arguments.unity)
     elif arguments.command == 'process':
-        result = process_once(root, arguments.expected_request, arguments.expected_candidate)
+        if arguments.prefer_control is not None:
+            if arguments.expected_configuration is None:
+                raise QueueError('--prefer-control requires --expected-configuration.')
+            result = process_priority(root, arguments.prefer_control, arguments.expected_configuration,
+                                      arguments.expected_request, arguments.expected_candidate)
+        else:
+            if arguments.expected_configuration is not None:
+                raise QueueError('Use --expected-configuration with --prefer-control.')
+            result = process_once(root, arguments.expected_request, arguments.expected_candidate)
     elif arguments.command == 'serve':
         serve(root, arguments.expected_configuration)
         return

@@ -25,6 +25,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
+      - name: Validate guarded priority processing
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_guarded_priority_runs_exact_waiting_request_then_restores_fifo TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main
       - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh
