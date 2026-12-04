@@ -79,54 +79,17 @@ namespace Geurts.GameForge.GitFlow.Editor
         /// <param name="automaticRepair">Whether the operator authorized automatic source repair.</param>
         /// <param name="cancellation">Cancellation for the configuration client.</param>
         /// <returns>The configuration response, including its reviewed identity.</returns>
-        public async Task<JObject> ConfigureUnityAsync(GitFlowPreferences preferences, string workspace, string unity, string testFilter, bool automaticRepair, CancellationToken cancellation = default)
+        public Task<JObject> ConfigureUnityAsync(GitFlowPreferences preferences, string workspace, string unity, string testFilter, bool automaticRepair, CancellationToken cancellation = default)
         {
             if (!File.Exists(unity)) throw new ArgumentException("Select the installed Unity Editor.");
-            string adapter = Path.Combine(_package, "Tools~", "Queue", "GitFlowUnity.py");
-            var common = new[] { "--repository", "{repository}", "--unity", unity, "--evidence", "{evidence}" };
-            var checks = CreateUnityChecks(preferences.PythonExecutable, adapter, common, testFilter);
-            var versionCommand = new List<string> { preferences.PythonExecutable, adapter, "synchronize-version" };
-            versionCommand.AddRange(common); versionCommand.AddRange(new[] { "--version", "{version}" });
-            var policy = new JObject { ["schema"] = 1, ["version_file"] = "ProjectSettings/GeurtsGameForgeQueueVersion.txt", ["checks"] = checks,
-                ["native_version_command"] = new JArray(versionCommand), ["native_version_outputs"] = new JArray("ProjectSettings/ProjectSettings.asset"),
-                ["repair"] = new JObject { ["enabled"] = automaticRepair, ["window_seconds"] = 10800, ["executable"] = preferences.CodexExecutable,
-                    ["model"] = preferences.Model, ["effort"] = preferences.ReasoningEffort } };
-            string temporary = Path.Combine(Path.GetTempPath(), "gitflow_policy_" + Guid.NewGuid().ToString("N") + ".json");
-            try
-            {
-                File.WriteAllText(temporary, policy.ToString(), new UTF8Encoding(false));
-                return await ExecuteQueueAsync(preferences, new[] { "configure", "--operator", "--workspace-root", workspace, "--policy", temporary }, 60, cancellation);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
-        }
-
-        /// <summary>Builds the required compilation check and adds a final test check when a filter was supplied.</summary>
-        /// <param name="python">Selected Python executable.</param>
-        /// <param name="adapter">Path to the owning native Unity adapter.</param>
-        /// <param name="common">Repository, Editor, and evidence arguments shared by the checks.</param>
-        /// <param name="testFilter">Optional project-selected Edit Mode test filter.</param>
-        /// <returns>Required checks for the new publisher policy.</returns>
-        internal static JArray CreateUnityChecks(string python, string adapter, string[] common, string testFilter)
-        {
-            var checks = new JArray();
-            var actions = string.IsNullOrWhiteSpace(testFilter) ? new[] { "compile-project" } : new[] { "compile-project", "run-tests" };
-            foreach (string action in actions)
-            {
-                bool compilation = action == "compile-project";
-                var command = new List<string> { python, adapter, action };
-                command.AddRange(common);
-                command.AddRange(new[] { "--run", "{run}", "--candidate", "{candidate}" });
-                if (!compilation) command.AddRange(new[] { "--test-filter", testFilter });
-                checks.Add(new JObject
-                {
-                    ["name"] = compilation ? "compile_project" : "validate_project",
-                    ["kind"] = compilation ? "compilation" : "final",
-                    ["command"] = new JArray(command),
-                    ["inputs"] = new JArray("."),
-                    ["timeout_seconds"] = 7200
-                });
-            }
-            return checks;
+            var arguments = new List<string> { "configure-unity", "--operator", "--workspace-root", workspace, "--unity", unity };
+            if (!string.IsNullOrWhiteSpace(testFilter)) arguments.AddRange(new[] { "--test-filter", testFilter });
+            if (automaticRepair) arguments.Add("--enable-repair");
+            if (!string.IsNullOrWhiteSpace(preferences.CodexExecutable))
+                arguments.AddRange(new[] { "--codex-executable", preferences.CodexExecutable });
+            if (!string.IsNullOrWhiteSpace(preferences.Model)) arguments.AddRange(new[] { "--model", preferences.Model });
+            if (!string.IsNullOrWhiteSpace(preferences.ReasoningEffort)) arguments.AddRange(new[] { "--effort", preferences.ReasoningEffort });
+            return ExecuteQueueAsync(preferences, arguments, 60, cancellation);
         }
 
         /// <summary>Returns the exact raw identity of an explicitly selected regular policy without executing it.</summary>

@@ -29,6 +29,8 @@ For a selected repository requiring its own native checks/version owner, choose 
 
 Existing reservations are refused, never adopted or overwritten. Configuration can be interrupted between writing a workspace ownership marker and the repository reservation. Preserve that root and exact records for owner reconciliation; do not delete it and repeatedly create fresh roots. Installed-runner changes retain the existing explicit stopped-owner adoption procedure.
 
+The [agent setup route](AIUsability.md#agent-setup-for-a-new-unity-project) uses the same required Unity policy as the Editor and keeps startup as a separately verified action.
+
 ## Legacy boundary
 
 Legacy IntegrationQueue uses refs/heads/codex/queue and codex/integration-lock. The modern adapter only counts its advertised refs and displays Unsupported existing queue. It does not parse legacy requests, superseded statuses or receipts, migrate records, adopt the processor or install a second queue beside it. Existing configure/submission guards continue refusing legacy coexistence. Use the existing queue owner and submission route until a separately authorized migration is designed. Original records remain untouched.
@@ -65,7 +67,7 @@ Focused disposable regressions cover a 140-request queue, page navigation, repea
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.15.0",
+  "packageVersion": "0.16.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

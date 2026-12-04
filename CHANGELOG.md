@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 — 2026-12-05
+
+- Add a native Unity publisher configuration command for Codex and other agents. The Editor uses the same policy builder, with mandatory compilation, optional required tests and explicitly authorized repair.
+
 ## 0.15.0 — 2026-12-05
 
 - Let a stopped operator process an exact waiting request ahead of other waiting work. Require the reviewed configuration, preserve request ancestry, and run the normal gates before publication.

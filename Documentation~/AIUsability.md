@@ -96,6 +96,24 @@ Use the UI's Auto-fill fields and start processor button for combined confirmed 
 
 `ConfigureUnityAsync` returns `configuration_identity` after successful new configuration. Existing defaults return that same digest. `StartPublisher(preferences, expectedConfiguration)` is the additive bound-start overload; the original one-argument API remains available. For an existing stopped owner, execute `resume-service --operator --expected-configuration <digest>` before the bound start. Both resume and service startup compare the reviewed identity under the existing exclusive guard; a changed policy preserves the stop marker and cannot start. No runner adoption, legacy migration, model choice or gate reduction is implied. Startup dispatch is not readiness; inspect afterward. Modern `inspect --offset <n> --limit 64` pages expose `coverage.queue_identity`; collect all pages only while that identity agrees, otherwise report partial and refresh again. UI and API use these same commands and guards.
 
+### Agent setup for a new Unity project
+
+Begin in the intended project root and read the installed Commandments AGENTS.md. If Forge is absent, follow the [Forge setup owner](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsForgeSetupTechnique.md#separate-readiness-and-ownership) for Compatibility, BigBang, God, Commandments and the published GitFlow pin. Obtain approval for installation and publisher startup within the selected project. Resolve the required local dependencies through their owners.
+
+Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. Existing or legacy queues use their configured owner and recovery workflow.
+
+Locate `Tools~/Queue/GitFlowQueue.py` in the GitFlow package Unity actually resolved for this project and use the installed Python interpreter. Carry the returned configuration identity exactly between setup and start. The example uses the values returned by the first command.
+
+```powershell
+& $python $runner --repository $project --remote origin publisher-settings
+& $python $runner --repository $project --remote origin configure-unity --operator --workspace-root $workspace --unity $unity
+& $python $runner --repository $project --remote origin serve --operator --expected-configuration $configurationIdentity
+```
+
+With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. On a new publisher, use a reviewed short new workspace. `configure-unity` builds the same native policy as the Editor and reserves the root without launching a process. Compilation is required. Add `--test-filter <project-selection>` when required for functional coverage. The selected tests must all pass without skips. Automatic repair needs explicit `--enable-repair` and the selected `--codex-executable`, `--model` and `--effort`.
+
+Run the long-lived `serve` process under the chosen host supervisor, then use the separate `inspect` command to verify coverage, local process health and queue state. Dispatch alone does not prove readiness. When the owner is already running, reuse it. For a configured stopped owner, review its exact policy and use the guarded resume below. Queue first-party work once via the scoped local changes operation or `submit --committed-only` on its reviewed source. Track the returned request and verify its integrated receipt before claiming delivery.
+
 ## Publisher, ownership and recovery
 
 An operator configures one new short root. Ownership markers bind the repository, remote, runner hash and validation policy. Configuration and explicit stopped-owner adoption copy the complete GitFlow Python module family into a new immutable `<workspace>/Runner/<identity>/` directory and relocate only the owning GitFlowUnity.py policy arguments there. The manifest and owner record bind the complete copy. Long-lived `process` and `serve` CLI entry points forward into that reviewed copy in the same PID before acquiring ownership; repair/native helpers remain available if Unity removes the original package-cache folder. Use the CLI or configured runner for production processing; direct Python imports from an ephemeral package cache do not provide this startup boundary. Failed/tampered copies are preserved and refused, never overwritten or silently rebuilt. Old copies are retained; no automatic cleanup is introduced. One detached Git worktree shares the repository's object database; its Unity Library is reused. Failed/dirty candidates are preserved. There is no skip, bypass or advisory gate.
@@ -204,7 +222,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.15.0",
+  "packageVersion": "0.16.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -1,10 +1,11 @@
-"""Read-only publisher defaults and local process observations; never configure or start work."""
+"""Built-in Unity publisher policy, read-only defaults and local process observations."""
 import ctypes
 from datetime import datetime, timezone
 import hashlib
 import os
 from pathlib import Path
 import re
+import sys
 
 
 def settings(queue, root, remote, active_unity):
@@ -48,6 +49,29 @@ def settings(queue, root, remote, active_unity):
     return dict(state='new_publisher', workspace_root=str(workspace), unity=str(unity), test_filter='',
                 initial_version=initial_version, automatic_repair=False,
                 detail='Zero-warning compilation is required. A selected Edit Mode filter adds a required test gate.')
+
+
+def unity_policy(queue, root, unity, test_filter, repair):
+    """Build the same required native policy for CLI and Editor setup."""
+    root = queue.plain(root)
+    if not (root / 'ProjectSettings/ProjectVersion.txt').is_file():
+        raise queue.QueueError('Select the root of a Unity project.')
+    editor = queue.plain(unity)
+    if not editor.is_file():
+        raise queue.QueueError('Select the installed Unity Editor.')
+    adapter = str(Path(__file__).with_name('GitFlowUnity.py').resolve())
+    shared = ['--repository', '{repository}', '--unity', str(editor), '--evidence', '{evidence}']
+    invocation = ['--run', '{run}', '--candidate', '{candidate}']
+    checks = [dict(name='compile_project', kind='compilation', inputs=['.'], timeout_seconds=7200,
+                   command=[sys.executable, adapter, 'compile-project', *shared, *invocation])]
+    if test_filter.strip():
+        checks.append(dict(name='validate_project', kind='final', inputs=['.'], timeout_seconds=7200,
+                           command=[sys.executable, adapter, 'run-tests', *shared, *invocation,
+                                    '--test-filter', test_filter]))
+    return dict(schema=1, version_file='ProjectSettings/GeurtsGameForgeQueueVersion.txt', checks=checks,
+                native_version_command=[sys.executable, adapter, 'synchronize-version', *shared,
+                                        '--version', '{version}'],
+                native_version_outputs=['ProjectSettings/ProjectSettings.asset'], repair=repair)
 
 
 def process_health(processor):

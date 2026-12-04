@@ -1477,6 +1477,15 @@ def main():
     setup.add_argument('--policy', required=True)
     setup.add_argument('--policy-sha256')
     setup.add_argument('--operator', action='store_true', required=True)
+    unity_setup = subcommands.add_parser('configure-unity', help='Set up the required native Unity policy without starting the publisher.')
+    unity_setup.add_argument('--workspace-root', required=True)
+    unity_setup.add_argument('--unity', required=True)
+    unity_setup.add_argument('--operator', action='store_true', required=True)
+    unity_setup.add_argument('--test-filter', default='')
+    unity_setup.add_argument('--enable-repair', action='store_true')
+    unity_setup.add_argument('--codex-executable', default='')
+    unity_setup.add_argument('--model', default='')
+    unity_setup.add_argument('--effort', default='')
     processing = subcommands.add_parser('process')
     processing.add_argument('--operator', action='store_true', required=True)
     processing.add_argument('--expected-request')
@@ -1535,6 +1544,13 @@ def main():
         result = dict(state='preview', **inventory(sys.modules[__name__], root, arguments.scope))
     elif arguments.command == 'configure':
         result = configure(root, arguments.remote, arguments.workspace_root, reviewed_policy(arguments.policy, arguments.policy_sha256))
+        result = dict(result, configuration_identity=digest(result))
+    elif arguments.command == 'configure-unity':
+        from GitFlowPublisher import unity_policy
+        repair = dict(enabled=arguments.enable_repair, window_seconds=10800,
+                      executable=arguments.codex_executable, model=arguments.model, effort=arguments.effort)
+        policy = unity_policy(sys.modules[__name__], root, arguments.unity, arguments.test_filter, repair)
+        result = configure(root, arguments.remote, arguments.workspace_root, policy)
         result = dict(result, configuration_identity=digest(result))
     elif arguments.command == 'publisher-settings':
         from GitFlowPublisher import settings

@@ -1,6 +1,10 @@
-# GitFlow 0.15.0 validation
+# GitFlow 0.16.0 validation
 
-Disposable Git acceptance covers a later waiting request going first, refusal when the service is active or the selected control or configuration changed, refusal to overtake blocked work, and normal oldest-first processing after resume. The selected request uses the same required checks and receipt. [Exact validation record](AIUsabilityValidation.json).
+Fresh-publisher acceptance uses a disposable Git remote to verify version-seed preparation, explicitly authorized Unity policy configuration, unaltered compiler and selected test commands, the preserved inactive state after setup, and startup bound to the exact returned configuration. [Exact validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.15.0 validation
+
+Disposable Git acceptance covers a later waiting request going first, refusal when the service is active or the selected control or configuration changed, refusal to overtake blocked work, and normal oldest-first processing after resume. The selected request uses the same required checks and receipt. [0.15.0 validation record](History/AIUsabilityValidation-0.15.0.json).
 
 ## GitFlow 0.14.14 validation
 
@@ -102,7 +106,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.15.0",
+  "packageVersion": "0.16.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
