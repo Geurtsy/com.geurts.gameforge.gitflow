@@ -1,0 +1,13 @@
+{
+  "absent_runtime_json_module": true,
+  "head": "2b71a97d3369c0873cb42a47fd4759eef315ef2b",
+  "mixed_conflicts": 2,
+  "native_log_sha256": "a249b0c83fc67fea1d015605c0277e9464c1c5be7b8063bae83083eb933cbd8b",
+  "no_model_call": true,
+  "scene_sha256": "591faa9e04c1ee39239872479d151a195f6e567d2e0f13d23ac0c0131e2f4214",
+  "scope": "One native editor save and reload of a texture cursor and hotspot in a disposable real Git merge.",
+  "source": "a73200af7c38ae2fc68640c888b01eb0a9b351bc",
+  "staged_code": "Assets/_Project/CursorFixture.cs",
+  "state": "passed",
+  "unity": "6000.6.10f1"
+}

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.14.13",
+  "packageVersion": "0.14.14",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T14:55:49.940071+00:00",
-  "documentationAuthorityCommit": "d37658e076ada86a75d00cb6a05288fe3c648d22",
+  "recordedUtc": "2026-12-04T15:55:58.750345+00:00",
+  "documentationAuthorityCommit": "6ff22e38aa8f983f5ecb329fd6c6d2dafb9c5c7e",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
+  "testedSourceCommit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.13",
+      "version": "0.14.14",
       "source": "git",
-      "commit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a38bdf7c7502dfffff401d96b918342b3cf9b76b"
+      "commit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#8302ed26ed749055dc0c958b2695d1cc3e98604c"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,31 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.14.13/Native.xml",
+  "testResult": "Documentation~/Evidence/0.14.14/Native.xml",
   "queueAcceptance": {
-    "passed": 12,
+    "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.14.13/QueueAcceptance.log",
-    "testedSourceCommit": "a38bdf7c7502dfffff401d96b918342b3cf9b76b",
-    "scope": "Native C# and folder sidecar provenance, required revalidation, strict fresh Unity setup preflight and explicit stopped-publisher model configuration in disposable repositories."
+    "report": "Documentation~/Evidence/0.14.14/QueueAcceptance.log",
+    "testedSourceCommit": "8302ed26ed749055dc0c958b2695d1cc3e98604c",
+    "scope": "Native additive scene and C# conflict planning, related field validation, portable proof, and rejection of unproven changes in disposable repositories."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.14.13/Compiler.json"
+    "report": "Documentation~/Evidence/0.14.14/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.13/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.14.14/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.14.13/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.14.14/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.12.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.14.13.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ]
+  ],
+  "nativeMixedSceneReplay": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.14.14/NativeMixedSceneResult.json"
+  }
 }
