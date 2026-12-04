@@ -136,7 +136,7 @@ class TimingAcceptance(unittest.TestCase):
             result = real(api, root, *arguments, **options)
             if arguments[0] == 'push':
                 writes.append(arguments)
-            elif arguments[0] == 'fetch':
+            elif arguments[0] == 'ls-remote':
                 clock[0] = deadline
             return result
         with mock.patch.object(leases, 'transport', side_effect=late):

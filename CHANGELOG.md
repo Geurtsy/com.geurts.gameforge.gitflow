@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.3 — 2026-12-05
+
+- Verify the fresh remote lease ref against its exact commit. If Git already has that commit locally, verify its type and metadata without downloading it again. Fetch the exact commit when it is missing.
+
 ## 0.16.2 — 2026-12-05
 
 - Send routine lease heartbeats every 30 seconds and allow a heartbeat push up to 45 seconds. An uncertain push still fences the owner without another write.

@@ -1,6 +1,10 @@
-# GitFlow 0.16.2 validation
+# GitFlow 0.16.3 validation
 
-Disposable Git tests cover a 35-second heartbeat, permanent fencing after an uncertain write, the full five-minute destination transfer and rejection of a late verification. The heartbeat interval is 30 seconds and its lease-only push has a 45-second bound. [Exact validation record](AIUsabilityValidation.json).
+Real-Git tests verify a fresh lease ref when the exact commit is available locally but object transfer is unavailable. A separate repository fetches the missing exact commit and retries one failed read. Additional cases cover changed owners, original read and ownership deadlines, automatic recovery of a retained request, and candidate drift. [Exact validation record](AIUsabilityValidation.json).
+
+## GitFlow 0.16.2 validation
+
+Disposable Git tests cover a 35-second heartbeat, permanent fencing after an uncertain write, the full five-minute destination transfer and rejection of a late verification. The heartbeat interval is 30 seconds and its lease-only push has a 45-second bound. [0.16.2 validation record](History/AIUsabilityValidation-0.16.2.json).
 
 ## GitFlow 0.16.1 validation
 
@@ -116,7 +120,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.16.2",
+  "packageVersion": "0.16.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
