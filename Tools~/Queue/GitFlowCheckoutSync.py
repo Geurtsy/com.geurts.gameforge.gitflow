@@ -6,6 +6,8 @@ import os
 import re
 import stat
 
+from GitFlowRepairWorkspace import parallel_files
+
 
 def selected_worktree(queue, root, config, path):
     """Require the exact root of a separate linked worktree of the configured repository."""
@@ -31,18 +33,35 @@ def head(queue, target):
 
 def snapshot(queue, target):
     status = queue.git(target, 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all')
-    working = {}
+    names = []
     for entry in filter(None, status.split('\0')):
-        state, name = entry[:2], entry[3:]
+        state = entry[:2]
         if 'U' in state or state in {'AA', 'DD'}:
             raise queue.QueueError('The local index has unresolved entries.')
-        path, leaf = queue.plain_with_stat(target / name)
-        if leaf is None:
-            working[name] = None
-        elif stat.S_ISREG(leaf.st_mode):
-            working[name] = queue.file_digest(path)
-        else:
-            raise queue.QueueError('Review the non-file local change before synchronizing: ' + name)
+        names.append(entry[3:])
+
+    def inspect(group):
+        observed = {}
+        for name in group:
+            path, leaf = queue.plain_with_stat(target / name)
+            if leaf is None:
+                observed[name] = None
+            elif stat.S_ISREG(leaf.st_mode):
+                observed[name] = queue.file_digest(path)
+            else:
+                raise queue.QueueError('Review the non-file local change before synchronizing: ' + name)
+        return observed
+
+    if len(names) < 128:
+        working = inspect(names)
+    else:
+        workers = 4
+        size = (len(names) + workers - 1) // workers
+        groups = (names[start:start + size] for start in range(0, len(names), size))
+        working = {}
+        for observed in parallel_files(inspect, groups):
+            working.update(observed)
+
     index = {}
     if working:
         for row in filter(None, queue.git(target, 'ls-files', '--stage', '-z').split('\0')):

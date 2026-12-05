@@ -74,10 +74,15 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(local, 'add', 'staged.txt')
         (local / 'staged.txt').write_text('newer working bytes')
         (local / 'draft.txt').write_text('untracked bytes')
+        drafts = {f'draft-{number:03}.txt': f'untracked draft {number}\n'.encode() for number in range(128)}
+        for name, contents in drafts.items():
+            (local / name).write_bytes(contents)
         (local / 'Library').mkdir()
         cache = local / 'Library/cache'
         cache.write_bytes(b'ignored bytes')
         before = snapshot(queue, local)
+        self.assertEqual(set(before[1]), {'Gate.py', 'staged.txt', 'draft.txt', *drafts})
+        self.assertEqual({name: before[1][name] for name in drafts}, {name: queue.digest(contents) for name, contents in drafts.items()})
         control = queue.common(self.repository) / 'gameforge_queue'
         config = queue.configuration(self.repository)
         process = queue.process_once
