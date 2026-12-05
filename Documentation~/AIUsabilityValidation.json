@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.20",
+  "packageVersion": "0.19.21",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T07:21:15.171594+00:00",
-  "documentationAuthorityCommit": "fb575d2e63b4fb252ab45e9fd56678e66cad2bac",
+  "recordedUtc": "2026-12-05T07:41:36.886424+00:00",
+  "documentationAuthorityCommit": "fe2475f4c97edc8363c1473fc9eb016f3ab4786c",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "dccb801fc25f09a4a710216a59369a03f933db03",
+  "testedSourceCommit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.20",
+      "version": "0.19.21",
       "source": "git",
-      "commit": "dccb801fc25f09a4a710216a59369a03f933db03",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#dccb801fc25f09a4a710216a59369a03f933db03"
+      "commit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#3094631b48c0de34092deb5c7780f9933d2f26cf"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,66 +148,96 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.20/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.21/Native.xml",
   "queueAcceptance": {
     "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.20/QueueAcceptance.log",
-    "testedSourceCommit": "dccb801fc25f09a4a710216a59369a03f933db03",
-    "scope": "Verified both exact-candidate reads on a successful publication, refusal and preservation when a gate changes HEAD, refusal after a later clean HEAD movement, preservation of unfinished merge state, and refusal to publish over a moved remote main."
+    "report": "Documentation~/Evidence/0.19.21/QueueAcceptance.log",
+    "testedSourceCommit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
+    "scope": "Verified both required ancestors against the freshly advertised newer main, refusal to pull when either commit is absent, already-current checkout handling, preservation of dirty consumer work, and recovery of the original documentation-only publication."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.20/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.21/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.20/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.21/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.20/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.21/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.19.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.20.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "candidateHeadBenchmark": {
-    "tested_source": "dccb801fc25f09a4a710216a59369a03f933db03",
+  "postpublicationAncestryBenchmark": {
+    "tested_source": "3094631b48c0de34092deb5c7780f9933d2f26cf",
     "matched_samples": 6,
+    "ancestry_queries": {
+      "prior": 2,
+      "batched": 1
+    },
     "git_calls": {
-      "prior": 3,
-      "batched": 2
+      "prior": 8,
+      "batched": 7
     },
     "match": {
-      "exact_head": true,
+      "verified_main": true,
       "intact_worktree": true
     },
     "samples_ms": {
       "prior": [
-        258.4,
-        241.8,
-        242.7,
-        263.6,
-        258.0,
-        236.6
+        1021.9,
+        963.5,
+        900.6,
+        771.7,
+        760.7,
+        960.6
       ],
       "batched": [
-        163.9,
-        166.1,
-        164.1,
-        164.0,
-        170.8,
-        163.7
+        847.9,
+        825.9,
+        729.9,
+        761.6,
+        743.8,
+        835.3
       ]
     },
     "medians_ms": {
-      "prior": 250.3,
-      "batched": 164.1
+      "prior": 930.6,
+      "batched": 793.8
     },
-    "scope": "Six alternating checks of the same clean disposable linked worktree after the isolated Unity qualification. One warmup pair is excluded. Timing covers the Git-backed cleanliness and exact HEAD check only."
+    "graph_samples_ms": {
+      "prior": [
+        228.6,
+        204.2,
+        200.9,
+        185.7,
+        163.4,
+        214.9
+      ],
+      "batched": [
+        107.1,
+        107.5,
+        82.5,
+        102.5,
+        102.5,
+        101.4
+      ]
+    },
+    "graph_medians_ms": {
+      "prior": 202.6,
+      "batched": 102.5
+    },
+    "initial_synchronization_medians_ms": {
+      "prior": 789.0,
+      "batched": 804.3
+    },
+    "scope": "Six alternating runs of post-publication synchronization on the same current disposable linked worktree. Both read a fresh local bare remote and returned the same exact main. Scope is the already-current publisher path."
   }
 }

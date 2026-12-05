@@ -1,0 +1,10 @@
+test_synchronize_batches_both_ancestors_and_fast_forwards_to_new_main (TestGitFlowQueue.QueueAcceptance.test_synchronize_batches_both_ancestors_and_fast_forwards_to_new_main) ... ok
+test_synchronize_refuses_to_pull_if_either_receipt_commit_is_missing_from_main (TestGitFlowQueue.QueueAcceptance.test_synchronize_refuses_to_pull_if_either_receipt_commit_is_missing_from_main) ... ok
+test_current_publisher_checkout_skips_redundant_pull (TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull) ... ok
+test_dirty_user_checkout_preserved_and_record_stays_published (TestGitFlowQueue.QueueAcceptance.test_dirty_user_checkout_preserved_and_record_stays_published) ... ok
+test_documentation_publication_is_truthful_and_resumes_without_compilation (TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 111.651s
+
+OK

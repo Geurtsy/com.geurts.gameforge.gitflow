@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.21 — 5 December 2026
+
+- Check the recorded delivery and submitted source against fresh remote main in one Git ancestry query before synchronizing publisher checkouts. Retain fast-forward-only synchronization and refuse a missing commit.
+
 ## 0.19.20 — 5 December 2026
 
 - Read candidate HEAD and the merge marker location together after executed gates and before publication. Check cleanliness and refuse unfinished merges or changed candidates at both boundaries.
