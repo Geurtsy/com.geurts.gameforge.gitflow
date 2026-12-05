@@ -391,10 +391,12 @@ def ancestor(root, before, after):
     return git(root, 'merge-base', before, after) == before
 
 
-def clean(root):
+def clean(root, *, merge_head=None):
     if git(root, 'status', '--porcelain', '--untracked-files=all'):
         raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
-    if Path(git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')).exists():
+    if merge_head is None:
+        merge_head = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')
+    if Path(merge_head).exists():
         raise QueueError('An unresolved merge remains in the owned workspace.')
 
 
@@ -1136,14 +1138,18 @@ def workspace_for(root, config, main):
     workspace = plain(Path(config['workspace_root']) / 'Workspace')
     if not workspace.exists():
         git(root, 'worktree', 'add', '--detach', str(workspace), main)
-    else:
-        if common(workspace) != common(root):
-            raise QueueError('Workspace Git identity differs from its reserved repository.')
-        clean(workspace)
-        head = git(workspace, 'rev-parse', 'HEAD')
-        if not ancestor(workspace, head, main):
-            raise QueueError('Retained candidate requires explicit same-request continuation; no replacement workspace will be created.')
-        git(workspace, 'merge', '--ff-only', main)
+        return workspace
+    location = git(workspace, 'rev-parse', '--path-format=absolute', '--show-toplevel',
+                   '--git-common-dir', '--git-path', 'MERGE_HEAD').splitlines()
+    if len(location) != 3 or plain(location[0]) != workspace or plain(location[1]) != common(root):
+        raise QueueError('Workspace Git identity differs from its reserved repository.')
+    clean(workspace, merge_head=location[2])
+    head = git(workspace, 'rev-parse', 'HEAD')
+    if head == main:
+        return workspace
+    if not ancestor(workspace, head, main):
+        raise QueueError('Retained candidate requires explicit same-request continuation; no replacement workspace will be created.')
+    git(workspace, 'merge', '--ff-only', main)
     return workspace
 
 

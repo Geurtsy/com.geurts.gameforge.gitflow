@@ -1024,6 +1024,57 @@ class QueueAcceptance(unittest.TestCase):
         self.assertNotIn('Assets/Plugins/vendor.dll', plan['paths'])
         self.assertIn('Assets/Plugins/vendor.dll', plan['excluded'])
 
+    def test_current_publisher_workspace_is_reused_without_ancestry_or_merge(self):
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            self.assertEqual(queue.workspace_for(self.repository, config, self.base), workspace)
+        self.assertEqual([call.args[1] for call in calls.call_args_list],
+                         ['rev-parse', 'rev-parse', 'status', 'rev-parse'])
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
+
+    def test_publisher_workspace_only_fast_forwards_and_preserves_divergence(self):
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        newer = queue.git(self.repository, 'commit-tree', self.base + '^{tree}', '-p', self.base, '-m', 'New main')
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            self.assertEqual(queue.workspace_for(self.repository, config, newer), workspace)
+        self.assertIn(mock.call(workspace, 'merge', '--ff-only', newer), calls.call_args_list)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), newer)
+        self.assertEqual(queue.git(self.repository, 'rev-parse', 'HEAD'), self.base)
+        queue.git(workspace, 'commit', '--allow-empty', '-m', 'Retained candidate')
+        retained = queue.git(workspace, 'rev-parse', 'HEAD')
+        with self.assertRaisesRegex(queue.QueueError, 'Retained candidate requires explicit'):
+            queue.workspace_for(self.repository, config, newer)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), retained)
+
+    def test_current_publisher_workspace_preserves_dirty_and_unfinished_work(self):
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        draft = workspace / 'draft.txt'
+        draft.write_bytes(b'keep this work')
+        with self.assertRaisesRegex(queue.QueueError, 'uncommitted/untracked work'):
+            queue.workspace_for(self.repository, config, self.base)
+        self.assertEqual(draft.read_bytes(), b'keep this work')
+        draft.unlink()
+        merge_head = Path(queue.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))
+        contents = (self.base + '\n').encode('ascii')
+        merge_head.write_bytes(contents)
+        with self.assertRaisesRegex(queue.QueueError, 'unresolved merge'):
+            queue.workspace_for(self.repository, config, self.base)
+        self.assertEqual(merge_head.read_bytes(), contents)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
+
+    def test_publisher_refuses_nested_directory_as_its_workspace(self):
+        config = dict(queue.configuration(self.repository), workspace_root=str(self.repository))
+        nested = self.repository / 'Workspace'
+        nested.mkdir()
+        draft = nested / 'draft.txt'
+        draft.write_bytes(b'keep this work')
+        with self.assertRaisesRegex(queue.QueueError, 'Workspace Git identity differs'):
+            queue.workspace_for(self.repository, config, self.base)
+        self.assertEqual(draft.read_bytes(), b'keep this work')
+
     def test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication(self):
         requested = self.source()
         main_ref = 'refs/heads/main'

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.18",
+  "packageVersion": "0.19.19",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T06:28:53.921735+00:00",
-  "documentationAuthorityCommit": "974c2f09f3b128eeb86238b0d503ee037d04d92d",
+  "recordedUtc": "2026-12-05T06:56:07.890316+00:00",
+  "documentationAuthorityCommit": "7701faca3887f9251c0483ac37e2a95ee420b0bc",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
+  "testedSourceCommit": "995e4a05962720fa953b9bcb12d85f2cc12a9d10",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.18",
+      "version": "0.19.19",
       "source": "git",
-      "commit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#fb2587e22510f98e8d895e9c93a5c030f01d269c"
+      "commit": "995e4a05962720fa953b9bcb12d85f2cc12a9d10",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#995e4a05962720fa953b9bcb12d85f2cc12a9d10"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,78 +148,70 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.18/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.19/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.18/QueueAcceptance.log",
-    "testedSourceCommit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
-    "scope": "Verified a joint lease and main read ahead of claim, exact newer base ancestry, refusal before claim when remote main is missing, a fresh post-gate main check that prevents stale publication, and retention of the original request after uncertain heartbeat/access."
+    "report": "Documentation~/Evidence/0.19.19/QueueAcceptance.log",
+    "testedSourceCommit": "995e4a05962720fa953b9bcb12d85f2cc12a9d10",
+    "scope": "Verified reuse of a current clean publisher workspace, fast-forward-only preparation, preservation of divergence, dirtiness and an incomplete merge, refusal of a nested directory, and normal required-gate publication."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.18/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.19/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.18/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.19/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.18/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.19/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.17.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.18.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "claimMainBenchmark": {
-    "tested_source": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
-    "matched_samples": 2,
-    "ref_reads_before_claim": {
-      "prior": 3,
-      "combined": 2
+  "publisherWorkspaceReuseBenchmark": {
+    "tested_source": "995e4a05962720fa953b9bcb12d85f2cc12a9d10",
+    "matched_samples": 6,
+    "git_calls": {
+      "prior": 7,
+      "reused": 4
     },
     "match": {
-      "same_claim_parent": true,
-      "main_refresh_before_publish": true
+      "same_workspace": true,
+      "intact_worktree": true
     },
-    "models": {
+    "samples_ms": {
       "prior": [
-        {
-          "phase": "first",
-          "reads_before_claim": 3,
-          "claim_elapsed_ms": 3641.8,
-          "same_claim_parent": true,
-          "main_refresh_before_publish": true
-        },
-        {
-          "phase": "released",
-          "reads_before_claim": 3,
-          "claim_elapsed_ms": 1920.6,
-          "same_claim_parent": true,
-          "main_refresh_before_publish": true
-        }
+        676.7,
+        642.7,
+        676.8,
+        761.0,
+        721.6,
+        694.0
       ],
-      "combined": [
-        {
-          "phase": "first",
-          "reads_before_claim": 2,
-          "claim_elapsed_ms": 2807.2,
-          "same_claim_parent": true,
-          "main_refresh_before_publish": true
-        },
-        {
-          "phase": "released",
-          "reads_before_claim": 2,
-          "claim_elapsed_ms": 1611.0,
-          "same_claim_parent": true,
-          "main_refresh_before_publish": true
-        }
+      "reused": [
+        383.1,
+        332.0,
+        386.3,
+        439.2,
+        342.1,
+        375.6
       ]
     },
-    "scope": "Full disposable real-Git integrations with a required compilation fixture, once with no lease ref and once with a released lease. Count stops before the claim push. Timing covers the local bare remotes and is not a deployed-network speed estimate."
+    "medians_ms": {
+      "prior": 685.4,
+      "reused": 379.4
+    },
+    "concurrent_trial_medians_ms": {
+      "prior": 1816.2,
+      "reused": 3213.8
+    },
+    "scope": "Six alternating matched measurements on the same clean linked worktree, taken after the local isolated Unity qualification. One warmup pair is excluded. Scope is preparation only. The separate trial during concurrent qualification had variable timings."
   }
 }

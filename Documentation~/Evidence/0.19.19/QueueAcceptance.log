@@ -1,0 +1,10 @@
+test_current_publisher_workspace_is_reused_without_ancestry_or_merge (TestGitFlowQueue.QueueAcceptance.test_current_publisher_workspace_is_reused_without_ancestry_or_merge) ... ok
+test_publisher_workspace_only_fast_forwards_and_preserves_divergence (TestGitFlowQueue.QueueAcceptance.test_publisher_workspace_only_fast_forwards_and_preserves_divergence) ... ok
+test_current_publisher_workspace_preserves_dirty_and_unfinished_work (TestGitFlowQueue.QueueAcceptance.test_current_publisher_workspace_preserves_dirty_and_unfinished_work) ... ok
+test_publisher_refuses_nested_directory_as_its_workspace (TestGitFlowQueue.QueueAcceptance.test_publisher_refuses_nested_directory_as_its_workspace) ... ok
+test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication (TestGitFlowQueue.QueueAcceptance.test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 47.261s
+
+OK
