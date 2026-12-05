@@ -1128,6 +1128,13 @@ def verify_published_evidence(root, identity, value):
             raise QueueError('Published scene recovery proof is not bound to this request.')
         verify_scene(sys.modules[__name__], root, proof, value['main_commit'])
         proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',identity+':scene-recovery-'+name],root))
+    if receipt.get('native_derived_asset') or value.get('native_derived_asset'):
+        from GitFlowDerivedAssets import proof_artifacts, verify_asset
+        proof = receipt.get('native_derived_asset')
+        if not proof or proof != value.get('native_derived_asset'):
+            raise QueueError('Published derived asset proof differs from the exact request.')
+        verify_asset(sys.modules[__name__], root, proof, value['main_commit'], value['source'])
+        proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git', 'show', identity + ':derived-asset-' + name], root))
     for check, names, proof_files in gates:
         artifacts = check['artifacts']
         proof_contents = {}
@@ -1356,13 +1363,14 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 value.setdefault('native_folder_metadata_recoveries', []).append(proof)
                 checkpoint()
 
-            def repair_failure(failure):
+            def repair_failure(failure, native_asset=None):
                 from GitFlowRepair import repair
                 value['diagnostic'] = failure_diagnostic(failure, stage)
                 value['diagnostic']['automatic_repair'] = config['policy'].get('repair', {}).get('enabled') is True
                 update_state(root, control_dir=control, state='repairing', request=value['id'],
                              diagnostic=value['diagnostic'], detail=str(failure))
-                return repair(sys.modules[__name__], workspace, value, config['policy'], failure, evidence_root, checkpoint, lease)
+                return repair(sys.modules[__name__], workspace, value, config['policy'], failure, evidence_root, checkpoint, lease,
+                              native_asset=native_asset)
 
             if not expected_request:
                 stage = 'merge'
@@ -1377,7 +1385,16 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                         value['native_scene_recovery'] = proof
                         checkpoint(proof_artifacts(sys.modules[__name__], proof, lambda name: plain(folder/name).read_bytes()))
                     else:
-                        repair_failure(error)
+                        from GitFlowDerivedAssets import merge_plan, proof_artifacts, save
+                        native_asset = merge_plan(sys.modules[__name__], workspace, value['source'], config['policy'])
+                        if native_asset and native_asset['conflicts'] == [native_asset['relative']]:
+                            proof, folder = save(sys.modules[__name__], workspace, native_asset, config['policy'], evidence_root, lease)
+                            git(workspace, 'commit', '-m', 'Recover derived Unity asset in ' + value['id'])
+                            clean(workspace)
+                            value['native_derived_asset'] = proof
+                            checkpoint(proof_artifacts(sys.modules[__name__], proof, lambda name: (folder / name).read_bytes()))
+                        else:
+                            repair_failure(error, native_asset)
             policy = config['policy']
             stage = 'version_assignment'
             main_version = git(root, 'show', main + ':' + policy['version_file']).strip()
@@ -1455,6 +1472,12 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 verify_scene(sys.modules[__name__], workspace, proof, candidate)
                 proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',previous+':scene-recovery-'+name],root))
                 receipt['native_scene_recovery'] = proof
+            if value.get('native_derived_asset'):
+                from GitFlowDerivedAssets import proof_artifacts, verify_asset
+                proof = value['native_derived_asset']
+                verify_asset(sys.modules[__name__], workspace, proof, candidate, value['source'])
+                proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git', 'show', previous + ':derived-asset-' + name], root))
+                receipt['native_derived_asset'] = proof
             artifacts['receipt.json'] = encoded(receipt).encode()
             if common(root) != common_dir:
                 error = QueueError('The controller Git directory changed before publication.')

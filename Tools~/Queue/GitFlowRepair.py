@@ -142,16 +142,16 @@ def fingerprint(files):
     return hashlib.sha256(json.dumps(normalized, sort_keys=True).encode()).hexdigest()
 
 
-def repair(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport=None):
+def repair(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport=None, *, native_asset=None):
     """Retry safe proposal failures within the original durable deadline."""
     while True:
         try:
-            return repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport)
+            return repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport, native_asset)
         except RetryableNoProgress:
             lease.guard()
 
 
-def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport=None):
+def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoint, lease, transport=None, native_asset=None):
     """Repair any relevant project artifact in a sandbox copy; independently review and validate it."""
     from GitFlowRepairWorkspace import prepare, changes, apply, protected_paths
     settings = policy.get('repair', {})
@@ -190,6 +190,12 @@ def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoi
                    proposed=workspace_record['proposed'], protected_paths=sorted(protected_paths(policy)),
                    history=[dict(state=a.get('state'), reason=a.get('no_progress_reason'), paths=a.get('paths', []))
                             for a in record['attempts']])
+    repair_policy = policy
+    if native_asset:
+        relative = native_asset['relative']
+        repair_policy = dict(policy, protected_paths=[*policy.get('protected_paths', []), relative])
+        context.update(native_derived_asset=dict(path=relative, binding=native_asset['binding']),
+                       protected_paths=sorted(protected_paths(repair_policy)))
     q.durable(folder / 'context.json', context)
     attempt = dict(started_utc=now.isoformat(), state='requesting', mode='project_workspace',
                    before=q.digest(workspace_record['files']), model=settings['model'], effort=settings['effort'],
@@ -222,7 +228,7 @@ def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoi
         raise q.QueueError('Repair needs unavailable access or a project decision; inspect retained proposal.')
     phase('proposal_audit')
     started = time.monotonic()
-    changed = changes(q, workspace_record, policy)
+    changed = changes(q, workspace_record, repair_policy)
     attempt['timings']['proposal_audit_seconds'] = time.monotonic() - started
     if not changed:
         attempt['state'] = 'no_progress'
@@ -263,7 +269,7 @@ def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoi
                     'Independent review rejected proposed repair: ' + review.get('proposal', {}).get('reason', 'See retained review.'))
     phase('review_audit')
     started = time.monotonic()
-    if changes(q, workspace_record, policy) != changed:
+    if changes(q, workspace_record, repair_policy) != changed:
         raise q.QueueError('Repair artifacts changed during review; candidate retained.')
     attempt['timings']['review_audit_seconds'] = time.monotonic() - started
     attempt['state'] = 'applying'
@@ -271,6 +277,18 @@ def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoi
     phase('application')
     started = time.monotonic()
     apply(q, workspace, workspace_record, changed)
+    native_artifacts = None
+    if native_asset:
+        from GitFlowDerivedAssets import proof_artifacts, save
+        phase('native_asset_authoring')
+        try:
+            seconds = remaining(record, datetime.datetime.now(datetime.timezone.utc))
+            proof, native_folder = save(q, workspace, native_asset, policy, evidence_root, lease, min(900, seconds))
+            native_artifacts = proof_artifacts(q, proof, lambda name: (native_folder / name).read_bytes())
+        except Exception:
+            attempt['state'] = 'native_asset_failed_after_reviewed_source_import'
+            checkpoint()
+            raise
     check_authored_whitespace(q, workspace)
     q.git(workspace, 'commit', '-m', 'Repair ' + value['id'] + ' with reviewed project artifacts')
     q.clean(workspace)
@@ -278,5 +296,9 @@ def repair_attempt(q, workspace, value, policy, failure, evidence_root, checkpoi
     attempt.update(state='applied_pending_validation', candidate=q.git(workspace, 'rev-parse', 'HEAD'),
                    completed_utc=q.utc(), after=q.digest(changed))
     record['consecutive_no_progress'] = 0
-    checkpoint()
+    if native_artifacts is None:
+        checkpoint()
+    else:
+        value['native_derived_asset'] = proof
+        checkpoint(native_artifacts)
     return attempt['candidate']

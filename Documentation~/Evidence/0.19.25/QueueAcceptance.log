@@ -1,0 +1,11 @@
+test_exact_integer_shape_requires_the_declared_row_and_preserves_every_other_byte (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_exact_integer_shape_requires_the_declared_row_and_preserves_every_other_byte) ... ok
+test_registered_asset_only_conflict_uses_the_host_without_a_model (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_registered_asset_only_conflict_uses_the_host_without_a_model) ... ok
+test_reviewed_source_conflict_precedes_host_asset_save (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_reviewed_source_conflict_precedes_host_asset_save) ... ok
+test_adjacent_cursor_properties_and_code_preserve_both_parents (TestGitFlowSceneRecovery.SceneRecoveryTest.test_adjacent_cursor_properties_and_code_preserve_both_parents) ... ok
+test_does_not_swallow_unrelated_or_competing_edits (TestGitFlowSceneRecovery.SceneRecoveryTest.test_does_not_swallow_unrelated_or_competing_edits) ... ok
+test_real_git_merge_keeps_both_parents_in_scope (TestGitFlowSceneRecovery.SceneRecoveryTest.test_real_git_merge_keeps_both_parents_in_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 150.523s
+
+OK

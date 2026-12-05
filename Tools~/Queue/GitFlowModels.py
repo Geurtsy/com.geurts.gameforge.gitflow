@@ -310,6 +310,10 @@ def repair_project(settings, context, workspace, evidence, maximum_seconds, revi
                        'Make the smallest sufficient fix. Do not create reports, caches or scratch files in Proposed; '
                        'keep only intended project changes. If access or a project decision is genuinely missing, '
                        'return blocked/needs_input with the exact reason. Return changed only after saving your edits. ')
+    if context.get('native_derived_asset'):
+        instruction += ('The controller reserves the registered native derived asset for its licensed Editor after the source review. '
+                        'Leave its serialized bytes and conflict untouched. Resolve or review the other source conflicts and '
+                        'verify that the registered compiled constant represents the combined behavior. Do not launch Unity for this asset. ')
     prompt = common + instruction + '\n\n' + encoded(context)
     from GitFlowLease import ACTIVE
     owner = ACTIVE.get()

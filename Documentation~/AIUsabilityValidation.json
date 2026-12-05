@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.24",
+  "packageVersion": "0.19.25",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T09:00:23.440992+00:00",
-  "documentationAuthorityCommit": "660b68bce88656b727d6937bdee6657385886499",
+  "recordedUtc": "2026-12-05T09:47:55.211965+00:00",
+  "documentationAuthorityCommit": "c72a3012e39cacb10179f5e91c599640bbeb3919",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f7caf22d6c2abe61805f85af86b883edde46165a",
+  "testedSourceCommit": "b61e4fda60500c67450d6881894d3d476a3306a1",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.24",
+      "version": "0.19.25",
       "source": "git",
-      "commit": "f7caf22d6c2abe61805f85af86b883edde46165a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f7caf22d6c2abe61805f85af86b883edde46165a"
+      "commit": "b61e4fda60500c67450d6881894d3d476a3306a1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#b61e4fda60500c67450d6881894d3d476a3306a1"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,48 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.24/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.25/Native.xml",
   "queueAcceptance": {
-    "passed": 5,
+    "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.24/QueueAcceptance.log",
-    "testedSourceCommit": "f7caf22d6c2abe61805f85af86b883edde46165a",
-    "scope": "Verified exact staged modes and object identities, intent-to-add fallback, unmerged-index refusal, preservation through local sync, overlap and unreceipted-main refusal, checkout identity rechecks, and portable receipt fetch during local synchronization."
+    "report": "Documentation~/Evidence/0.19.25/QueueAcceptance.log",
+    "testedSourceCommit": "b61e4fda60500c67450d6881894d3d476a3306a1",
+    "scope": "Verified exact scalar conflict shape, real Git asset-only publication without a model, reviewed mixed source and asset repair, source-tree drift refusal, and independent native scene recovery regressions."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.24/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.25/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.24/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.25/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.24/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.25/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.23.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.24.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "checkoutStatusIndexBenchmark": {
-    "tested_source": "f7caf22d6c2abe61805f85af86b883edde46165a",
-    "matched_samples": 4,
-    "git_calls": {
-      "prior": 2,
-      "status": 1
-    },
-    "match": {
-      "same_working_hashes": true,
-      "same_index": true
-    },
-    "median_seconds": {
-      "prior": 0.4486994499893626,
-      "status": 0.21178580001287628
-    },
-    "scope": "Disposable linked worktree with 162 unrelated staged, modified, deleted or untracked paths."
+  "nativeDerivedAssetReplay": {
+    "status": "passed",
+    "report": "Documentation~/Evidence/0.19.25/NativeDerivedAssetReplay.json"
   }
 }
