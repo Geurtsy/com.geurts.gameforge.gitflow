@@ -1,0 +1,21 @@
+{
+  "assemblies": 115,
+  "candidate": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
+  "diagnostic_policy_version": "native-default-diagnostics-v1",
+  "diagnostics": 0,
+  "duration_seconds": 87.41338079998968,
+  "inputs_unchanged": true,
+  "parallel_workers": 8,
+  "policy_copies_unchanged": true,
+  "private_evidence_scope": "Owner-local sibling folder; source/reference inventory and derived binaries are not portable artifacts.",
+  "private_report_sha256": "cf9679a8f8a6ca2cb1458a28ec0c43709c5a5f3ebc7c8e0290a23896aae7d2f8",
+  "qualifier_observation": {
+    "modified_ns": 1796436178152499300,
+    "size": 14963,
+    "unchanged": true
+  },
+  "qualifier_sha256": "9d3e0fa7728de349a9b1681248d6652a54106cd3f80e6e00459ae48ef66b6bd2",
+  "run": "3939146592694cd3900780a8fc88cb90",
+  "status": "passed",
+  "unity": "6000.6.10f1"
+}

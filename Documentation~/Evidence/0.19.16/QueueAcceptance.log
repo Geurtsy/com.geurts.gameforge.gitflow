@@ -1,0 +1,8 @@
+test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge (TestGitFlowQueue.QueueAcceptance.test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge) ... ok
+test_local_sync_reads_head_once_and_rejects_checkout_drift (TestGitFlowQueue.QueueAcceptance.test_local_sync_reads_head_once_and_rejects_checkout_drift) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 56.047s
+
+OK
