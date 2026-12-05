@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.3 — 6 December 2026
+
+- Keep the publisher available when a push error leaves the exact initial claim on the remote or transient reads prevent confirmation. Fence the attempted owner and honor the full observation window with a fresh owner.
+
 ## 0.20.2 — 6 December 2026
 
 - Reserve evidence-cache reads and writes for specialist checks. Mandatory validation still runs on the exact candidate and retains its invocation, artifacts and receipt.
