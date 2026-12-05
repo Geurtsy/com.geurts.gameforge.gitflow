@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.6 — 5 December 2026
+
+- Finish publisher checkout synchronization without a redundant pull when the clean checkout and tracked main already match the freshly verified remote main. A behind checkout or missing tracked ref still uses the guarded fast-forward pull.
+
 ## 0.19.5 — 5 December 2026
 
 - Allow up to 75 seconds for a standalone heartbeat push and reserve its transport and verification time after a slow verified publication.

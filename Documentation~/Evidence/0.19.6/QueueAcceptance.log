@@ -1,0 +1,8 @@
+test_current_publisher_checkout_skips_redundant_pull (TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull) ... ok
+test_published_pull_failure_resumes_without_retest_or_second_version (TestGitFlowQueue.QueueAcceptance.test_published_pull_failure_resumes_without_retest_or_second_version) ... ok
+test_dirty_user_checkout_preserved_and_record_stays_published (TestGitFlowQueue.QueueAcceptance.test_dirty_user_checkout_preserved_and_record_stays_published) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 98.997s
+
+OK

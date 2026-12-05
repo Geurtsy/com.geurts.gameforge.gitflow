@@ -1094,12 +1094,19 @@ def synchronize(root, config, workspace, value):
     main = remote_ref(root, remote, 'refs/heads/main')
     if not ancestor(root, value['main_commit'], main) or not ancestor(root, value['source'], main):
         raise QueueError('Remote main does not contain the recorded exact delivery/source.')
-    clean(workspace)
-    git(workspace, 'pull', '--ff-only', remote, 'main')
+
+    tracking = 'refs/remotes/' + remote + '/main'
+    expected_refs = [f'{main} HEAD', f'{main} {tracking}']
+
+    def update_checkout(checkout):
+        clean(checkout)
+        if git(checkout, 'show-ref', '--head', tracking).splitlines() != expected_refs:
+            git(checkout, 'pull', '--ff-only', remote, 'main')
+
+    update_checkout(workspace)
     original = 'not_on_main'
     if git(root, 'branch', '--show-current') == 'main':
-        clean(root)
-        git(root, 'pull', '--ff-only', remote, 'main')
+        update_checkout(root)
         original = 'passed'
     return dict(publisher='passed', original=original, verified_main=main)
 

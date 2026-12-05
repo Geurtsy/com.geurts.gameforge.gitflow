@@ -600,6 +600,37 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(result['main_commit'], published['main_commit'])
         self.assertEqual(result['diagnostic']['state'], 'resolved')
 
+    def test_current_publisher_checkout_skips_redundant_pull(self):
+        self.source()
+        workspace = self.workspace_root / 'Workspace'
+        real_git = queue.git
+        pulls = []
+
+        def record_pull(root, *arguments, **options):
+            if arguments[0] == 'pull':
+                pulls.append(Path(root))
+            return real_git(root, *arguments, **options)
+
+        with mock.patch.object(queue, 'git', side_effect=record_pull):
+            result = queue.process_once(self.repository)
+            main = result['main_commit']
+            self.assertEqual(result['state'], 'integrated')
+            self.assertEqual(result['pulls'], dict(publisher='passed', original='not_on_main', verified_main=main))
+            self.assertEqual(pulls, [])
+
+            queue.git(self.repository, 'switch', 'main')
+            configuration = queue.configuration(self.repository)
+            self.assertEqual(queue.git(self.repository, 'rev-parse', 'HEAD'), self.base)
+            synced = queue.synchronize(self.repository, configuration, workspace, result)
+            self.assertEqual(synced, dict(publisher='passed', original='passed', verified_main=main))
+            self.assertEqual(pulls, [self.repository])
+            self.assertEqual(queue.git(self.repository, 'rev-parse', 'HEAD'), main)
+
+            queue.git(self.repository, 'update-ref', '-d', 'refs/remotes/origin/main')
+            queue.synchronize(self.repository, configuration, workspace, result)
+            self.assertEqual(pulls, [self.repository, workspace])
+            self.assertEqual(queue.git(workspace, 'rev-parse', 'refs/remotes/origin/main'), main)
+
     def test_dirty_user_checkout_preserved_and_record_stays_published(self):
         value = self.source()
         queue.git(self.repository, 'switch', 'main')
