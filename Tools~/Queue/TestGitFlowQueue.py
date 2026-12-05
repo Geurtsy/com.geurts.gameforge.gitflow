@@ -25,9 +25,10 @@ class UnityQualificationWorkerSelection(unittest.TestCase):
         from GitFlowUnity import qualifier_workers
 
         cases = (
-            ('0.5.0', 16, 8),
-            ('0.6.1', 16, 8),
-            ('0.6.1', 32, 8),
+            ('0.5.0', 16, 12),
+            ('0.6.1', 16, 12),
+            ('0.6.1', 32, 12),
+            ('0.6.1', 15, None),
             ('0.6.1', 12, None),
             ('0.6.1', None, None),
             ('0.4.9', 16, None),

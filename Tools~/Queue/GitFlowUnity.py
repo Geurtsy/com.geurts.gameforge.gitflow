@@ -16,12 +16,12 @@ from GitFlowFolderMetadata import begin_native, finish_native
 
 
 def qualifier_workers(compatibility_version, logical_cpus):
-    """Request eight workers where the installed stable qualifier supports the option."""
+    """Request twelve workers where the installed stable qualifier supports the option."""
     if (logical_cpus or 1) < 16:
         return None
     version = re.fullmatch(r'([0-9]+)\.([0-9]+)\.([0-9]+)', compatibility_version or '')
     if version and tuple(map(int, version.groups())) >= (0, 5, 0):
-        return 8
+        return 12
     return None
 
 

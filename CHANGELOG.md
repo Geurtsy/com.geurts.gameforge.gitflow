@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.34 — 6 December 2026
+
+- Request twelve full compiler qualification workers with stable Compatibility 0.5.0 or later and at least 16 available logical CPUs. All assembly inputs and diagnostic checks are required.
+
 ## 0.19.33 — 6 December 2026
 
 - Allow 75 seconds for the initial lease push. Keep the background publisher polling with a fresh owner after a timed-out claim, and observe the full lease interval when the original claim reached the remote.

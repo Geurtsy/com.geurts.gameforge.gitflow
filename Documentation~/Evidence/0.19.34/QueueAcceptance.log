@@ -1,0 +1,6 @@
+test_worker_request_requires_supported_compatibility_and_available_cpus (TestGitFlowQueue.UnityQualificationWorkerSelection.test_worker_request_requires_supported_compatibility_and_available_cpus) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+OK

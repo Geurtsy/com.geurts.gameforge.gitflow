@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "logical_cpus": 16,
+  "qualifier_sha256": "9d3e0fa7728de349a9b1681248d6652a54106cd3f80e6e00459ae48ef66b6bd2",
+  "worker_order": [
+    8,
+    12,
+    12,
+    8
+  ],
+  "matching_inputs": 7771,
+  "samples": [
+    {
+      "workers": 8,
+      "elapsed_seconds": 56.90603449998889,
+      "inventory_seconds": 4.327559900004417,
+      "compilation_seconds": 52.578474599984474,
+      "assemblies": 119
+    },
+    {
+      "workers": 12,
+      "elapsed_seconds": 52.00548250001157,
+      "inventory_seconds": 4.14420079998672,
+      "compilation_seconds": 47.86128170002485,
+      "assemblies": 119
+    },
+    {
+      "workers": 12,
+      "elapsed_seconds": 53.174442399991676,
+      "inventory_seconds": 4.164787099987734,
+      "compilation_seconds": 49.00965530000394,
+      "assemblies": 119
+    },
+    {
+      "workers": 8,
+      "elapsed_seconds": 54.70802969997749,
+      "inventory_seconds": 4.328797800000757,
+      "compilation_seconds": 50.37923189997673,
+      "assemblies": 119
+    }
+  ],
+  "median_seconds": {
+    "8": 55.80703209998319,
+    "12": 52.58996245000162
+  },
+  "fixture": "Isolated ComeSwimWithMe package-pin fixture",
+  "matching_diagnostic_results": true,
+  "compatibility": "0.6.1"
+}

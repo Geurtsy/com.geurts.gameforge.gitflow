@@ -216,7 +216,7 @@ Publisher ref reads batch missing exact Git objects, check control headers in on
 
 Use the published Compatibility owner for exact dependency preparation and coherent native reference settings. God 0.44.4 requires that independent core; it is not an optional peer brick. The minimum fixture used Compatibility 0.1.1; the selected Unity 6000.6.8f1 fixture uses released Compatibility 0.2.0 and its reviewed profile. Preserve licensed originals and use the owning preparation/adoption workflow. Never patch PackageCache or suppress warnings.
 
-`GitFlowUnity.py compile-project` requires its evidence directory outside the Unity project. It performs a native full script rebuild and scans the complete log, then invokes the installed Compatibility qualifier over every actual source-bearing compiler response with compiler/analyzer default diagnostics. With stable Compatibility 0.5.0 or later and at least 16 available logical CPUs, it requests eight workers and verifies the reported count against the number of responses. Otherwise the installed qualifier selects the count. Private response copies restore default diagnostics while preserving the compiler inputs. The shared deadline includes both stages.
+`GitFlowUnity.py compile-project` requires its evidence directory outside the Unity project. It performs a native full script rebuild and scans the complete log, then invokes the installed Compatibility qualifier over every actual source-bearing compiler response with compiler/analyzer default diagnostics. With stable Compatibility 0.5.0 or later and at least 16 available logical CPUs, it requests twelve workers and verifies the reported count against the number of responses. Otherwise the installed qualifier selects the count. Private response copies restore default diagnostics while preserving the compiler inputs. The shared deadline includes both stages.
 
 The gate emits flat portable `result.json` and `compiler-qualification.json` with run/candidate identities and hashes. Full input inventories, copied responses and derived assemblies remain in a private sibling `<evidence>.compiler-private` directory; its launcher log is private too. Retain those owner-local records and publish only safe summaries. Any diagnostics, ignored immutable code assets, incomplete inputs or changed native/private-policy inputs fail the gate. No success receipt is written after failure.
 
@@ -290,7 +290,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.33",
+  "packageVersion": "0.19.34",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
