@@ -1024,6 +1024,43 @@ class QueueAcceptance(unittest.TestCase):
         self.assertNotIn('Assets/Plugins/vendor.dll', plan['paths'])
         self.assertIn('Assets/Plugins/vendor.dll', plan['excluded'])
 
+    def test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication(self):
+        requested = self.source()
+        main_ref = 'refs/heads/main'
+        newer = queue.git(self.repository, 'commit-tree', self.base + '^{tree}', '-p', self.base, '-m', 'New remote main')
+        queue.git(self.repository, 'push', 'origin', newer + ':' + main_ref)
+        calls = []
+        original = queue.process_run
+
+        def trace(arguments, **options):
+            if arguments[0] == 'git':
+                calls.append(tuple(arguments[1:]))
+            return original(arguments, **options)
+
+        with mock.patch.object(queue, 'process_run', side_effect=trace):
+            result = queue.process_once(self.repository, observe_idle_main=True)
+        claim = next(index for index, command in enumerate(calls)
+                     if command[:2] == ('push', 'origin') and command[-1].endswith(':' + queue.LOCK))
+        reads = [command for command in calls[:claim] if command[0] == 'ls-remote']
+        self.assertEqual(reads, [('ls-remote', '--refs', 'origin', queue.PREFIX + '*', main_ref),
+                                 ('ls-remote', 'origin', queue.LOCK, main_ref)])
+        self.assertIn(('ls-remote', '--refs', 'origin', main_ref), calls[claim + 1:])
+        self.assertEqual(result['id'], requested['id'])
+        self.assertEqual(result['state'], 'integrated')
+        self.assertEqual(result['receipt']['base_main'], newer)
+        self.assertTrue(queue.ancestor(self.repository, newer, result['main_commit']))
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', main_ref), result['main_commit'])
+
+    def test_processor_cannot_claim_a_lease_without_advertised_main(self):
+        requested = self.source()
+        queue.git(self.remote, 'update-ref', '-d', 'refs/heads/main')
+        with self.assertRaisesRegex(queue.leases.LeaseError, 'Remote main is missing'):
+            queue.process_once(self.repository, observe_idle_main=True)
+        self.assertIsNone(queue.remote_ref(self.repository, 'origin', queue.LOCK))
+        item, = queue.entries(self.repository, 'origin')
+        self.assertEqual(item[2]['id'], requested['id'])
+        self.assertEqual(item[2]['state'], 'queued')
+
     def test_main_cannot_publish_while_gate_runs_or_overwrite_new_main(self):
         self.source()
         execute = queue.execute_gate

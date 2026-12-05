@@ -1261,10 +1261,14 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         if expected_request and expected_request != previous:
             raise QueueError('Request changed or is not the oldest blocked request. Review it again.')
         lease = leases.Lease(sys.modules[__name__], root, remote)
-        # Only our remote tracking main is updated; all observation fetches leave FETCH_HEAD alone.
-        main = remote_ref(root, remote, 'refs/heads/main')
-        git(root, 'update-ref', 'refs/remotes/' + remote + '/main', main)
-        lease.acquire()
+        lease.acquire(observe_main=True)
+        main = lease.base_main
+        try:
+            # Only our remote tracking main is updated; observation fetches leave FETCH_HEAD alone.
+            git(root, 'update-ref', 'refs/remotes/' + remote + '/main', main)
+        except Exception:
+            lease.close()
+            raise
         lease.start()
         if priority_control is not None:
             try:

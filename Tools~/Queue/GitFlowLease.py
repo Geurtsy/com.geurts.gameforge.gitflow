@@ -80,22 +80,37 @@ def require_commit(read, remote, oid):
 
 def snapshot(q, repo, remote):
     """Observe the remote ref afresh and reuse only its exact immutable commit."""
+    oid, value, _ = _snapshot(q, repo, remote)
+    return oid, value
+
+
+def _snapshot(q, repo, remote, *, observe_main=False):
     def read(*arguments):
         return transport(q, repo, *arguments, timeout=COORDINATION_TIMEOUT)
 
-    rows = read("ls-remote", remote, q.LOCK).splitlines()
-    if not rows:
-        return None, None
-    parts = rows[0].split()
-    if len(rows) != 1 or len(parts) != 2 or parts[1] != q.LOCK or not re.fullmatch(r"[0-9a-f]{40}", parts[0]):
-        raise LeaseError("Invalid remote lease object identity")
-    oid = parts[0]
+    main_ref = "refs/heads/main"
+    refs = (q.LOCK, main_ref) if observe_main else (q.LOCK,)
+    advertised = {}
+    for row in read("ls-remote", remote, *refs).splitlines():
+        fields = row.split()
+        if len(fields) != 2:
+            raise LeaseError("Invalid remote lease ref advertisement")
+        identity, reference = fields
+        if reference not in refs or reference in advertised or not re.fullmatch(r"[0-9a-f]{40}", identity):
+            raise LeaseError("Invalid or duplicate remote lease ref identity")
+        advertised[reference] = identity
+    main = advertised.get(main_ref)
+    if observe_main and main is None:
+        raise LeaseError("Remote main is missing from the lease observation")
+    oid = advertised.get(q.LOCK)
+    if not oid:
+        return None, None, main
     require_commit(read, remote, oid)
     try:
         value = json.loads(read("show", oid + ":" + q.REQUEST))
     except (ValueError, Rejected) as error:
         raise LeaseError("Unreadable lock metadata; preserve it for operator review") from error
-    return oid, value
+    return oid, value, main
 
 
 def validate(value):
@@ -250,6 +265,7 @@ class Lease:
         self.identity = (q.git(repo, "remote", "get-url", remote), q.LOCK)
         self.owner = uuid.uuid4().hex
         self.oid, self.deadline, self.failure, self.closed = None, 0, None, False
+        self.base_main = None
         self.next_heartbeat = 0
         self.attempted_oid, self.verification = None, None
         self.last_operation = None
@@ -290,12 +306,12 @@ class Lease:
         heartbeat_reserve = HEARTBEAT_PUSH_TIMEOUT + VERIFICATION_BUDGET + COORDINATION_TIMEOUT
         self.next_heartbeat = min(self.clock() + HEARTBEAT, self.deadline - heartbeat_reserve)
 
-    def acquire(self):
+    def acquire(self, *, observe_main=False):
         with self.mutex:
             if self.oid or self.failure or self.closed:
                 raise LeaseError("A lease instance cannot reacquire after ownership or failure")
             try:
-                oid, value = snapshot(self.q, self.repo, self.remote)
+                oid, value, main = _snapshot(self.q, self.repo, self.remote, observe_main=observe_main)
                 if oid:
                     validate(value)
                     if value["state"] == "owned":
@@ -306,7 +322,9 @@ class Lease:
                             raise Contended("Lease is owned; observing its unchanged object for automatic recovery")
                         if now - prior[1] < value["lease_seconds"]:
                             raise Contended("Lease observation window has not expired")
-                parent = oid or self.q.git(self.repo, "rev-parse", self.remote + "/main")
+                if main:
+                    self.q.commit_objects(self.repo, self.remote, [main])
+                parent = oid or main or self.q.git(self.repo, "rev-parse", self.remote + "/main")
                 dispatch = self.clock()
                 child = self.q.object_commit(self.repo, parent, self.metadata("owned", "claim"), "Integration lease claim")
                 self.attempted_oid = child
@@ -320,6 +338,7 @@ class Lease:
                     raise
                 self.verification = verify_child(self.q, self.repo, self.remote, child, expected_owner=self.owner)
                 self.record_verified_renewal(child, dispatch)
+                self.base_main = main
                 OBSERVED.pop(self.identity, None)
                 return self
             except Contended:

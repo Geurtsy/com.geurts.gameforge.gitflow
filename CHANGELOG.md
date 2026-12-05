@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.18 — 5 December 2026
+
+- Read remote main and the current lease in one advertisement before claiming a request. Still verify the exact lease claim and recheck remote main after validation before publication.
+
 ## 0.19.17 — 5 December 2026
 
 - Reuse the locked common Git directory for configuration, guard checks and status writes within a processor pass. Fence the lease if the controller Git directory changes before publishing a new main.

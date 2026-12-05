@@ -48,7 +48,7 @@ jobs:
       - name: Validate exact lease objects and fresh remote refs
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_missing_exact_commit_fetch_recovers_read_only TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_index_stops_automatic_continuation_and_preserves_source
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication TestGitFlowQueue.QueueAcceptance.test_processor_cannot_claim_a_lease_without_advertised_main TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_local_commit_keeps_fresh_ref_verification_when_fetch_is_unavailable TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_missing_exact_commit_fetch_recovers_read_only TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_index_stops_automatic_continuation_and_preserves_source
       - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh
