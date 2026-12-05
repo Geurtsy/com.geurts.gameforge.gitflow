@@ -1,0 +1,8 @@
+test_worker_request_requires_supported_compatibility_and_available_cpus (TestGitFlowQueue.UnityQualificationWorkerSelection.test_worker_request_requires_supported_compatibility_and_available_cpus) ... ok
+test_local_sync_reads_head_once_and_rejects_checkout_drift (TestGitFlowQueue.QueueAcceptance.test_local_sync_reads_head_once_and_rejects_checkout_drift) ... ok
+test_current_publisher_checkout_skips_redundant_pull (TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 33.989s
+
+OK
