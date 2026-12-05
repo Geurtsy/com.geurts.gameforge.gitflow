@@ -19,13 +19,14 @@ def selected_worktree(queue, root, config, path):
 
 
 def head(queue, target):
-    if queue.git(target, 'branch', '--show-current') != 'main':
+    fields = queue.git(target, 'rev-parse', '--absolute-git-dir', 'HEAD', '--symbolic-full-name', 'HEAD').rsplit('\n', 2)
+    if len(fields) != 3 or fields[2] != 'refs/heads/main':
         raise queue.QueueError('The selected worktree is no longer on main.')
-    git_dir = Path(queue.git(target, 'rev-parse', '--absolute-git-dir'))
+    git_dir = Path(fields[0])
     for name in ('MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-apply', 'rebase-merge', 'sequencer', 'BISECT_START'):
         if (git_dir / name).exists():
             raise queue.QueueError('Finish the existing Git operation before synchronizing local main.')
-    return queue.git(target, 'rev-parse', 'HEAD')
+    return fields[1]
 
 
 def snapshot(queue, target):

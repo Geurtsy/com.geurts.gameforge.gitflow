@@ -96,6 +96,29 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertEqual(cache.read_bytes(), b'ignored bytes')
 
+    def test_local_sync_reads_head_once_and_rejects_checkout_drift(self):
+        from GitFlowCheckoutSync import head
+
+        queue.git(self.repository, 'switch', '-c', 'sync-worker')
+        local = self.root / 'Local head'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            self.assertEqual(head(queue, local), self.base)
+            self.assertEqual(calls.call_count, 1)
+
+        queue.git(local, 'switch', '-c', 'other')
+        with self.assertRaisesRegex(queue.QueueError, 'no longer on main'):
+            head(queue, local)
+        queue.git(local, 'switch', '--detach', self.base)
+        with self.assertRaisesRegex(queue.QueueError, 'no longer on main'):
+            head(queue, local)
+
+        queue.git(local, 'switch', 'main')
+        git_dir = Path(queue.git(local, 'rev-parse', '--absolute-git-dir'))
+        (git_dir / 'MERGE_HEAD').write_text(self.base + '\n', encoding='ascii')
+        with self.assertRaisesRegex(queue.QueueError, 'existing Git operation'):
+            head(queue, local)
+
     def test_selected_sync_blocks_overlap_and_unreceipted_remote_main(self):
         from GitFlowCheckoutSync import sync
 

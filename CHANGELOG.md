@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.8 — 5 December 2026
+
+- Read the local main ref, commit and Git directory in one Git invocation for each checkout synchronization check.
+- Document the independently owned first-install steps for a new Unity project before publisher setup.
+
 ## 0.19.7 — 5 December 2026
 
 - Read remote main and the recent integrated request in one advertisement before updating the selected local main checkout. Locate the newer receipt when remote main has advanced.
