@@ -97,11 +97,11 @@ def fast_forward(queue, target, before, accepted):
     return len(initial[1])
 
 
-def sync(queue, root, config, target, recent=None):
+def sync(queue, root, config, target, recent=None, *, idle_main=None):
     """Record a local result without changing the request, its gates or the owner's lease."""
     control = queue.common(root) / 'gameforge_queue'
     with queue.exclusive(control / 'checkout_sync.lock'):
-        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json')
+        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json', idle_main)
 
 
 def observe_remote_main(queue, root, remote, recent):
@@ -130,7 +130,7 @@ def observe_remote_main(queue, root, remote, recent):
     return main, advertised
 
 
-def sync_locked(queue, root, config, target, recent, record):
+def sync_locked(queue, root, config, target, recent, record, idle_main=None):
     previous = queue.read_json(record) if record.is_file() else None
     result = dict(schema=queue.SCHEMA, checkout=str(target), state='blocked')
     try:
@@ -138,7 +138,11 @@ def sync_locked(queue, root, config, target, recent, record):
         before = head(queue, target)
         result['before'] = before
         remote = config['remote']
-        main, advertised = observe_remote_main(queue, root, remote, recent)
+        # The idle observation confirms an already-current checkout. An update uses fresh remote reads.
+        if idle_main == (remote, before):
+            main, advertised = before, None
+        else:
+            main, advertised = observe_remote_main(queue, root, remote, recent)
         result['main'] = main
         if not main:
             raise queue.QueueError('The configured remote did not advertise main.')

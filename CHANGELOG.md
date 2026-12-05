@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.11 — 5 December 2026
+
+- Use one remote ref advertisement per idle poll to check for pending work and confirm an already-current local main checkout. Fetch fresh remote main and verify the exact integrated receipt whenever an update is needed.
+
 ## 0.19.10 — 5 December 2026
 
 - Request eight compiler qualification workers on hosts with at least 16 available logical CPUs when stable Compatibility 0.5.0 or later is installed. Verify the actual worker count in the full qualification evidence.

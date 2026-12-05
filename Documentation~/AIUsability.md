@@ -138,7 +138,7 @@ The guard requires the corresponding GitFlow receipt and lease successor when a 
 
 Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operator --expected-configuration <identity>` command. Use a separate linked worktree as the controller, with the local game worktree on main. The target must belong to the same Git repository and lie outside the owned publisher workspace. Set this option only when the user authorized local synchronization.
 
-GitFlow checks the target at service startup, after successful publication and while idle. Each local HEAD check reads the exact ref, commit and Git directory together and rejects active Git operations. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. When following a new delivery, GitFlow reads remote main and the recent request ref together. If main has advanced, it locates the integrated receipt for the advertised tip. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work. Each preservation scan uses the no-follow path check to classify regular files and records their exact byte hashes and index entries. For 128 or more changed paths, up to four workers collect the complete byte hashes before the comparison. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
+GitFlow checks the target at service startup, after successful publication and while idle. During an idle poll, a single advertisement of queue refs and remote main can confirm an already-current local checkout. A checkout that needs an update receives a fresh main and receipt check. Each local HEAD check reads the exact ref, commit and Git directory together and rejects active Git operations. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. When following a new delivery, GitFlow reads remote main and the recent request ref together. If main has advanced, it locates the integrated receipt for the advertised tip. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work. Each preservation scan uses the no-follow path check to classify regular files and records their exact byte hashes and index entries. For 128 or more changed paths, up to four workers collect the complete byte hashes before the comparison. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
 
 If release of the lease fails after an integrated receipt is verified, the publisher attempts the same guarded local fast-forward for that delivery. It records the request and candidate in the stopped publisher diagnostic and stops shared writes for ownership reconciliation.
 
@@ -254,7 +254,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.10",
+  "packageVersion": "0.19.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

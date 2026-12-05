@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.10",
+  "packageVersion": "0.19.11",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T02:41:09.175554+00:00",
-  "documentationAuthorityCommit": "13c36d019f352f77cb97b42556cdfb40acfc786a",
+  "recordedUtc": "2026-12-05T03:12:31.557816+00:00",
+  "documentationAuthorityCommit": "e640bda48817a63e312484618845354386ba6f17",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
+  "testedSourceCommit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.10",
+      "version": "0.19.11",
       "source": "git",
-      "commit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#38490667e944e6ee8ecd7e9e713c71873bc6dca5"
+      "commit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,55 +148,52 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.10/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.11/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.10/QueueAcceptance.log",
-    "testedSourceCommit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
-    "scope": "Verified worker selection boundaries for the installed qualifier and available CPU count, guarded local HEAD checks and the current publisher synchronization fast path."
+    "report": "Documentation~/Evidence/0.19.11/QueueAcceptance.log",
+    "testedSourceCommit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
+    "scope": "Verified the single idle ref advertisement for a current local main, fresh authenticated main and receipt checks before an update, overlap and unreceipted-main rejection, and tracking of a later delivery."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.10/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.11/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.10/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.11/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.10/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.11/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.9.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.10.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "compilerWorkerBenchmark": {
-    "package": "6b6d66a786b30d803c4e1782e2a3ce201711695d",
-    "platform": "Windows",
-    "logical_cpus": 16,
-    "assemblies": 115,
-    "identical_inputs_and_compiler_commands": true,
-    "zero_diagnostics": true,
-    "process_priority": "BelowNormal",
-    "samples_seconds": {
-      "4": [
-        73.651,
-        120.113
+  "idleRemoteObservationBenchmark": {
+    "refs": 274,
+    "matched_samples": 3,
+    "samples_ms": {
+      "separate": [
+        4453.3,
+        7166.7,
+        6476.2
       ],
-      "8": [
-        60.754,
-        73.373
+      "combined": [
+        2163.7,
+        2067.7,
+        3103.2
       ]
     },
-    "median_seconds": {
-      "4": 96.882,
-      "8": 67.064
+    "medians_ms": {
+      "separate": 6476.2,
+      "combined": 2163.7
     },
-    "scope": "Four whole-closure replays on one 16-logical-CPU Windows host with background load, using a below-normal-priority disposable qualifier."
+    "scope": "Three alternating matched observations against the live authenticated remote. Samples contain equal remote main and queue ref sets. Durations measure network commands on this host in milliseconds."
   }
 }

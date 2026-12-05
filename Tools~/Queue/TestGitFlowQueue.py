@@ -142,6 +142,53 @@ class QueueAcceptance(unittest.TestCase):
         with self.assertRaisesRegex(queue.QueueError, 'existing Git operation'):
             head(queue, local)
 
+    def test_idle_consumer_batches_refs_and_rechecks_before_updates(self):
+        queue.git(self.repository, 'switch', '-c', 'idle-worker')
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        config = queue.configuration(self.repository)
+        control = queue.common(self.repository) / 'gameforge_queue'
+        process = queue.process_once
+        real_git = queue.git
+        advertisements = []
+        combined = (queue.PREFIX + '*', 'refs/heads/main')
+
+        def record_refs(root, *arguments, **options):
+            if arguments[0] == 'ls-remote':
+                advertisements.append(arguments[3:])
+            return real_git(root, *arguments, **options)
+
+        def run_service(prepare_delivery):
+            def process_and_stop(root, **options):
+                if prepare_delivery:
+                    accepted = process(root)
+                    self.assertEqual(accepted['state'], 'integrated')
+                    self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+                    advertisements.clear()
+                result = process(root, **options)
+                expected = accepted['main_commit'] if prepare_delivery else self.base
+                self.assertEqual(result, {'state': 'idle', 'observed_main': ('origin', expected)})
+                queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA))
+                return result
+
+            with mock.patch.object(queue, 'git', side_effect=record_refs):
+                with mock.patch.object(queue, 'process_once', side_effect=process_and_stop):
+                    queue.serve(self.repository, queue.digest(config), local)
+            return queue.read_json(control / 'checkout_sync.json')
+
+        self.assertEqual(run_service(False)['state'], 'current')
+        self.assertEqual(advertisements, [('refs/heads/main',), combined])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+
+        request = self.source()
+        queue.resume_service(self.repository, queue.digest(config))
+        advertisements.clear()
+        synchronized = run_service(True)
+        self.assertEqual(advertisements, [combined, ('refs/heads/main',), (queue.PREFIX + '*',)])
+        self.assertEqual(synchronized['state'], 'synchronized')
+        self.assertEqual(synchronized['request'], request['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), synchronized['main'])
+
     def test_selected_sync_blocks_overlap_and_unreceipted_remote_main(self):
         from GitFlowCheckoutSync import sync
 
