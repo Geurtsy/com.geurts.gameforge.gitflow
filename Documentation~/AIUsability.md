@@ -32,6 +32,8 @@ Install the complete published runner/native family, then use the stopped-owner 
 
 The publisher can retain published scene fields and apply one incoming texture reference with a matching Vector2 cursor hotspot. A simultaneous conflict in one first-party script can be recovered when its conflicting incoming hunk consists only of the matching serialized field declarations. The publisher keeps the exact source ancestry, verifies both fields in the reopened Unity scene and checks that no additional scene bytes changed. Unproven or competing edits remain actionable. The final configured checks run for the resulting merge.
 
+The native Editor also handles the retirement of one adjacent cursor reference and its Vector2 hotspot when the submitted scene exclusively removes those two unchanged fields. The compiled component must lack both fields. The publisher verifies the exact scene after saving and reopening it, including adjacent additions from the published side. The receipt binds the compiled authoring tree through validation and later recovery. Source conflicts and competing changes remain available for operator recovery.
+
 ## Derived integer asset conflicts
 
 Publish the project-owned registration at ProjectSettings/GitFlowDerivedIntegerAssets.json in the Unity root after upgrading the configured publisher. A submitted change cannot enable native authoring or change an existing registration during the same conflict. Each entry selects a first-party .asset, one integer field in a uniquely keyed array row, an assembly and an integer const field, and an inclusive value range.
@@ -282,7 +284,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.25",
+  "packageVersion": "0.19.26",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

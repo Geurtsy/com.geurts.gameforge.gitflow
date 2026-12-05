@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.25",
+  "packageVersion": "0.19.26",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T09:47:55.211965+00:00",
-  "documentationAuthorityCommit": "c72a3012e39cacb10179f5e91c599640bbeb3919",
+  "recordedUtc": "2026-12-05T10:17:20.250574+00:00",
+  "documentationAuthorityCommit": "94b12b3a31974be3755ee6f429346a93f5a32285",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "b61e4fda60500c67450d6881894d3d476a3306a1",
+  "testedSourceCommit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.25",
+      "version": "0.19.26",
       "source": "git",
-      "commit": "b61e4fda60500c67450d6881894d3d476a3306a1",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#b61e4fda60500c67450d6881894d3d476a3306a1"
+      "commit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,35 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.25/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.26/Native.xml",
   "queueAcceptance": {
-    "passed": 6,
+    "passed": 7,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.25/QueueAcceptance.log",
-    "testedSourceCommit": "b61e4fda60500c67450d6881894d3d476a3306a1",
-    "scope": "Verified exact scalar conflict shape, real Git asset-only publication without a model, reviewed mixed source and asset repair, source-tree drift refusal, and independent native scene recovery regressions."
+    "report": "Documentation~/Evidence/0.19.26/QueueAcceptance.log",
+    "testedSourceCommit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
+    "scope": "Verified retirement of the cursor field pair while retaining adjacent scene data, refusal of unsupported scene edits, native additive recovery regressions, and unchanged derived asset recovery and proof checks."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.25/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.26/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.25/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.26/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.25/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.26/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.24.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.25.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "nativeDerivedAssetReplay": {
+  "nativeSceneRemovalReplay": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.25/NativeDerivedAssetReplay.json"
+    "report": "Documentation~/Evidence/0.19.26/NativeSceneRemovalReplay.json"
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.26 — 5 December 2026
+
+- Recover removal of retired cursor fields through the owner Editor when the incoming scene deletes only the proven pair. Preserve adjacent published changes and require the unchanged gates.
+
 ## 0.19.25 — 5 December 2026
 
 - Recover registered single-integer ScriptableObject merge conflicts using the configured publisher Editor and a compiled source constant. Review accompanying source fixes before native authoring and retain exact save evidence through the required gates.

@@ -1,4 +1,5 @@
-"""Resolve proven additive Unity scene references through native serialization."""
+"""Resolve proven Unity scene reference changes through native serialization."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -33,6 +34,7 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
         {
             public string scene = "", component = "", field = "", guid = "", fileid = "", token = "", hotspotField = "";
             public int hotspotX = 0, hotspotY = 0;
+            public bool removeFields = false;
         }
         public static void Save()
         {
@@ -44,8 +46,18 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
                 if (index < 0 || index + 1 >= args.Length) throw new InvalidOperationException("Missing exact recovery input.");
                 var input = new Request();
                 EditorJsonUtility.FromJsonOverwrite(File.ReadAllText(args[index + 1]), input);
-                long fileId = long.Parse(input.fileid, CultureInfo.InvariantCulture);
                 ulong component = unchecked((ulong)long.Parse(input.component, CultureInfo.InvariantCulture));
+                if (input.removeFields)
+                {
+                    var removal = EditorSceneManager.OpenScene(input.scene, OpenSceneMode.Single);
+                    VerifyRemoved(Find(removal, component), input);
+                    removal = SaveAndReopen(removal, input.scene);
+                    VerifyRemoved(Find(removal, component), input);
+                    Debug.Log("GITFLOW_NATIVE_SCENE_RECOVERY_PASS:" + input.token);
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                long fileId = long.Parse(input.fileid, CultureInfo.InvariantCulture);
                 var assetPath = AssetDatabase.GUIDToAssetPath(input.guid);
                 if (!assetPath.StartsWith("Assets/", StringComparison.Ordinal))
                     throw new InvalidOperationException("Artwork must be an existing project asset.");
@@ -71,9 +83,7 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
                 property.objectReferenceValue = asset;
                 if (!obj.ApplyModifiedProperties() || property.objectReferenceValue != asset)
                     throw new InvalidOperationException("Unity refused the exact typed reference.");
-                EditorSceneManager.MarkSceneDirty(scene);
-                if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Unity could not save the scene.");
-                scene = EditorSceneManager.OpenScene(input.scene, OpenSceneMode.Single);
+                scene = SaveAndReopen(scene, input.scene);
                 var reopened = new SerializedObject(Find(scene, component));
                 if (reopened.FindProperty(input.field).objectReferenceValue != asset ||
                     (!string.IsNullOrEmpty(input.hotspotField) &&
@@ -83,6 +93,21 @@ namespace Geurts.GameForge.GitFlow.NativeRecovery
                 EditorApplication.Exit(0);
             }
             catch (Exception error) { Debug.LogException(error); EditorApplication.Exit(1); }
+        }
+
+        private static Scene SaveAndReopen(Scene scene, string path)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unity could not save the scene.");
+            return EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+        }
+
+        private static void VerifyRemoved(MonoBehaviour component, Request input)
+        {
+            var serialized = new SerializedObject(component);
+            if (serialized.FindProperty(input.field) != null || serialized.FindProperty(input.hotspotField) != null)
+                throw new InvalidOperationException("The compiled component still owns one of the retired serialized fields.");
         }
 
         private static MonoBehaviour Find(Scene scene, ulong id) => scene.GetRootGameObjects()
@@ -148,6 +173,43 @@ def plan(base, ours, theirs, conflict, additions):
     if hotspot:
         request.update(hotspotField=hotspot['name'].decode(), hotspotX=int(hotspot['x']), hotspotY=int(hotspot['y']))
     return request, prefix + match['ours'] + match['theirs'] + suffix
+
+
+def plan_removed_cursor_fields(base, ours, theirs, conflict, changes):
+    """Prove that the incoming scene exclusively removes one adjacent cursor field pair."""
+    if len(changes) != 2 or any(not row.startswith(b'-') for row in changes):
+        return None
+    reference = REFERENCE.fullmatch(changes[0][1:])
+    hotspot = HOTSPOT.fullmatch(changes[1][1:])
+    if not reference or not hotspot or hotspot['name'] != reference['field'] + b'Hotspot':
+        return None
+    base, ours, theirs, conflict = map(normalized, (base, ours, theirs, conflict))
+    removed = b''.join(row[1:] + b'\n' for row in changes)
+    if base.count(removed) != 1 or base.replace(removed, b'', 1) != theirs or ours.count(removed) != 1:
+        return None
+    blocks = list(BLOCK.finditer(conflict))
+    if len(blocks) != 1 or len(CONFLICT.findall(conflict)) not in (3, 4):
+        return None
+    match, = blocks
+    prefix, suffix = conflict[:match.start()], conflict[match.end():]
+    if prefix + match['ours'] + suffix != ours or match['ours'].count(removed) != 1 or match['theirs']:
+        return None
+    preceding = list(COMPONENT.finditer(prefix))
+    if not preceding or b'\n--- !u!' in prefix[preceding[-1].end():]:
+        return None
+    component = preceding[-1][1]
+    ancestor, current, incoming = [unique_component(tree, component) for tree in (base, ours, theirs)]
+    if not all((ancestor, current, incoming)) or ancestor.count(removed) != 1 or current.count(removed) != 1:
+        return None
+    fields = (reference['field'], hotspot['name'])
+    for field in fields:
+        start = b'  ' + field + b':'
+        if (sum(row.startswith(start) for row in ancestor.splitlines()) != 1
+                or sum(row.startswith(start) for row in current.splitlines()) != 1
+                or any(row.startswith(start) for row in incoming.splitlines())):
+            return None
+    request = dict(component=component.decode(), field=fields[0].decode(), hotspotField=fields[1].decode(), removeFields=True)
+    return request, ours.replace(removed, b'', 1)
 
 
 def cursor_code_merge(q, workspace, folder, path, request, lease):
@@ -225,8 +287,10 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
     delta = q.run(['git','diff','--no-ext-diff','--no-textconv','--unified=0',hashes[0],hashes[2]],workspace)
     changes = [row for row in delta.splitlines() if row.startswith((b'+',b'-')) and not row.startswith((b'+++',b'---'))]
     planned = plan(*blobs,original,changes)
+    if planned is None and not code_path:
+        planned = plan_removed_cursor_fields(*blobs, original, changes)
     if planned is None:
-        refuse('the conflict is not one unambiguous additive typed reference; the scene was preserved.')
+        refuse('the conflict is outside the proven typed-reference and retired cursor-field scopes; the scene was preserved.')
     request, expected = planned
     project_prefix = '/'.join(parts[:asset])
     code_prefix = (project_prefix + '/' if project_prefix else '') + 'Assets/_Project/'
@@ -343,6 +407,9 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
                  result_sha256=q.file_digest(folder/'native-result.json'),unity=version[1],model_invoked=False)
     if code_path:
         proof.update(code_path=code_path, code_blob=q.git(workspace,'rev-parse',':'+code_path))
+    if request.get('removeFields'):
+        proof['removed_fields_authoring'] = dict(main=session.head, tree=q.git(workspace, 'write-tree'),
+            version_outputs=sorted({policy['version_file'], *policy.get('native_version_outputs', [])}))
     q.durable(folder/'native-proof.json',proof)
     q.git(workspace,'commit','-m','Reconcile queued Unity scene through native serialization')
     q.clean(workspace)
@@ -354,6 +421,10 @@ def verify_scene(q, workspace, proof, candidate):
         raise q.QueueError('The scene no longer matches the native recovery proof.')
     if 'code_path' in proof and q.git(workspace,'rev-parse',candidate+':'+proof['code_path']) != proof.get('code_blob'):
         raise q.QueueError('The cursor script no longer matches the native recovery proof.')
+    if 'removed_fields_authoring' in proof:
+        from GitFlowDerivedAssets import verify_authoring_tree
+        authoring = proof['removed_fields_authoring']
+        verify_authoring_tree(q, workspace, candidate, authoring['main'], authoring['tree'], authoring['version_outputs'])
 
 
 def proof_artifacts(q, proof, read):
@@ -363,4 +434,7 @@ def proof_artifacts(q, proof, read):
         if q.digest(data) != proof[key]:
             raise q.QueueError('A native scene recovery artifact changed.')
         result['scene-recovery-'+name] = data
+    removal = json.loads(result['scene-recovery-native-request.json']).get('removeFields') is True
+    if removal != ('removed_fields_authoring' in proof):
+        raise q.QueueError('A retired scene field proof requires its compiled authoring tree.')
     return result

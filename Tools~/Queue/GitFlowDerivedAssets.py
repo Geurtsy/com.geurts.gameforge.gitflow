@@ -366,24 +366,29 @@ def proof_artifacts(q, proof, read):
     return artifacts
 
 
+def verify_authoring_tree(q, workspace, candidate, main, tree, version_outputs):
+    """Native results that depend on compiled source must retain their exact authoring tree."""
+    if (not all(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40}', value) for value in (main, tree))
+            or not isinstance(version_outputs, list) or not all(isinstance(name, str) for name in version_outputs)
+            or not q.ancestor(workspace, main, candidate)):
+        raise q.QueueError('The native authoring proof does not bind the candidate ancestry.')
+    known_trees = q.git(workspace, 'log', '--format=%T', main + '..' + candidate).splitlines()
+    if tree not in known_trees:
+        raise q.QueueError('The Unity-authored source tree is missing from the candidate history.')
+    changed = q.run(['git', 'diff', '--name-only', '--no-renames', '-z', tree, candidate, '--'], workspace)
+    if set(changed.decode().split('\0')[:-1]) - set(version_outputs):
+        raise q.QueueError('Compiled inputs changed after native authoring.')
+
+
 def verify_asset(q, workspace, proof, candidate, source):
     """Recheck the delivered blob after the independent gates and during receipt recovery."""
     path = proof.get('path')
-    version_outputs = proof.get('version_outputs')
-    identities = (proof.get(key, '') for key in ('main', 'authoring_tree'))
-    if (proof.get('protocol') != 1 or proof.get('source') != source or not all(
-            isinstance(identity, str) and re.fullmatch(r'[0-9a-f]{40}', identity) for identity in identities)
-            or not isinstance(path, str) or not path.endswith('.asset')
-            or not isinstance(version_outputs, list) or not all(isinstance(name, str) for name in version_outputs)
-            or path in version_outputs
-            or not q.ancestor(workspace, proof['main'], candidate) or not q.ancestor(workspace, source, candidate)):
+    if (proof.get('protocol') != 1 or proof.get('source') != source
+            or not isinstance(path, str) or not path.endswith('.asset') or not q.ancestor(workspace, source, candidate)):
         raise q.QueueError('The native derived asset proof does not bind the candidate ancestry.')
-    known_trees = q.git(workspace, 'log', '--format=%T', proof['main'] + '..' + candidate).splitlines()
-    if proof['authoring_tree'] not in known_trees:
-        raise q.QueueError('The Unity-authored source tree is missing from the candidate history.')
-    changed = q.run(['git', 'diff', '--name-only', '--no-renames', '-z', proof['authoring_tree'], candidate, '--'], workspace)
-    if set(changed.decode().split('\0')[:-1]) - set(version_outputs):
-        raise q.QueueError('Compiled inputs changed after the native derived asset was saved.')
+    verify_authoring_tree(q, workspace, candidate, proof.get('main'), proof.get('authoring_tree'), proof.get('version_outputs'))
+    if path in proof['version_outputs']:
+        raise q.QueueError('The native derived asset cannot be an allowed version output.')
     asset = q.run(['git', 'show', candidate + ':' + path], workspace)
     if q.digest(asset) != proof.get('asset'):
         raise q.QueueError('The committed derived asset differs from the licensed native save.')
