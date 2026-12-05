@@ -1112,6 +1112,74 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(item[2]['id'], requested['id'])
         self.assertEqual(item[2]['state'], 'queued')
 
+    def test_gate_and_publication_read_candidate_and_merge_marker_together(self):
+        submitted = self.source()
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            result = queue.process_once(self.repository)
+        read = ('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD')
+        batched = [call for call in calls.call_args_list if call.args[1:] == read]
+        self.assertEqual(len(batched), 2)
+        self.assertTrue(all(call.args[0] == self.workspace_root / 'Workspace' for call in batched))
+        self.assertEqual(result['id'], submitted['id'])
+        self.assertEqual(result['state'], 'integrated')
+        self.assertEqual(result['receipt']['checks'][0]['candidate'], result['main_commit'])
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), result['main_commit'])
+
+    def test_passing_gate_cannot_move_the_clean_candidate_head(self):
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        execute = queue.process_run
+        changed = []
+
+        def change_gate_head(arguments, **options):
+            result = execute(arguments, **options)
+            if len(arguments) > 1 and arguments[1] == 'Gate.py':
+                self.assertEqual(result.returncode, 0)
+                queue.git(workspace, 'commit', '--allow-empty', '-m', 'Unexpected gate commit')
+                changed.append(queue.git(workspace, 'rev-parse', 'HEAD'))
+            return result
+
+        evidence = self.workspace_root / 'GateEvidence'
+        check, = config['policy']['checks']
+        with mock.patch.object(queue, 'process_run', side_effect=change_gate_head):
+            with self.assertRaisesRegex(queue.GateFailure, 'Gate changed candidate HEAD'):
+                queue.execute_gate(workspace, evidence, check, self.base, config['policy_hash'], {}, config['policy'])
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), changed[0])
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+        self.assertEqual(len(list(evidence.glob('*/failure.json'))), 1)
+
+    def test_prepublication_preserves_clean_candidate_head_changed_after_gate(self):
+        submitted = self.source()
+        execute = queue.execute_gate
+        changed = []
+
+        def change_head_after_gate(workspace, *args, **options):
+            result = execute(workspace, *args, **options)
+            queue.git(workspace, 'commit', '--allow-empty', '-m', 'Unexpected post-gate commit')
+            changed.append(queue.git(workspace, 'rev-parse', 'HEAD'))
+            return result
+
+        with mock.patch.object(queue, 'execute_gate', side_effect=change_head_after_gate):
+            with self.assertRaisesRegex(queue.QueueError, 'Candidate changed while validation'):
+                queue.process_once(self.repository)
+        actual, = [value for _, _, value in queue.entries(self.repository, 'origin') if value['id'] == submitted['id']]
+        self.assertEqual(actual['state'], 'validation_failed')
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(queue.git(self.workspace_root / 'Workspace', 'rev-parse', 'HEAD'), changed[0])
+
+    def test_candidate_head_read_preserves_an_unfinished_merge(self):
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        merge_marker = Path(queue.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))
+        original = (self.base + '\n').encode('ascii')
+        merge_marker.write_bytes(original)
+        with self.assertRaisesRegex(queue.QueueError, 'An unresolved merge remains'):
+            queue.clean(workspace, return_head=True)
+        self.assertEqual(merge_marker.read_bytes(), original)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
+
     def test_main_cannot_publish_while_gate_runs_or_overwrite_new_main(self):
         self.source()
         execute = queue.execute_gate

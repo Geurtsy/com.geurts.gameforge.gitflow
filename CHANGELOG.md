@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.20 — 5 December 2026
+
+- Read candidate HEAD and the merge marker location together after executed gates and before publication. Check cleanliness and refuse unfinished merges or changed candidates at both boundaries.
+
 ## 0.19.19 — 5 December 2026
 
 - Reuse a clean publisher workspace already at the verified main commit without another ancestry check or merge. Read worktree identity and the merge marker location together. Retain fast-forward-only preparation and preserve unfinished work.

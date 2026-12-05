@@ -391,13 +391,21 @@ def ancestor(root, before, after):
     return git(root, 'merge-base', before, after) == before
 
 
-def clean(root, *, merge_head=None):
+def clean(root, *, merge_head=None, return_head=False):
+    """Require a clean checkout and optionally return its exact HEAD."""
     if git(root, 'status', '--porcelain', '--untracked-files=all'):
         raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
-    if merge_head is None:
+    commit = None
+    if return_head:
+        fields = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD').splitlines()
+        if len(fields) != 2 or not re.fullmatch(r'[0-9a-f]{40}', fields[1]):
+            raise QueueError('Unable to read the exact candidate HEAD and merge marker.')
+        merge_head, commit = fields
+    elif merge_head is None:
         merge_head = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')
     if Path(merge_head).exists():
         raise QueueError('An unresolved merge remains in the owned workspace.')
+    return commit
 
 
 def entries(root, remote, request_ids=None):
@@ -987,8 +995,7 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
             raise Recovered(metadata_recovery)
         if result_process.returncode:
             raise QueueError('Required gate ' + check['name'] + ' failed with exit ' + str(result_process.returncode) + '; full output retained at ' + str(folder))
-        clean(workspace)
-        if git(workspace, 'rev-parse', 'HEAD') != candidate:
+        if clean(workspace, return_head=True) != candidate:
             raise QueueError('Gate changed candidate HEAD.')
         result = read_json(report)
         if (result.get('run') != identity or result.get('candidate') != candidate or result.get('status') != 'passed'
@@ -1414,8 +1421,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     checkpoint()
                     update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
             stage = 'prepublication_verification'
-            clean(workspace)
-            if git(workspace, 'rev-parse', 'HEAD') != candidate:
+            if clean(workspace, return_head=True) != candidate:
                 raise QueueError('Candidate changed while validation was running.')
             if remote_ref(root, remote, 'refs/heads/main') != main:
                 raise QueueError('Main moved during validation. Candidate/evidence retained; review one explicit continuation.')
