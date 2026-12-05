@@ -52,7 +52,7 @@ jobs:
       - name: Validate native scene and folder metadata recovery
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowSceneRecovery TestGitFlowFolderMetadata
+        run: python -m unittest -v TestGitFlowSceneRecovery TestGitFlowFolderMetadata TestGitFlowQueue.UnityQualificationWorkerSelection
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh

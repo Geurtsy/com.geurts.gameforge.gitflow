@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.10 — 5 December 2026
+
+- Request eight compiler qualification workers on hosts with at least 16 available logical CPUs when stable Compatibility 0.5.0 or later is installed. Verify the actual worker count in the full qualification evidence.
+
 ## 0.19.9 — 5 December 2026
 
 - Scan large sets of local changes in up to four groups during checkout preservation before and after synchronization.
