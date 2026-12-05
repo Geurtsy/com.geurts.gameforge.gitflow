@@ -1169,10 +1169,15 @@ class QueueAcceptance(unittest.TestCase):
     def test_current_publisher_workspace_is_reused_without_ancestry_or_merge(self):
         config = queue.configuration(self.repository)
         workspace = queue.workspace_for(self.repository, config, self.base)
+        common_dir = queue.common(self.repository)
         with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
-            self.assertEqual(queue.workspace_for(self.repository, config, self.base), workspace)
-        self.assertEqual([call.args[1] for call in calls.call_args_list],
-                         ['rev-parse', 'rev-parse', 'status', 'rev-parse'])
+            self.assertEqual(queue.workspace_for(self.repository, config, self.base, common_dir=common_dir), workspace)
+        self.assertEqual(calls.call_args_list, [
+            mock.call(workspace, 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-path', 'MERGE_HEAD'),
+            mock.call(workspace, 'status', '--porcelain=v2', '-z', '--branch', '--no-ahead-behind', '--untracked-files=all'),
+        ])
+        with self.assertRaisesRegex(queue.QueueError, 'Workspace Git identity differs'):
+            queue.workspace_for(self.repository, config, self.base, common_dir=common_dir / 'other')
         self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
 
     def test_publisher_workspace_only_fast_forwards_and_preserves_divergence(self):
@@ -1200,6 +1205,10 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(draft.read_bytes(), b'keep this work')
         draft.unlink()
         merge_head = Path(queue.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))
+        for unbound in ('# branch.oid (initial)\0# branch.head (detached)\0', '# branch.oid ' + self.base):
+            with self.subTest(status=unbound), mock.patch.object(queue, 'git', return_value=unbound):
+                with self.assertRaisesRegex(queue.QueueError, 'Unable to read the exact publisher workspace HEAD'):
+                    queue.clean(workspace, merge_head=merge_head, return_head=True)
         contents = (self.base + '\n').encode('ascii')
         merge_head.write_bytes(contents)
         with self.assertRaisesRegex(queue.QueueError, 'unresolved merge'):

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.28 — 5 December 2026
+
+- Reuse the locked common Git directory and read the clean workspace status and exact HEAD together before reusing the publisher worktree.
+
 ## 0.19.27 — 5 December 2026
 
 - Batch native recovery proof files with the portable receipt and gate evidence during published receipt verification.

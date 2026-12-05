@@ -394,16 +394,26 @@ def ancestor(root, before, after):
 
 def clean(root, *, merge_head=None, return_head=False):
     """Require a clean checkout and optionally return its exact HEAD."""
-    if git(root, 'status', '--porcelain', '--untracked-files=all'):
-        raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
     commit = None
-    if return_head:
-        fields = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD').splitlines()
-        if len(fields) != 2 or not re.fullmatch(r'[0-9a-f]{40}', fields[1]):
-            raise QueueError('Unable to read the exact candidate HEAD and merge marker.')
-        merge_head, commit = fields
-    elif merge_head is None:
-        merge_head = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')
+    if return_head and merge_head is not None:
+        records = git(root, 'status', '--porcelain=v2', '-z', '--branch', '--no-ahead-behind',
+                      '--untracked-files=all').split('\0')
+        if any(record and not record.startswith('# ') for record in records):
+            raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
+        identities = [record.removeprefix('# branch.oid ') for record in records if record.startswith('# branch.oid ')]
+        if records[-1] or len(identities) != 1 or not re.fullmatch(r'[0-9a-f]{40}', identities[0]):
+            raise QueueError('Unable to read the exact publisher workspace HEAD from Git status.')
+        commit = identities[0]
+    else:
+        if git(root, 'status', '--porcelain', '--untracked-files=all'):
+            raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
+        if return_head:
+            fields = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD').splitlines()
+            if len(fields) != 2 or not re.fullmatch(r'[0-9a-f]{40}', fields[1]):
+                raise QueueError('Unable to read the exact candidate HEAD and merge marker.')
+            merge_head, commit = fields
+        elif merge_head is None:
+            merge_head = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')
     if Path(merge_head).exists():
         raise QueueError('An unresolved merge remains in the owned workspace.')
     return commit
@@ -1171,17 +1181,18 @@ def verify_published_evidence(root, identity, value):
         raise QueueError('Unexpected portable evidence data.')
 
 
-def workspace_for(root, config, main):
+def workspace_for(root, config, main, *, common_dir=None):
     workspace = plain(Path(config['workspace_root']) / 'Workspace')
     if not workspace.exists():
         git(root, 'worktree', 'add', '--detach', str(workspace), main)
         return workspace
     location = git(workspace, 'rev-parse', '--path-format=absolute', '--show-toplevel',
                    '--git-common-dir', '--git-path', 'MERGE_HEAD').splitlines()
-    if len(location) != 3 or plain(location[0]) != workspace or plain(location[1]) != common(root):
+    if common_dir is None:
+        common_dir = common(root)
+    if len(location) != 3 or plain(location[0]) != workspace or plain(location[1]) != common_dir:
         raise QueueError('Workspace Git identity differs from its reserved repository.')
-    clean(workspace, merge_head=location[2])
-    head = git(workspace, 'rev-parse', 'HEAD')
+    head = clean(workspace, merge_head=location[2], return_head=True)
     if head == main:
         return workspace
     if not ancestor(workspace, head, main):
@@ -1360,7 +1371,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 if value['state'] in {'validation_failed', 'blocked'} and value['attempts'] and candidate == value['attempts'][-1].get('candidate'):
                     raise QueueError('Unchanged failed inputs are not retried. Supply a reviewed source correction.')
             else:
-                workspace = workspace_for(root, config, main)
+                workspace = workspace_for(root, config, main, common_dir=common_dir)
             value['state'] = 'preparing'
             previous = publish_record(root, remote, lease, previous, reference, value)
             update_state(root, control_dir=control, state='preparing', request=value['id'])
