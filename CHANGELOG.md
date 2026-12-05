@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.15 — 5 December 2026
+
+- Prepare atomic publications using exact source identities and a single shared-store check for separate checkouts. Keep remote verification and exact cross-store transfers fenced by the lease.
+
 ## 0.19.14 — 5 December 2026
 
 - Batch raw artifact blob writes when creating a queue control commit. Preserve inherited evidence, exact bytes and the existing checkout, index and FETCH_HEAD.

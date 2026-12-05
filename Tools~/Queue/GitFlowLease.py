@@ -414,18 +414,26 @@ class Lease:
                 source, target = spec.split(":", 1)
                 if source.startswith("+") or not target.startswith("refs/heads/") or target == self.q.LOCK:
                     raise LeaseError("Unsafe fenced publication refspec")
-                oid = self.q.git(root, "rev-parse", source)
-                # Independent configured clones may have a different object store.
-                root_common = (Path(root) / self.q.git(root, "rev-parse", "--git-common-dir")).resolve()
-                owner_common = (Path(self.repo) / self.q.git(self.repo, "rev-parse", "--git-common-dir")).resolve()
+                oid = source
+                if not re.fullmatch(r"[0-9a-f]{40}", oid):
+                    oid = self.q.git(root, "rev-parse", "--verify", "--end-of-options", source)
+                    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+                        raise LeaseError("Publication source did not resolve to an exact object identity")
+                updates.append((oid, target))
+
+            # Compare linked or independent checkouts once for this atomic transaction.
+            source_root, owner_root = Path(root).absolute(), Path(self.repo).absolute()
+            if updates and source_root != owner_root:
+                root_common = (source_root / self.q.git(source_root, "rev-parse", "--git-common-dir")).resolve()
+                owner_common = (owner_root / self.q.git(owner_root, "rev-parse", "--git-common-dir")).resolve()
                 if root_common != owner_common:
                     reserve = TRANSPORT_TIMEOUT + COORDINATION_TIMEOUT + VERIFICATION_BUDGET
-                    if self.deadline - self.clock() < reserve + COORDINATION_TIMEOUT:
-                        self.advance()
-                    self.guard(write=True, reserve=reserve)
-                    transport(self.q, self.repo, "fetch", "--no-write-fetch-head", str(root), oid)
-                updates.append(oid + ":" + target)
-            return self.advance(operation="publish", updates=updates)
+                    for oid, _ in updates:
+                        if self.deadline - self.clock() < reserve + COORDINATION_TIMEOUT:
+                            self.advance()
+                        self.guard(write=True, reserve=reserve)
+                        transport(self.q, self.repo, "fetch", "--no-write-fetch-head", str(source_root), oid)
+            return self.advance(operation="publish", updates=[oid + ":" + target for oid, target in updates])
 
     def start(self):
         def beat():
