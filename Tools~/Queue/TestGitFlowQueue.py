@@ -652,6 +652,32 @@ class QueueAcceptance(unittest.TestCase):
         queue.verify_published_evidence(self.repository, integrated, result)
         self.assertEqual(queue.process_once(self.repository)['state'], 'idle')
 
+    def test_published_evidence_batches_binary_blobs_and_rejects_changes(self):
+        payloads = {'a.bin': b'abc\n\0', 'b.bin': b'x' * 20, 'c.bin': b'c' * 10, 'd.bin': b'd' * 5}
+        check = dict(candidate=self.base, artifacts={name: queue.digest(content) for name, content in payloads.items()})
+        receipt = dict(source=self.base, main_commit=self.base, checks=[check])
+        value = dict(receipt=receipt, source=self.base, main_commit=self.base)
+        files = {'0-' + name: content for name, content in payloads.items()}
+        files['receipt.json'] = queue.encoded(receipt).encode()
+
+        def control(artifacts):
+            return queue.object_commit(self.repository, self.base, value, 'Portable evidence fixture', artifacts)
+
+        identity = control(files)
+        with mock.patch.object(queue, 'BLOB_BATCH_BYTES', 16), mock.patch.object(queue, 'run', wraps=queue.run) as reads:
+            queue.verify_published_evidence(self.repository, identity, value)
+        self.assertEqual([call.args[0][1] for call in reads.call_args_list], ['show', 'cat-file', 'cat-file', 'cat-file', 'cat-file'])
+        groups = [[item.split(':', 1)[1] for item in call.kwargs['data'].decode('ascii').splitlines()]
+                  for call in reads.call_args_list[2:]]
+        self.assertEqual(groups, [['0-a.bin'], ['0-b.bin'], ['0-c.bin', '0-d.bin']])
+
+        changed = files | {'0-c.bin': b'replaced'}
+        with self.assertRaisesRegex(queue.QueueError, 'artifact checksum differs'):
+            queue.verify_published_evidence(self.repository, control(changed), value)
+        missing = {name: content for name, content in files.items() if name != '0-b.bin'}
+        with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
+            queue.verify_published_evidence(self.repository, control(missing), value)
+
     def test_guarded_priority_runs_exact_waiting_request_then_restores_fifo(self):
         first = self.source('first.txt', 'first\n')
         queue.git(self.repository, 'switch', 'main')

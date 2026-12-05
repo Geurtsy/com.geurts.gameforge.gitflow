@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.12",
+  "packageVersion": "0.19.13",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T03:43:05.732099+00:00",
-  "documentationAuthorityCommit": "976b4b9b6410e137057345ded410fe7d36f3df69",
+  "recordedUtc": "2026-12-05T04:13:26.098874+00:00",
+  "documentationAuthorityCommit": "723612f7a3c3afcb37a70c18ae22a62a3b9a341c",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
+  "testedSourceCommit": "1c0cb6e3264b5c158f7a311e7e3e7e79d93c2098",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.12",
+      "version": "0.19.13",
       "source": "git",
-      "commit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9"
+      "commit": "1c0cb6e3264b5c158f7a311e7e3e7e79d93c2098",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1c0cb6e3264b5c158f7a311e7e3e7e79d93c2098"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,53 +148,59 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.12/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.13/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.12/QueueAcceptance.log",
-    "testedSourceCommit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
-    "scope": "Verified combined exact readback of the lease child, request and main; refusal to reuse a target from the prior parent observation; and original-deadline fencing after late delivery verification."
+    "report": "Documentation~/Evidence/0.19.13/QueueAcceptance.log",
+    "testedSourceCommit": "1c0cb6e3264b5c158f7a311e7e3e7e79d93c2098",
+    "scope": "Verified binary blob boundaries and a large single blob, missing and changed artifacts, truthful documentation-only recovery, and preflight before multi-batch queue request reads."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.12/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.13/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.12/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.13/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.12/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.13/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.11.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.12.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "atomicRefReadbackBenchmark": {
+  "publishedEvidenceReadBenchmark": {
     "matched_samples": 4,
+    "artifacts": 26,
+    "receipts": 2,
+    "commands": {
+      "prior": 28,
+      "batched": 6
+    },
     "samples_ms": {
       "prior": [
-        6955.4,
-        6037.5,
-        6180.4,
-        6883.5
+        2891.0,
+        2794.9,
+        3061.0,
+        2888.1
       ],
       "batched": [
-        4339.3,
-        4207.3,
-        4141.1,
-        4693.3
+        606.2,
+        604.2,
+        666.8,
+        694.8
       ]
     },
     "medians_ms": {
-      "prior": 6531.9,
-      "batched": 4273.3
+      "prior": 2889.6,
+      "batched": 636.5
     },
-    "scope": "Alternating matched authenticated reads against live remote refs. Prior reads lease and request separately, then fresh main for synchronization. Batched reads lease, request and main together, then separately rechecks main for synchronization. Only identical ref observations count."
+    "scope": "Matched alternating verification of the exact same two live published receipts in the Windows controller object store. Both methods validate content digests. This measures local receipt verification only."
   }
 }

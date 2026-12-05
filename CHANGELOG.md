@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.13 — 5 December 2026
+
+- Read portable gate artifacts in bounded Git batches when verifying a published receipt. Verify every artifact digest and retain documentation-only applicability checks before synchronizing local main.
+
 ## 0.19.12 — 5 December 2026
 
 - Verify the exact lease child, request and any main update in one authenticated readback after an atomic push. Preserve independent synchronization, the original verification deadline and evidence for an uncertain result.

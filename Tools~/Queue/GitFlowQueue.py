@@ -30,6 +30,7 @@ REQUEST = 'request.json'
 PREFIX = 'refs/heads/gameforge/queue/'
 SCHEMA = 1
 MAXIMUM_BYTES = 1024 * 1024
+BLOB_BATCH_BYTES = 8 * 1024 * 1024
 
 
 class QueueError(RuntimeError):
@@ -299,36 +300,48 @@ def commit_objects(root, remote, identities):
             raise QueueError('Advertised control commits remain unavailable after fetch.')
 
 
-def read_requests(root, identities):
-    """Preflight exact control headers once, then verify bounded groups of payloads."""
-    if not identities:
-        return []
+def read_blob_group(root, objects, headers, exact):
+    supplied = ''.join(objects).encode('ascii')
+    output = run(['git', 'cat-file', '--batch'], root, data=supplied, environment=exact)
+    position = 0
+    for expected, size in headers:
+        end = output.find(b'\n', position)
+        if end < 0 or output[position:end] != expected.encode('ascii'):
+            raise QueueError('Control blob changed during batch verification.')
+        position = end + 1
+        content = output[position:position + size]
+        position += size
+        if len(content) != size or output[position:position + 1] != b'\n':
+            raise QueueError('Truncated control blob batch.')
+        position += 1
+        yield content
+    if position != len(output):
+        raise QueueError('Unexpected trailing control blob output.')
+
+
+def verified_blobs(root, expressions):
+    """Preflight immutable blob identities and lengths before reading bounded payload groups."""
+    if not expressions:
+        return
     exact = {'GIT_NO_REPLACE_OBJECTS': '1'}
-    objects = [identity + ':' + REQUEST + '\n' for identity in identities]
+    objects = [expression + '\n' for expression in expressions]
     headers = run(['git', 'cat-file', '--batch-check'], root, data=''.join(objects).encode('ascii'), environment=exact)
     rows = headers.decode('ascii').splitlines()
     if len(rows) != len(objects) or any(not re.fullmatch(r'[0-9a-f]{40} blob [0-9]+', row) for row in rows):
-        raise QueueError('Missing or malformed control blob in request batch.')
-    values = []
-    for offset in range(0, len(objects), 16):
-        supplied = ''.join(objects[offset:offset + 16]).encode('ascii')
-        output = run(['git', 'cat-file', '--batch'], root, data=supplied, environment=exact)
-        position = 0
-        for expected in rows[offset:offset + 16]:
-            end = output.find(b'\n', position)
-            if end < 0 or output[position:end] != expected.encode('ascii'):
-                raise QueueError('Control blob changed during batch verification.')
-            position = end + 1
-            size = int(expected.rsplit(' ', 1)[1])
-            content = output[position:position + size]
-            position += size
-            if len(content) != size or output[position:position + 1] != b'\n':
-                raise QueueError('Truncated control blob batch.')
-            position += 1
-            values.append(json.loads(content))
-        if position != len(output):
-            raise QueueError('Unexpected trailing control blob output.')
-    return values
+        raise QueueError('Missing or malformed control blob in batch.')
+    sizes = [(row, int(row.rsplit(' ', 1)[1])) for row in rows]
+    start, total = 0, 0
+    for index, (_, size) in enumerate(sizes):
+        # Large individual artifacts remain readable in their own group.
+        if index > start and (index - start == 16 or total + size > BLOB_BATCH_BYTES):
+            yield from read_blob_group(root, objects[start:index], sizes[start:index], exact)
+            start, total = index, 0
+        total += size
+    yield from read_blob_group(root, objects[start:], sizes[start:], exact)
+
+
+def read_requests(root, identities):
+    return [json.loads(content) for content in verified_blobs(root, [identity + ':' + REQUEST for identity in identities])]
 
 
 def remote_ref(root, remote, reference):
@@ -1042,7 +1055,9 @@ def publish_record(root, remote, lease, previous, reference, value, artifacts=No
 
 def verify_published_evidence(root, identity, value):
     """A resumed publication must retain its exact portable receipt and every referenced artifact."""
-    receipt = json.loads(run(['git', 'show', identity + ':receipt.json'], root))
+    if not re.fullmatch(r'[0-9a-f]{40}', identity):
+        raise QueueError('Published evidence requires an exact control commit identity.')
+    receipt = json.loads(run(['git', 'show', identity + ':receipt.json'], root, environment={'GIT_NO_REPLACE_OBJECTS': '1'}))
     if (receipt != value.get('receipt') or receipt.get('source') != value['source']
             or receipt.get('main_commit') != value['main_commit'] or not receipt.get('checks')):
         raise QueueError('Published receipt is missing or differs from the exact delivery.')
@@ -1056,18 +1071,26 @@ def verify_published_evidence(root, identity, value):
     for index, check in enumerate(receipt['checks']):
         if check.get('candidate') != value['main_commit'] or not check.get('artifacts'):
             raise QueueError('Published gate evidence does not identify the delivered candidate.')
-        for name, expected in check['artifacts'].items():
+        artifacts = check['artifacts']
+        applicability = check.get('applicability') == 'not_applicable'
+        proof_files = ('scope.json', 'result.json') if applicability else ()
+        names = list(dict.fromkeys((*artifacts, *proof_files)))
+        for name in names:
             if not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
                 raise QueueError('Malformed portable evidence path.')
-            content = run(['git', 'show', identity + ':' + str(index) + '-' + name], root)
-            if digest(content) != expected:
+        prefix = identity + ':' + str(index) + '-'
+        proof_contents = {}
+        for name, content in zip(names, verified_blobs(root, [prefix + name for name in names]), strict=True):
+            if name in artifacts and digest(content) != artifacts[name]:
                 raise QueueError('Published validation artifact checksum differs.')
-        if check.get('applicability') == 'not_applicable':
-            scope = json.loads(run(['git', 'show', identity + ':' + str(index) + '-scope.json'], root))
+            if name in proof_files:
+                proof_contents[name] = content
+        if applicability:
+            scope = json.loads(proof_contents['scope.json'])
             policy = scope['policy']
             validate_policy(policy)
             declared = next((item for item in policy['checks'] if item['name'] == check['name']), {})
-            result = json.loads(run(['git', 'show', identity + ':' + str(index) + '-result.json'], root))
+            result = json.loads(proof_contents['result.json'])
             if (digest(policy) != receipt['policy'] or declared.get('kind') != check['kind'] or
                     result.get('status') != 'not_applicable' or result.get('candidate') != value['main_commit'] or
                     not declared.get('code_only', declared.get('kind') == 'compilation') or scope['version'] != receipt['version'] or
