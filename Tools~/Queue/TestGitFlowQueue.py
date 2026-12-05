@@ -98,9 +98,14 @@ class QueueAcceptance(unittest.TestCase):
         (local / 'Library').mkdir()
         cache = local / 'Library/cache'
         cache.write_bytes(b'ignored bytes')
-        before = snapshot(queue, local)
+        with mock.patch.object(queue, 'git', wraps=queue.git) as reads:
+            before = snapshot(queue, local)
+        self.assertEqual([call.args[1] for call in reads.call_args_list], ['status'])
         self.assertEqual(set(before[1]), {'Gate.py', 'staged.txt', 'draft.txt', *drafts})
         self.assertEqual({name: before[1][name] for name in drafts}, {name: queue.digest(contents) for name, contents in drafts.items()})
+        index = queue.git(local, 'ls-files', '--stage', '-z', '--', 'Gate.py', 'staged.txt')
+        self.assertEqual(before[2], {name: metadata for metadata, name in
+                                    (row.split('\t', 1) for row in index.rstrip('\0').split('\0'))})
         control = queue.common(self.repository) / 'gameforge_queue'
         config = queue.configuration(self.repository)
         process = queue.process_once
@@ -118,6 +123,25 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), receipt['main'])
         self.assertEqual(snapshot(queue, local), before)
         self.assertEqual(cache.read_bytes(), b'ignored bytes')
+
+    def test_preservation_snapshot_keeps_intent_to_add_and_refuses_unmerged_index(self):
+        from GitFlowCheckoutSync import snapshot
+
+        name = 'intent with spaces.txt'
+        (self.repository / name).write_bytes(b'work in progress')
+        queue.git(self.repository, 'add', '-N', '--', name)
+        with mock.patch.object(queue, 'git', wraps=queue.git) as reads:
+            _, working, index = snapshot(queue, self.repository)
+        self.assertEqual([call.args[1] for call in reads.call_args_list], ['status', 'ls-files'])
+        self.assertEqual(working, {name: queue.digest(b'work in progress')})
+        actual = queue.git(self.repository, 'ls-files', '--stage', '-z', '--', name)
+        self.assertEqual(index, {name: actual.split('\t', 1)[0]})
+
+        blob = queue.git(self.repository, 'rev-parse', 'HEAD:version.txt')
+        stages = f'0 {"0" * 40}\tversion.txt\n100644 {blob} 2\tversion.txt\n'.encode('ascii')
+        queue.run(['git', 'update-index', '--index-info'], self.repository, data=stages)
+        with self.assertRaisesRegex(queue.QueueError, 'local index has unresolved entries'):
+            snapshot(queue, self.repository)
 
     def test_local_sync_reads_head_once_and_rejects_checkout_drift(self):
         from GitFlowCheckoutSync import head

@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.23",
+  "packageVersion": "0.19.24",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T08:27:33.859618+00:00",
-  "documentationAuthorityCommit": "a7b3b3b5258a40d065487cd4a7853d5271527458",
+  "recordedUtc": "2026-12-05T09:00:23.440992+00:00",
+  "documentationAuthorityCommit": "660b68bce88656b727d6937bdee6657385886499",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "c0a034cd846155d3fe9ddafb98499c83144d909c",
+  "testedSourceCommit": "f7caf22d6c2abe61805f85af86b883edde46165a",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.23",
+      "version": "0.19.24",
       "source": "git",
-      "commit": "c0a034cd846155d3fe9ddafb98499c83144d909c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#c0a034cd846155d3fe9ddafb98499c83144d909c"
+      "commit": "f7caf22d6c2abe61805f85af86b883edde46165a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f7caf22d6c2abe61805f85af86b883edde46165a"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,92 +148,48 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.23/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.24/Native.xml",
   "queueAcceptance": {
     "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.23/QueueAcceptance.log",
-    "testedSourceCommit": "c0a034cd846155d3fe9ddafb98499c83144d909c",
-    "scope": "Verified bounded binary reads across two gates, rejection of missing artifacts, changed receipt or artifact bytes and trailing output, real documentation applicability recovery, native scene merge preservation, and exact receipts in consumer synchronization."
+    "report": "Documentation~/Evidence/0.19.24/QueueAcceptance.log",
+    "testedSourceCommit": "f7caf22d6c2abe61805f85af86b883edde46165a",
+    "scope": "Verified exact staged modes and object identities, intent-to-add fallback, unmerged-index refusal, preservation through local sync, overlap and unreceipted-main refusal, checkout identity rechecks, and portable receipt fetch during local synchronization."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.23/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.24/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.23/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.24/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.23/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.24/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.22.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.23.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "portableReceiptBatchBenchmark": {
-    "tested_source": "c0a034cd846155d3fe9ddafb98499c83144d909c",
+  "checkoutStatusIndexBenchmark": {
+    "tested_source": "f7caf22d6c2abe61805f85af86b883edde46165a",
     "matched_samples": 4,
     "git_calls": {
-      "one_gate": {
-        "prior": 3,
-        "batched": 2
-      },
-      "two_gates": {
-        "prior": 5,
-        "batched": 2
-      }
+      "prior": 2,
+      "status": 1
     },
     "match": {
-      "same_receipt": true,
-      "all_artifacts": true
+      "same_working_hashes": true,
+      "same_index": true
     },
-    "results": {
-      "one_gate": {
-        "samples_ms": {
-          "prior": [
-            950.7,
-            618.0,
-            549.6,
-            683.3
-          ],
-          "batched": [
-            1309.8,
-            425.0,
-            397.0,
-            352.4
-          ]
-        },
-        "medians_ms": {
-          "prior": 650.6,
-          "batched": 411.0
-        }
-      },
-      "two_gates": {
-        "samples_ms": {
-          "prior": [
-            1075.5,
-            1403.6,
-            1670.4,
-            816.1
-          ],
-          "batched": [
-            317.0,
-            316.4,
-            440.8,
-            560.4
-          ]
-        },
-        "medians_ms": {
-          "prior": 1239.5,
-          "batched": 378.9
-        }
-      }
+    "median_seconds": {
+      "prior": 0.4486994499893626,
+      "status": 0.21178580001287628
     },
-    "scope": "Four alternating matched local Git verification pairs per gate count. One warmup pair is excluded. Both versions read the same committed receipt and exact binary evidence; all fixture payloads fit in one bounded read."
+    "scope": "Disposable linked worktree with 162 unrelated staged, modified, deleted or untracked paths."
   }
 }
