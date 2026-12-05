@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.25 — 5 December 2026
+
+- Recover registered single-integer ScriptableObject merge conflicts using the configured publisher Editor and a compiled source constant. Review accompanying source fixes before native authoring and retain exact save evidence through the required gates.
+
 ## 0.19.24 — 5 December 2026
 
 - Read ordinary staged modes and object identities from Git's porcelain status during local preservation. Keep the exact byte hashes, direct index verification for omitted entries, and rejection of unresolved merges.

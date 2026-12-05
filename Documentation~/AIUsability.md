@@ -32,6 +32,32 @@ Install the complete published runner/native family, then use the stopped-owner 
 
 The publisher can retain published scene fields and apply one incoming texture reference with a matching Vector2 cursor hotspot. A simultaneous conflict in one first-party script can be recovered when its conflicting incoming hunk consists only of the matching serialized field declarations. The publisher keeps the exact source ancestry, verifies both fields in the reopened Unity scene and checks that no additional scene bytes changed. Unproven or competing edits remain actionable. The final configured checks run for the resulting merge.
 
+## Derived integer asset conflicts
+
+Publish the project-owned registration at ProjectSettings/GitFlowDerivedIntegerAssets.json in the Unity root after upgrading the configured publisher. A submitted change cannot enable native authoring or change an existing registration during the same conflict. Each entry selects a first-party .asset, one integer field in a uniquely keyed array row, an assembly and an integer const field, and an inclusive value range.
+
+```json
+{
+  "schema": 1,
+  "assets": [{
+    "asset": "Assets/_Project/Data/Protocol.asset",
+    "array": "_messages",
+    "key": "Operation",
+    "keyValue": 4,
+    "field": "MaximumBytes",
+    "assembly": "Assembly-CSharp",
+    "constantType": "Game.Protocol",
+    "constantField": "MaximumSnapshot",
+    "minimum": 1,
+    "maximum": 65535
+  }]
+}
+```
+
+The publisher verifies three regular file stages and a single changed integer line on the registered row. For an asset-only conflict it calls the configured licensed Unity Editor directly. When other source files conflict, the existing isolated repair and independent review finish first. The controller protects the asset from proposed edits, restores the published asset as the native authoring baseline, and asks Unity to read the constant from the combined source. It saves and reimports the selected asset, checking its complete bytes for exactly the registered integer change.
+
+The native request, saved value, source tree and asset digest are retained in the receipt. The publisher checks the committed asset after the required gates and during published recovery. The staged authoring tree allows only the existing declared version outputs to differ from the final candidate. Unregistered assets and unsupported conflicts follow the existing repair path. A licensing failure in the publisher Editor or unexpected native changes leaves the original conflict and evidence available for review. The separate required compilation and qualification policy applies to the resulting merge.
+
 ## Documentation-only queue changes
 
 Compilation gates default to code-only applicability. The processor examines the complete merged change before version assignment, independently of the submission title. Only regular, non-executable UTF-8 `.md`/`.txt` files under root `Docs/` or `Documentation~/`, and root `README.md`/`CHANGELOG.md`, qualify. Nested Unity `Docs/`/`Documentation~/` require a tracked `ProjectSettings/ProjectVersion.txt` in both revisions. Imported assets, code, packages, configuration, binary/link/mode changes, unknown paths and mixed changes run full validation. A rename is checked as its deletion and addition.
@@ -256,7 +282,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.24",
+  "packageVersion": "0.19.25",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
