@@ -1,0 +1,8 @@
+test_published_evidence_batches_binary_blobs_and_rejects_changes (TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes) ... ok
+test_documentation_publication_is_truthful_and_resumes_without_compilation (TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation) ... ok
+test_request_headers_are_verified_once_before_reading_multiple_payload_groups (TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 198.174s
+
+OK
