@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "fixtureBytes": 100663296,
+  "baselineSourceCommit": "b392e0bff27f88867cb1ce61c34d7048d05d60dc",
+  "testedSourceCommit": "dc5bfbd8ebdf2a7be4a5478e94a986881bc343b5",
+  "baseline": {
+    "peakPythonBytes": 101326061,
+    "exactBackup": true,
+    "outsideFilePreserved": true,
+    "indexBackupExact": true,
+    "requestState": "queued"
+  },
+  "candidate": {
+    "peakPythonBytes": 1002347,
+    "exactBackup": true,
+    "outsideFilePreserved": true,
+    "indexBackupExact": true,
+    "requestState": "queued"
+  }
+}
