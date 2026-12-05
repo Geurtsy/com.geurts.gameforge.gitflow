@@ -3,6 +3,7 @@
 """Update an explicitly selected local main worktree from a verified queue delivery."""
 from pathlib import Path
 import os
+import re
 import stat
 
 
@@ -83,6 +84,32 @@ def sync(queue, root, config, target, recent=None):
         return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json')
 
 
+def observe_remote_main(queue, root, remote, recent):
+    """Observe main and a recent delivery's control ref in one authenticated advertisement."""
+    main_ref = 'refs/heads/main'
+    if recent is None:
+        return queue.remote_ref(root, remote, main_ref), None
+
+    identifier = recent['id']
+    if not isinstance(identifier, str) or not re.fullmatch(r'request_[0-9a-f]{40}', identifier):
+        raise queue.QueueError('Checkout synchronization requires an exact recent request identity.')
+    request_ref = queue.PREFIX + identifier
+    observed = {}
+    for row in queue.git(root, 'ls-remote', '--refs', remote, main_ref, request_ref).splitlines():
+        fields = row.split()
+        if len(fields) != 2:
+            raise queue.QueueError('Malformed advertised checkout synchronization ref.')
+        identity, reference = fields
+        if reference not in (main_ref, request_ref) or reference in observed or not re.fullmatch(r'[0-9a-f]{40}', identity):
+            raise queue.QueueError('Unexpected or duplicate advertised checkout synchronization ref.')
+        observed[reference] = identity
+    main = observed.get(main_ref)
+    if main:
+        queue.commit_objects(root, remote, [main])
+    advertised = [(observed[request_ref], request_ref)] if request_ref in observed else []
+    return main, advertised
+
+
 def sync_locked(queue, root, config, target, recent, record):
     previous = queue.read_json(record) if record.is_file() else None
     result = dict(schema=queue.SCHEMA, checkout=str(target), state='blocked')
@@ -90,7 +117,9 @@ def sync_locked(queue, root, config, target, recent, record):
         target = selected_worktree(queue, root, config, target)
         before = head(queue, target)
         result['before'] = before
-        main = queue.remote_ref(root, config['remote'], 'refs/heads/main')
+        remote = config['remote']
+        recent = recent if recent and before != recent.get('main_commit') else None
+        main, advertised = observe_remote_main(queue, root, remote, recent)
         result['main'] = main
         if not main:
             raise queue.QueueError('The configured remote did not advertise main.')
@@ -100,8 +129,11 @@ def sync_locked(queue, root, config, target, recent, record):
                 return previous
             result['state'] = 'current'
         else:
-            filters = [recent['id']] if recent and recent.get('main_commit') == main else None
-            matches = [(identity, value) for identity, _, value in queue.entries(root, config['remote'], filters)
+            if recent and recent.get('main_commit') == main:
+                rows = queue.read_entries(root, remote, advertised)
+            else:
+                rows = queue.entries(root, remote)
+            matches = [(identity, value) for identity, _, value in rows
                        if value['state'] == 'integrated' and value.get('main_commit') == main]
             if len(matches) != 1:
                 raise queue.QueueError('Remote main needs one exact integrated queue receipt before local synchronization.')

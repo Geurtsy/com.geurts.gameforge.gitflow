@@ -32,7 +32,7 @@ jobs:
       - name: Validate local checkout synchronization after a rejected lease release
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery
       - name: Validate guarded priority processing
         working-directory: Tools~/Queue
         shell: pwsh

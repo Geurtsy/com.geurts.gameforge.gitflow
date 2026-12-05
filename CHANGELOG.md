@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.7 — 5 December 2026
+
+- Read remote main and the recent integrated request in one advertisement before updating the selected local main checkout. Locate the newer receipt when remote main has advanced.
+
 ## 0.19.6 — 5 December 2026
 
 - Finish publisher checkout synchronization without a redundant pull when the clean checkout and tracked main already match the freshly verified remote main. A behind checkout or missing tracked ref still uses the guarded fast-forward pull.
