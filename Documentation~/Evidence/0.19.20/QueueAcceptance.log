@@ -1,0 +1,10 @@
+test_gate_and_publication_read_candidate_and_merge_marker_together (TestGitFlowQueue.QueueAcceptance.test_gate_and_publication_read_candidate_and_merge_marker_together) ... ok
+test_passing_gate_cannot_move_the_clean_candidate_head (TestGitFlowQueue.QueueAcceptance.test_passing_gate_cannot_move_the_clean_candidate_head) ... ok
+test_prepublication_preserves_clean_candidate_head_changed_after_gate (TestGitFlowQueue.QueueAcceptance.test_prepublication_preserves_clean_candidate_head_changed_after_gate) ... ok
+test_candidate_head_read_preserves_an_unfinished_merge (TestGitFlowQueue.QueueAcceptance.test_candidate_head_read_preserves_an_unfinished_merge) ... ok
+test_main_cannot_publish_while_gate_runs_or_overwrite_new_main (TestGitFlowQueue.QueueAcceptance.test_main_cannot_publish_while_gate_runs_or_overwrite_new_main) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 157.339s
+
+OK
