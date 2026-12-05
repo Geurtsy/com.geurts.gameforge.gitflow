@@ -1164,7 +1164,9 @@ def synchronize(root, config, workspace, value):
     """Complete the original publication without assigning a second version or rerunning checks."""
     remote = config['remote']
     main = remote_ref(root, remote, 'refs/heads/main')
-    if not ancestor(root, value['main_commit'], main) or not ancestor(root, value['source'], main):
+    # Any commit reachable from either receipt tip but absent from main disproves containment.
+    if not main or git(root, 'rev-list', '--max-count=1', '--end-of-options',
+                       value['main_commit'], value['source'], '^' + main):
         raise QueueError('Remote main does not contain the recorded exact delivery/source.')
 
     tracking = 'refs/remotes/' + remote + '/main'

@@ -932,6 +932,39 @@ class QueueAcceptance(unittest.TestCase):
             self.assertEqual(pulls, [self.repository, workspace])
             self.assertEqual(queue.git(workspace, 'rev-parse', 'refs/remotes/origin/main'), main)
 
+    def test_synchronize_batches_both_ancestors_and_fast_forwards_to_new_main(self):
+        source = self.source()['source']
+        delivered = queue.git(self.repository, 'commit-tree', source + '^{tree}', '-p', self.base,
+                              '-p', source, '-m', 'Recorded delivery')
+        newer = queue.git(self.repository, 'commit-tree', delivered + '^{tree}', '-p', delivered,
+                          '-m', 'Later remote main')
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, delivered)
+        queue.git(self.repository, 'push', 'origin', newer + ':refs/heads/main')
+        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            result = queue.synchronize(self.repository, config, workspace,
+                                       dict(main_commit=delivered, source=source))
+        graph_reads = [call.args[1:] for call in calls.call_args_list if call.args[1] in {'rev-list', 'merge-base'}]
+        self.assertEqual(graph_reads, [('rev-list', '--max-count=1', '--end-of-options', delivered, source, '^' + newer)])
+        self.assertIn(mock.call(self.repository, 'ls-remote', '--refs', 'origin', 'refs/heads/main'), calls.call_args_list)
+        self.assertIn(mock.call(workspace, 'pull', '--ff-only', 'origin', 'main'), calls.call_args_list)
+        self.assertEqual(result, dict(publisher='passed', original='not_on_main', verified_main=newer))
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), newer)
+        self.assertEqual(queue.git(self.repository, 'rev-parse', 'HEAD'), source)
+
+    def test_synchronize_refuses_to_pull_if_either_receipt_commit_is_missing_from_main(self):
+        missed = queue.git(self.repository, 'commit-tree', self.base + '^{tree}', '-p', self.base,
+                           '-m', 'Unpublished commit')
+        config = queue.configuration(self.repository)
+        workspace = queue.workspace_for(self.repository, config, self.base)
+        for delivered, source in ((missed, self.base), (self.base, missed), (missed, missed)):
+            with self.subTest(delivered=delivered, source=source), mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+                with self.assertRaisesRegex(queue.QueueError, 'does not contain the recorded exact delivery/source'):
+                    queue.synchronize(self.repository, config, workspace, dict(main_commit=delivered, source=source))
+                self.assertTrue(all(call.args[1] != 'pull' for call in calls.call_args_list))
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+
     def test_dirty_user_checkout_preserved_and_record_stays_published(self):
         value = self.source()
         queue.git(self.repository, 'switch', 'main')
