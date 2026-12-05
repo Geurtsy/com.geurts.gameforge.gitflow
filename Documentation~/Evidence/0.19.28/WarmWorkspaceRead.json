@@ -1,0 +1,54 @@
+{
+  "testedSourceCommit": "be2d43b72923ece17499e93509334e729f19db3b",
+  "baselineSourceCommit": "e2eab4c8a6daeffe958fa9ee5ed53f5f841db5bd",
+  "status": "passed",
+  "baseline": {
+    "processes": 4,
+    "commands": [
+      [
+        "rev-parse",
+        "--path-format=absolute",
+        "--show-toplevel",
+        "--git-common-dir",
+        "--git-path",
+        "MERGE_HEAD"
+      ],
+      [
+        "rev-parse",
+        "--git-common-dir"
+      ],
+      [
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      [
+        "rev-parse",
+        "HEAD"
+      ]
+    ]
+  },
+  "candidate": {
+    "processes": 2,
+    "commands": [
+      [
+        "rev-parse",
+        "--path-format=absolute",
+        "--show-toplevel",
+        "--git-common-dir",
+        "--git-path",
+        "MERGE_HEAD"
+      ],
+      [
+        "status",
+        "--porcelain=v2",
+        "-z",
+        "--branch",
+        "--no-ahead-behind",
+        "--untracked-files=all"
+      ]
+    ]
+  },
+  "workspaceHeadUnchanged": true,
+  "workspaceClean": true
+}

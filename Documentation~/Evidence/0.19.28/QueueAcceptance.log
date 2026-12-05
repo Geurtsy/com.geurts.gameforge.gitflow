@@ -1,0 +1,11 @@
+test_current_publisher_workspace_is_reused_without_ancestry_or_merge (TestGitFlowQueue.QueueAcceptance.test_current_publisher_workspace_is_reused_without_ancestry_or_merge) ... ok
+test_publisher_workspace_only_fast_forwards_and_preserves_divergence (TestGitFlowQueue.QueueAcceptance.test_publisher_workspace_only_fast_forwards_and_preserves_divergence) ... ok
+test_current_publisher_workspace_preserves_dirty_and_unfinished_work (TestGitFlowQueue.QueueAcceptance.test_current_publisher_workspace_preserves_dirty_and_unfinished_work) ... ok
+test_publisher_refuses_nested_directory_as_its_workspace (TestGitFlowQueue.QueueAcceptance.test_publisher_refuses_nested_directory_as_its_workspace) ... ok
+test_gate_and_publication_read_candidate_and_merge_marker_together (TestGitFlowQueue.QueueAcceptance.test_gate_and_publication_read_candidate_and_merge_marker_together) ... ok
+test_passing_gate_cannot_move_the_clean_candidate_head (TestGitFlowQueue.QueueAcceptance.test_passing_gate_cannot_move_the_clean_candidate_head) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 49.566s
+
+OK
