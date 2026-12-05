@@ -652,6 +652,42 @@ class QueueAcceptance(unittest.TestCase):
         queue.verify_published_evidence(self.repository, integrated, result)
         self.assertEqual(queue.process_once(self.repository)['state'], 'idle')
 
+    def test_control_commit_batches_exact_artifacts_in_linked_worktree(self):
+        workspace = self.root / 'Linked checkout'
+        queue.git(self.repository, 'worktree', 'add', '--detach', str(workspace), self.base)
+        queue.git(self.repository, 'config', 'core.autocrlf', 'true')
+        (workspace / 'feature.txt').write_bytes(b'locally staged\r\n')
+        queue.git(workspace, 'add', 'feature.txt')
+        (workspace / 'retained.txt').write_bytes(b'untracked')
+        git_dir = Path(queue.git(workspace, 'rev-parse', '--absolute-git-dir'))
+        fetch_head = git_dir / 'FETCH_HEAD'
+        fetch_head.write_bytes(b'retained fetch evidence\n')
+        before_index = (git_dir / 'index').read_bytes()
+        before_status = queue.git(workspace, 'status', '--porcelain=v1')
+
+        original = b'unchanged receipt evidence'
+        inherited = {'retained.json': queue.run(['git', 'hash-object', '-w', '--stdin'], workspace, data=original).decode().strip()}
+        artifacts = {'portable.txt': b'first\r\nsecond\n', 'empty.txt': b'', 'binary.bin': b'\0\xff\n'}
+        value = {'schema': queue.SCHEMA, 'state': 'published'}
+        with mock.patch.object(queue, 'run', wraps=queue.run) as commands:
+            batched = queue.object_commit(workspace, self.base, value, 'Batched artifacts', artifacts, inherited)
+        hashes = [call for call in commands.call_args_list if 'hash-object' in call.args[0]]
+        self.assertEqual(len(hashes), 1)
+        self.assertIn('--no-filters', hashes[0].args[0])
+        self.assertFalse(hashes[0].args[1].exists())
+
+        with mock.patch.object(queue, 'write_control_blob_batch', side_effect=OSError('Scratch storage unavailable')):
+            direct = queue.object_commit(workspace, self.base, value, 'Direct artifacts', artifacts, inherited)
+        self.assertEqual(queue.git(workspace, 'rev-parse', batched + '^{tree}'),
+                         queue.git(workspace, 'rev-parse', direct + '^{tree}'))
+        for name, contents in (artifacts | {'retained.json': original}).items():
+            self.assertEqual(queue.run(['git', 'show', batched + ':' + name], workspace), contents)
+        self.assertEqual(queue.read_request(workspace, batched), value)
+        self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
+        self.assertEqual(queue.git(workspace, 'status', '--porcelain=v1'), before_status)
+        self.assertEqual((git_dir / 'index').read_bytes(), before_index)
+        self.assertEqual(fetch_head.read_bytes(), b'retained fetch evidence\n')
+
     def test_published_evidence_batches_binary_blobs_and_rejects_changes(self):
         payloads = {'a.bin': b'abc\n\0', 'b.bin': b'x' * 20, 'c.bin': b'c' * 10, 'd.bin': b'd' * 5}
         check = dict(candidate=self.base, artifacts={name: queue.digest(content) for name, content in payloads.items()})

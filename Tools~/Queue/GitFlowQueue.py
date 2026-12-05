@@ -17,6 +17,7 @@ import socket
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -250,15 +251,44 @@ def exclusive(path):
                 fcntl.flock(handle, fcntl.LOCK_UN)
 
 
+def write_control_blob_batch(root, payloads):
+    """Write sealed bytes through Git using only generated scratch filenames."""
+    git_dir = common(root)
+    with tempfile.TemporaryDirectory(prefix='gitflow-blobs-', dir=git_dir) as temporary:
+        scratch = Path(temporary)
+        names = []
+        for index, payload in enumerate(payloads):
+            name = str(index)
+            (scratch / name).write_bytes(payload)
+            names.append(name)
+        supplied = ('\n'.join(names) + '\n').encode('ascii')
+        return run(['git', '--git-dir', git_dir, '--work-tree', scratch,
+                    'hash-object', '-w', '--no-filters', '--stdin-paths'],
+                   scratch, data=supplied).decode('ascii').splitlines()
+
+
+def write_control_blobs(root, payloads):
+    if len(payloads) > 2:
+        try:
+            return write_control_blob_batch(root, payloads)
+        except OSError:
+            # The direct stdin route also works where local scratch files cannot be used.
+            pass
+    return [run(['git', 'hash-object', '-w', '--stdin'], root, data=payload).decode('ascii').strip()
+            for payload in payloads]
+
+
 def object_commit(root, parent, value, message, artifacts=None, inherited=None):
     """Create a control commit without changing HEAD, index, worktree or FETCH_HEAD."""
     files = {REQUEST: encoded(value).encode(), **(artifacts or {})}
+    names = sorted(files)
+    if any(not re.fullmatch(r'[A-Za-z0-9_.-]+', name) for name in names):
+        raise QueueError('Control artifact names must be flat and predictable.')
+    written = write_control_blobs(root, [files[name] for name in names])
+    if len(written) != len(names) or any(not re.fullmatch(r'[0-9a-f]{40}', oid) for oid in written):
+        raise QueueError('Git did not return an exact blob identity for every control artifact.')
     blobs = dict(inherited or {})
-    for name, content in sorted(files.items()):
-        if not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
-            raise QueueError('Control artifact names must be flat and predictable.')
-        blob = run(['git', 'hash-object', '-w', '--stdin'], root, data=content).decode().strip()
-        blobs[name] = blob
+    blobs.update(zip(names, written, strict=True))
     rows = ['100644 blob ' + blob + '\t' + name + '\n' for name, blob in sorted(blobs.items())]
     tree = run(['git', 'mktree'], root, data=''.join(rows).encode()).decode().strip()
     return git(root, 'commit-tree', tree, '-p', parent, '-m', message)
