@@ -1,0 +1,8 @@
+test_atomic_delivery_reads_lease_request_and_main_together (TestGitFlowLeaseTiming.TimingAcceptance.test_atomic_delivery_reads_lease_request_and_main_together) ... ok
+test_atomic_delivery_fences_on_changed_target_after_parent_ref_retry (TestGitFlowLeaseTiming.TimingAcceptance.test_atomic_delivery_fences_on_changed_target_after_parent_ref_retry) ... ok
+test_late_delivery_verification_cannot_revive_old_deadline (TestGitFlowLeaseTiming.TimingAcceptance.test_late_delivery_verification_cannot_revive_old_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 92.252s
+
+OK
