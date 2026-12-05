@@ -9,6 +9,7 @@ import argparse
 from contextlib import contextmanager
 import datetime
 import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -1099,9 +1100,26 @@ def verify_published_evidence(root, identity, value):
     """A resumed publication must retain its exact portable receipt and every referenced artifact."""
     if not re.fullmatch(r'[0-9a-f]{40}', identity):
         raise QueueError('Published evidence requires an exact control commit identity.')
-    receipt = json.loads(run(['git', 'show', identity + ':receipt.json'], root, environment={'GIT_NO_REPLACE_OBJECTS': '1'}))
-    if (receipt != value.get('receipt') or receipt.get('source') != value['source']
+    receipt = value.get('receipt')
+    if (not isinstance(receipt, dict) or receipt.get('source') != value['source']
             or receipt.get('main_commit') != value['main_commit'] or not receipt.get('checks')):
+        raise QueueError('Published receipt is missing or differs from the exact delivery.')
+    expressions = [identity + ':receipt.json']
+    gates = []
+    for index, check in enumerate(receipt['checks']):
+        if check.get('candidate') != value['main_commit'] or not check.get('artifacts'):
+            raise QueueError('Published gate evidence does not identify the delivered candidate.')
+        proof_files = ('scope.json', 'result.json') if check.get('applicability') == 'not_applicable' else ()
+        names = list(dict.fromkeys((*check['artifacts'], *proof_files)))
+        for name in names:
+            if not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
+                raise QueueError('Malformed portable evidence path.')
+        prefix = identity + ':' + str(index) + '-'
+        expressions.extend(prefix + name for name in names)
+        gates.append((check, names, proof_files))
+
+    contents = verified_blobs(root, expressions)
+    if json.loads(next(contents)) != receipt:
         raise QueueError('Published receipt is missing or differs from the exact delivery.')
     if receipt.get('native_scene_recovery'):
         from GitFlowSceneRecovery import proof_artifacts, verify_scene
@@ -1110,24 +1128,15 @@ def verify_published_evidence(root, identity, value):
             raise QueueError('Published scene recovery proof is not bound to this request.')
         verify_scene(sys.modules[__name__], root, proof, value['main_commit'])
         proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',identity+':scene-recovery-'+name],root))
-    for index, check in enumerate(receipt['checks']):
-        if check.get('candidate') != value['main_commit'] or not check.get('artifacts'):
-            raise QueueError('Published gate evidence does not identify the delivered candidate.')
+    for check, names, proof_files in gates:
         artifacts = check['artifacts']
-        applicability = check.get('applicability') == 'not_applicable'
-        proof_files = ('scope.json', 'result.json') if applicability else ()
-        names = list(dict.fromkeys((*artifacts, *proof_files)))
-        for name in names:
-            if not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
-                raise QueueError('Malformed portable evidence path.')
-        prefix = identity + ':' + str(index) + '-'
         proof_contents = {}
-        for name, content in zip(names, verified_blobs(root, [prefix + name for name in names]), strict=True):
+        for name, content in zip(names, islice(contents, len(names)), strict=True):
             if name in artifacts and digest(content) != artifacts[name]:
                 raise QueueError('Published validation artifact checksum differs.')
             if name in proof_files:
                 proof_contents[name] = content
-        if applicability:
+        if proof_files:
             scope = json.loads(proof_contents['scope.json'])
             policy = scope['policy']
             validate_policy(policy)
@@ -1140,6 +1149,9 @@ def verify_published_evidence(root, identity, value):
                     documentation_scope(root, scope['base_main'], scope['documentation_candidate'],
                                         scope['candidate'], policy, scope['version']) != scope):
                 raise QueueError('Documentation applicability proof does not match the delivered source/policy.')
+    # Complete the iterator so the last Git batch also verifies its output boundary.
+    if next(contents, None) is not None:
+        raise QueueError('Unexpected portable evidence data.')
 
 
 def workspace_for(root, config, main):

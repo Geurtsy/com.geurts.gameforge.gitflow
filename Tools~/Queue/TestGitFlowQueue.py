@@ -835,29 +835,50 @@ class QueueAcceptance(unittest.TestCase):
 
     def test_published_evidence_batches_binary_blobs_and_rejects_changes(self):
         payloads = {'a.bin': b'abc\n\0', 'b.bin': b'x' * 20, 'c.bin': b'c' * 10, 'd.bin': b'd' * 5}
-        check = dict(candidate=self.base, artifacts={name: queue.digest(content) for name, content in payloads.items()})
-        receipt = dict(source=self.base, main_commit=self.base, checks=[check])
+        groups = [('a.bin', 'b.bin'), ('c.bin', 'd.bin')]
+        checks = [dict(candidate=self.base, artifacts={name: queue.digest(payloads[name]) for name in names})
+                  for names in groups]
+        receipt = dict(source=self.base, main_commit=self.base, checks=checks)
         value = dict(receipt=receipt, source=self.base, main_commit=self.base)
-        files = {'0-' + name: content for name, content in payloads.items()}
+        files = {f'{index}-{name}': payloads[name] for index, names in enumerate(groups) for name in names}
         files['receipt.json'] = queue.encoded(receipt).encode()
 
         def control(artifacts):
             return queue.object_commit(self.repository, self.base, value, 'Portable evidence fixture', artifacts)
 
         identity = control(files)
+        with mock.patch.object(queue, 'run', wraps=queue.run) as reads:
+            queue.verify_published_evidence(self.repository, identity, value)
+        self.assertEqual([call.args[0][1:] for call in reads.call_args_list],
+                         [['cat-file', '--batch-check'], ['cat-file', '--batch']])
+        expected = ['receipt.json', '0-a.bin', '0-b.bin', '1-c.bin', '1-d.bin']
+        self.assertEqual([[item.split(':', 1)[1] for item in call.kwargs['data'].decode('ascii').splitlines()]
+                          for call in reads.call_args_list], [expected, expected])
         with mock.patch.object(queue, 'BLOB_BATCH_BYTES', 16), mock.patch.object(queue, 'run', wraps=queue.run) as reads:
             queue.verify_published_evidence(self.repository, identity, value)
-        self.assertEqual([call.args[0][1] for call in reads.call_args_list], ['show', 'cat-file', 'cat-file', 'cat-file', 'cat-file'])
+        self.assertEqual([call.args[0][1] for call in reads.call_args_list], ['cat-file'] * 5)
         groups = [[item.split(':', 1)[1] for item in call.kwargs['data'].decode('ascii').splitlines()]
-                  for call in reads.call_args_list[2:]]
-        self.assertEqual(groups, [['0-a.bin'], ['0-b.bin'], ['0-c.bin', '0-d.bin']])
+                  for call in reads.call_args_list[1:]]
+        self.assertEqual(groups, [['receipt.json'], ['0-a.bin'], ['0-b.bin'], ['1-c.bin', '1-d.bin']])
 
-        changed = files | {'0-c.bin': b'replaced'}
+        changed = files | {'1-c.bin': b'replaced'}
         with self.assertRaisesRegex(queue.QueueError, 'artifact checksum differs'):
             queue.verify_published_evidence(self.repository, control(changed), value)
         missing = {name: content for name, content in files.items() if name != '0-b.bin'}
         with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
             queue.verify_published_evidence(self.repository, control(missing), value)
+        swapped = files | {'receipt.json': queue.encoded(dict(receipt, version='different')).encode()}
+        with self.assertRaisesRegex(queue.QueueError, 'receipt is missing or differs'):
+            queue.verify_published_evidence(self.repository, control(swapped), value)
+
+        real_run = queue.run
+        def unexpected_bytes(arguments, *args, **options):
+            output = real_run(arguments, *args, **options)
+            return output + b'unexpected' if arguments == ['git', 'cat-file', '--batch'] else output
+
+        with mock.patch.object(queue, 'run', side_effect=unexpected_bytes):
+            with self.assertRaisesRegex(queue.QueueError, 'Unexpected trailing control blob output'):
+                queue.verify_published_evidence(self.repository, identity, value)
 
     def test_guarded_priority_runs_exact_waiting_request_then_restores_fifo(self):
         first = self.source('first.txt', 'first\n')
