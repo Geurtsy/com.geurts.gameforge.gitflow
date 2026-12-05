@@ -1,0 +1,10 @@
+test_published_evidence_batches_binary_blobs_and_rejects_changes (TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes) ... ok
+test_documentation_publication_is_truthful_and_resumes_without_compilation (TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation) ... ok
+test_recent_consumer_sync_fetches_missing_main_and_receipt_together (TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_fetches_missing_main_and_receipt_together) ... ok
+test_service_syncs_verified_delivery_after_lease_release_is_rejected (TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected) ... ok
+test_real_git_merge_keeps_both_parents_in_scope (TestGitFlowSceneRecovery.SceneRecoveryTest.test_real_git_merge_keeps_both_parents_in_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 172.028s
+
+OK

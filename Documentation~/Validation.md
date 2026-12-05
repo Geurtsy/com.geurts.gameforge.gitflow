@@ -1,6 +1,10 @@
-# GitFlow 0.19.22 validation
+# GitFlow 0.19.23 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.19.22 validation
+
+See the [0.19.22 validation record](History/AIUsabilityValidation-0.19.22.json) for the combined remote main and integrated receipt commit read.
 
 ## GitFlow 0.19.21 validation
 
@@ -226,7 +230,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.22",
+  "packageVersion": "0.19.23",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

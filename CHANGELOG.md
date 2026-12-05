@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.23 — 5 December 2026
+
+- Batch the portable receipt and gate artifacts together in bounded Git reads before checkout synchronization. Retain receipt comparison, exact artifact digests and documentation applicability checks.
+
 ## 0.19.22 — 5 December 2026
 
 - Check remote main and the matching integrated request commit together before local synchronization. Fetch missing exact objects in one batch and keep full receipt and artifact verification before updating local main.
