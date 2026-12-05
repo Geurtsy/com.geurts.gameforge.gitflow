@@ -59,6 +59,14 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowSceneRecovery TestGitFlowDerivedAssets.DerivedAssetRecovery TestGitFlowFolderMetadata TestGitFlowQueue.UnityQualificationWorkerSelection
+      - name: Validate mandatory and reusable gate evidence
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: >-
+          python -m unittest -v
+          TestGitFlowQueue.QueueAcceptance.test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache
+          TestGitFlowQueue.QueueAcceptance.test_specialist_cache_persists_fresh_evidence_and_keeps_reused_bytes
+          TestGitFlowQueue.QueueAcceptance.test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh

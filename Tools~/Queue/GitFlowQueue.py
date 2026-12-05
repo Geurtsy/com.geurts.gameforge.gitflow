@@ -1016,8 +1016,9 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
                        git=git(workspace, '--version'), declared=check.get('environment', {}),
                        tools={arg: file_digest(arg) for arg in check['command'] if Path(arg).is_absolute() and Path(arg).is_file()})
     key = input_key(workspace, check, policy_hash, environment)
-    cached = cache.get(key)
-    if check['kind'] == 'specialist' and cached:
+    specialist = check['kind'] == 'specialist'
+    cached = cache.get(key) if specialist and cache is not None else None
+    if cached:
         folder = plain(cached['folder'])
         if all(plain(folder / name).is_file() and digest((folder / name).read_bytes()) == value
                for name, value in cached['artifacts'].items()):
@@ -1056,16 +1057,15 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
                 or result.get('warnings') != 0 or result.get('errors') != 0 or result.get('skipped', 0) != 0):
             raise QueueError('Gate lacks a successful exact-candidate report with zero warnings/errors/skips.')
         artifacts = {}
-        total = 0
         for path in folder.iterdir():
             plain(path)
             if not path.is_file():
                 raise QueueError('Gate artifacts must be regular flat files; unsupported evidence was retained.')
-            total += path.stat().st_size
             artifacts[path.name] = file_digest(path)
         value = dict(name=check['name'], kind=check['kind'], candidate=candidate, evidence_candidate=candidate, key=key, environment=environment,
                      started_utc=started, completed_utc=utc(), folder=str(folder), artifacts=artifacts, reused=False)
-        cache[key] = value
+        if specialist and cache is not None:
+            cache[key] = value
         return value
     except (Recovered, Blocked):
         raise
@@ -1488,7 +1488,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             previous = publish_record(root, remote, lease, previous, reference, value)
             update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
             cache_path = Path(config['workspace_root']) / 'evidence_cache.json'
-            cache = read_json(cache_path) if cache_path.exists() else {}
+            cache = None
             from GitFlowFolderMetadata import Recovered
             while True:
                 checks = []
@@ -1499,9 +1499,13 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                         if documentation and check.get('code_only', check['kind'] == 'compilation'):
                             result = documentation_gate(workspace, evidence_root, check, candidate, documentation)
                         else:
+                            specialist = check['kind'] == 'specialist'
+                            if specialist and cache is None:
+                                cache = read_json(cache_path) if cache_path.exists() else {}
                             result = execute_gate(workspace, evidence_root, check, candidate, config['policy_hash'], cache, policy, base_main=main)
+                            if specialist and not result['reused']:
+                                durable(cache_path, cache)
                         checks.append(result)
-                        durable(cache_path, cache)
                     break
                 except Recovered as recovered:
                     # These native outputs are source progress, never a compiler pass or a paid repair.

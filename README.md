@@ -19,7 +19,7 @@ Install from the authoritative released catalogue. During project setup, agents 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.1",
+  "packageVersion": "0.20.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
