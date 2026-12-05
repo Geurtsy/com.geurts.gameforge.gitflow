@@ -1,0 +1,8 @@
+test_control_commit_batches_exact_artifacts_in_linked_worktree (TestGitFlowQueue.QueueAcceptance.test_control_commit_batches_exact_artifacts_in_linked_worktree) ... ok
+test_exact_source_is_idempotent_and_delivery_retains_ancestry (TestGitFlowQueue.QueueAcceptance.test_exact_source_is_idempotent_and_delivery_retains_ancestry) ... ok
+test_atomic_delivery_reads_lease_request_and_main_together (TestGitFlowLeaseTiming.TimingAcceptance.test_atomic_delivery_reads_lease_request_and_main_together) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 45.979s
+
+OK
