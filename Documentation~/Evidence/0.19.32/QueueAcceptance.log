@@ -1,0 +1,10 @@
+test_changed_nested_package_file_blocks_and_restores_candidate (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_changed_nested_package_file_blocks_and_restores_candidate) ... ok
+test_missing_profile_inputs_leave_request_queued_and_resume_after_restoration (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_missing_profile_inputs_leave_request_queued_and_resume_after_restoration) ... ok
+test_native_failure_and_unrelated_dependency_drift_restore_files (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_native_failure_and_unrelated_dependency_drift_restore_files) ... ok
+test_tampered_profile_and_repository_package_are_refused (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_tampered_profile_and_repository_package_are_refused) ... ok
+test_verified_overlay_restores_exact_candidate_inputs (TestGitFlowLocalUnityPackages.LocalUnityPackagesAcceptance.test_verified_overlay_restores_exact_candidate_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 45.929s
+
+OK
