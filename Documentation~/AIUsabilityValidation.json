@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.17",
+  "packageVersion": "0.19.18",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T06:02:34.554559+00:00",
-  "documentationAuthorityCommit": "fb43fe99f7e1bbc22238f8d375e1c992c3c9b6c7",
+  "recordedUtc": "2026-12-05T06:28:53.921735+00:00",
+  "documentationAuthorityCommit": "974c2f09f3b128eeb86238b0d503ee037d04d92d",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
+  "testedSourceCommit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.17",
+      "version": "0.19.18",
       "source": "git",
-      "commit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5"
+      "commit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#fb2587e22510f98e8d895e9c93a5c030f01d269c"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,62 +148,78 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.17/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.18/Native.xml",
   "queueAcceptance": {
-    "passed": 3,
+    "passed": 4,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.17/QueueAcceptance.log",
-    "testedSourceCommit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
-    "scope": "Verified configuration under the processor lock, one common-directory lookup during a guarded idle pass, refusal after guard tampering, exact fencing before publication after controller identity drift, candidate preservation, and successful guarded publication."
+    "report": "Documentation~/Evidence/0.19.18/QueueAcceptance.log",
+    "testedSourceCommit": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
+    "scope": "Verified a joint lease and main read ahead of claim, exact newer base ancestry, refusal before claim when remote main is missing, a fresh post-gate main check that prevents stale publication, and retention of the original request after uncertain heartbeat/access."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.17/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.18/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.17/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.18/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.17/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.18/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.16.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.17.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "processorPassIdentityBenchmark": {
-    "tested_source": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
-    "matched_samples": 4,
-    "git_calls": {
-      "prior": 7,
-      "reused": 4
+  "claimMainBenchmark": {
+    "tested_source": "fb2587e22510f98e8d895e9c93a5c030f01d269c",
+    "matched_samples": 2,
+    "ref_reads_before_claim": {
+      "prior": 3,
+      "combined": 2
     },
-    "common_directory_reads": {
-      "prior": 4,
-      "reused": 1
+    "match": {
+      "same_claim_parent": true,
+      "main_refresh_before_publish": true
     },
-    "samples_ms": {
+    "models": {
       "prior": [
-        3089.4,
-        980.8,
-        1003.6,
-        974.6
+        {
+          "phase": "first",
+          "reads_before_claim": 3,
+          "claim_elapsed_ms": 3641.8,
+          "same_claim_parent": true,
+          "main_refresh_before_publish": true
+        },
+        {
+          "phase": "released",
+          "reads_before_claim": 3,
+          "claim_elapsed_ms": 1920.6,
+          "same_claim_parent": true,
+          "main_refresh_before_publish": true
+        }
       ],
-      "reused": [
-        607.4,
-        597.9,
-        570.5,
-        566.1
+      "combined": [
+        {
+          "phase": "first",
+          "reads_before_claim": 2,
+          "claim_elapsed_ms": 2807.2,
+          "same_claim_parent": true,
+          "main_refresh_before_publish": true
+        },
+        {
+          "phase": "released",
+          "reads_before_claim": 2,
+          "claim_elapsed_ms": 1611.0,
+          "same_claim_parent": true,
+          "main_refresh_before_publish": true
+        }
       ]
     },
-    "medians_ms": {
-      "prior": 992.2,
-      "reused": 584.2
-    },
-    "scope": "Alternating matched guarded idle passes in fresh disposable Git repositories. Both produced the same idle state and found the same expected seed main without acquiring a lease. The timing includes one local bare-remote advertisement and excludes fixture setup."
+    "scope": "Full disposable real-Git integrations with a required compilation fixture, once with no lease ref and once with a released lease. Count stops before the claim push. Timing covers the local bare remotes and is not a deployed-network speed estimate."
   }
 }

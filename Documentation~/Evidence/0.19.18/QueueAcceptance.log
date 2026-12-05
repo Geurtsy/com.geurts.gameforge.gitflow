@@ -1,0 +1,9 @@
+test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication (TestGitFlowQueue.QueueAcceptance.test_processor_claim_batches_main_and_lease_but_rechecks_main_before_publication) ... ok
+test_processor_cannot_claim_a_lease_without_advertised_main (TestGitFlowQueue.QueueAcceptance.test_processor_cannot_claim_a_lease_without_advertised_main) ... ok
+test_main_cannot_publish_while_gate_runs_or_overwrite_new_main (TestGitFlowQueue.QueueAcceptance.test_main_cannot_publish_while_gate_runs_or_overwrite_new_main) ... ok
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 79.575s
+
+OK
