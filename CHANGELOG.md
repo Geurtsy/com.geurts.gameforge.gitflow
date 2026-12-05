@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 — 6 December 2026
+
+- Register and optionally start a guarded Windows publisher task for the current user. Bind it to the immutable runner and reviewed configuration, and optionally keep a separate local main worktree synchronized.
+
 ## 0.19.34 — 6 December 2026
 
 - Request twelve full compiler qualification workers with stable Compatibility 0.5.0 or later and at least 16 available logical CPUs. All assembly inputs and diagnostic checks are required.
