@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "testedSourceCommit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
+  "baselineSourceCommit": "b705bb83ab70acee027b31dbc944d0648f2c4f50",
+  "baseline": {
+    "processes": 8,
+    "commands": [
+      [
+        "show",
+        "<base>:version.txt"
+      ],
+      [
+        "rev-parse",
+        "HEAD"
+      ],
+      [
+        "diff",
+        "--name-only"
+      ],
+      [
+        "add",
+        "--",
+        "version.txt"
+      ],
+      [
+        "commit",
+        "-m",
+        "Assign integration version 1.0.1"
+      ],
+      [
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      [
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-path",
+        "MERGE_HEAD"
+      ],
+      [
+        "rev-parse",
+        "HEAD"
+      ]
+    ],
+    "version": "1.0.1",
+    "warnings": 0,
+    "errors": 0,
+    "gateCandidatePublished": true,
+    "unchangedVersionReturnsCandidate": false,
+    "unchangedVersionCalls": []
+  },
+  "candidate": {
+    "processes": 6,
+    "commands": [
+      [
+        "show",
+        "<base>:version.txt"
+      ],
+      [
+        "diff",
+        "--name-only"
+      ],
+      [
+        "add",
+        "--",
+        "version.txt"
+      ],
+      [
+        "commit",
+        "-m",
+        "Assign integration version 1.0.1"
+      ],
+      [
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      [
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-path",
+        "MERGE_HEAD",
+        "HEAD"
+      ]
+    ],
+    "version": "1.0.1",
+    "warnings": 0,
+    "errors": 0,
+    "gateCandidatePublished": true,
+    "unchangedVersionReturnsCandidate": true,
+    "unchangedVersionCalls": [
+      [
+        "rev-parse",
+        "HEAD"
+      ]
+    ]
+  },
+  "scope": "Version assignment before the validation checkpoint"
+}
