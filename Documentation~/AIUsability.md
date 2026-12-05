@@ -158,6 +158,8 @@ Required checks finish before an atomic update of main, request state and the sh
 
 Queue refs use refs/heads/gameforge/queue and the shared lease uses refs/heads/gameforge/integration-lease. Lease protocol 1 follows the [current ownership timing](#shorter-ownership-timing-and-adoption). Older supported records retain their declared interval. A contender observes an unchanged exact object for the full monotonic interval. PID and wall-clock timestamps never grant ownership. A publisher claiming work reads the lease and exact remote main together. The verified claim retains that main as the candidate base, and the publisher reads main again after required validation before delivery. All publication targets are atomically fenced. Ambiguous writes fence the owner and preserve verification evidence. Owner inspection exposes machine, owner, request/stage and recorded renewal separately from unknown process health.
 
+Before merging a request, the publisher verifies its reserved workspace and checks for dirty files and an incomplete merge. It reuses a clean workspace already at the verified main commit. An older workspace still requires a fast-forward, and divergent work remains available for explicit recovery.
+
 Each publisher poll reads a fresh request-ref advertisement. The running publisher reuses the integrated status of an exact control commit observed in that process. New and changed refs are read and checked before selection. A process restart begins with no saved polling state.
 
 Start configured background publisher starts one deterministic native program. It is not proof of readiness; inspect the shared owner and local recorded state. Graceful stop finishes the owned request before exiting. Prepare stopped publisher to resume only removes a known stop marker under OS ownership locks. Blocked requests require exact same-request continuation with reviewed request/candidate commits. Unchanged failed inputs are not retried.
@@ -254,7 +256,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.18",
+  "packageVersion": "0.19.19",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

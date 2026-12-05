@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.19 — 5 December 2026
+
+- Reuse a clean publisher workspace already at the verified main commit without another ancestry check or merge. Read worktree identity and the merge marker location together. Retain fast-forward-only preparation and preserve unfinished work.
+
 ## 0.19.18 — 5 December 2026
 
 - Read remote main and the current lease in one advertisement before claiming a request. Still verify the exact lease claim and recheck remote main after validation before publication.
