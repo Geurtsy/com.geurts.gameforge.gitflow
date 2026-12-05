@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.28",
+  "packageVersion": "0.19.29",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T11:04:01.569375+00:00",
-  "documentationAuthorityCommit": "263f8bb88ad68a707e6be0d42fb6f8470c96ebcf",
+  "recordedUtc": "2026-12-05T11:30:04.602581+00:00",
+  "documentationAuthorityCommit": "23f319093878085f7763625ecd56fdaef1c9eebe",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "be2d43b72923ece17499e93509334e729f19db3b",
+  "testedSourceCommit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.28",
+      "version": "0.19.29",
       "source": "git",
-      "commit": "be2d43b72923ece17499e93509334e729f19db3b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#be2d43b72923ece17499e93509334e729f19db3b"
+      "commit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6f12f044c0474fb4248fed609975d40a257ee0bd"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,35 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.28/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.29/Native.xml",
   "queueAcceptance": {
     "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.28/QueueAcceptance.log",
-    "testedSourceCommit": "be2d43b72923ece17499e93509334e729f19db3b",
-    "scope": "Verified clean publisher workspace reuse with the locked Git common directory and a single status and HEAD read, refusal of dirty or unfinished work, fast-forward-only reuse, and the candidate identity checks around the publication gate."
+    "report": "Documentation~/Evidence/0.19.29/QueueAcceptance.log",
+    "testedSourceCommit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
+    "scope": "Verified exact version-stamp candidate capture, required compilation for documentation when the exception is disabled, unchanged documentation and continuation behavior, zero-warning enforcement, and rejection of candidate movement around the gate."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.28/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.29/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.28/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.29/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.28/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.29/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.27.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.28.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "warmWorkspaceRead": {
+  "versionAssignmentReads": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.28/WarmWorkspaceRead.json"
+    "report": "Documentation~/Evidence/0.19.29/VersionAssignmentReads.json"
   }
 }

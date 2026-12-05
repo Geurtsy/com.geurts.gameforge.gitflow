@@ -1,0 +1,11 @@
+test_gate_and_publication_read_candidate_and_merge_marker_together (TestGitFlowQueue.QueueAcceptance.test_gate_and_publication_read_candidate_and_merge_marker_together) ... ok
+test_documentation_publication_is_truthful_and_resumes_without_compilation (TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation) ... ok
+test_documentation_mixed_code_still_blocks_on_a_single_warning (TestGitFlowQueue.QueueAcceptance.test_documentation_mixed_code_still_blocks_on_a_single_warning) ... ok
+test_passing_gate_cannot_move_the_clean_candidate_head (TestGitFlowQueue.QueueAcceptance.test_passing_gate_cannot_move_the_clean_candidate_head) ... ok
+test_prepublication_preserves_clean_candidate_head_changed_after_gate (TestGitFlowQueue.QueueAcceptance.test_prepublication_preserves_clean_candidate_head_changed_after_gate) ... ok
+test_failure_blocks_following_work_and_never_changes_main (TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 164.065s
+
+OK

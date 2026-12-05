@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.29 — 5 December 2026
+
+- Reuse the checked version-stamp HEAD and omit the pre-version documentation read when compilation is required for all requests.
+
 ## 0.19.28 — 5 December 2026
 
 - Reuse the locked common Git directory and read the clean workspace status and exact HEAD together before reusing the publisher worktree.
