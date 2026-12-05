@@ -36,7 +36,7 @@ jobs:
       - name: Validate guarded priority processing
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_guarded_priority_runs_exact_waiting_request_then_restores_fifo TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_guarded_priority_runs_exact_waiting_request_then_restores_fifo TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main TestGitFlowQueue.QueueAcceptance.test_gate_and_publication_read_candidate_and_merge_marker_together TestGitFlowQueue.QueueAcceptance.test_passing_gate_cannot_move_the_clean_candidate_head TestGitFlowQueue.QueueAcceptance.test_prepublication_preserves_clean_candidate_head_changed_after_gate TestGitFlowQueue.QueueAcceptance.test_candidate_head_read_preserves_an_unfinished_merge
       - name: Validate request header batching and bounded lease reads
         working-directory: Tools~/Queue
         shell: pwsh
