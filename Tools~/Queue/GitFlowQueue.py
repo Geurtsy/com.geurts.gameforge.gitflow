@@ -1037,9 +1037,6 @@ def publish_record(root, remote, lease, previous, reference, value, artifacts=No
         inherited[name] = header.split()[2]
     child = object_commit(root, previous, value, 'Queue ' + value['state'] + ' ' + value['id'], artifacts, inherited)
     lease.publish(root, remote, [child + ':' + reference, *targets])
-    if remote_ref(root, remote, reference) != child:
-        lease.failed(QueueError('Published queue result could not be verified.'))
-        raise QueueError('Publication is uncertain; reconcile this exact request instead of resubmitting.')
     return child
 
 
