@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.30 — 5 December 2026
+
+- Stream submission backups and their digests in bounded buffers while retaining original file and index bytes.
+
 ## 0.19.29 — 5 December 2026
 
 - Reuse the checked version-stamp HEAD and omit the pre-version documentation read when compilation is required for all requests.

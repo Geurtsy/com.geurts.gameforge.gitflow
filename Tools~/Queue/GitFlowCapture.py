@@ -1,6 +1,7 @@
 """Capture explicitly scoped saved work with a separate Git index, never changing the live checkout."""
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import uuid
 
@@ -148,7 +149,7 @@ def commit_local(q, root, scopes=None, title='Commit saved local changes'):
         q.plain(journal / 'index.before.bin')
         journal.mkdir(parents=True)
         index = Path(q.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
-        (journal / 'index.before.bin').write_bytes(index.read_bytes())
+        shutil.copyfile(index, journal / 'index.before.bin')
         repository = q.plain(Path(q.git(root, 'rev-parse', '--show-toplevel')))
         prefix = root.relative_to(q.plain(repository.resolve(strict=True))).as_posix()
         selected_repository_paths = {name if prefix == '.' else prefix + '/' + name for name in selected}
@@ -157,10 +158,11 @@ def commit_local(q, root, scopes=None, title='Commit saved local changes'):
         for number, name in enumerate(pending):
             path = q.plain(repository / name)
             artifact = str(number) + '.original' if path.is_file() else None
-            data = path.read_bytes() if artifact is not None else None
+            checksum = None
             if artifact is not None:
-                (journal / artifact).write_bytes(data)
-            originals[name] = dict(artifact=artifact, sha256=q.digest(data) if data is not None else None)
+                with path.open('rb') as source, (journal / artifact).open('xb') as backup:
+                    checksum = q.hash_stream(source, backup)
+            originals[name] = dict(artifact=artifact, sha256=checksum)
         outside_paths = sorted(set(pending) - selected_repository_paths)
         outside_signatures = {name: originals[name]['sha256'] for name in outside_paths}
         record = dict(state='prepared', parent=parent, branch=branch, snapshot=snapshot,

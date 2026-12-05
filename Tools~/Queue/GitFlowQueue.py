@@ -68,9 +68,19 @@ def digest(value):
     return hashlib.sha256(value if isinstance(value, bytes) else encoded(value).encode()).hexdigest()
 
 
+def hash_stream(source, destination=None):
+    """Hash a binary stream and optionally retain the exact same bytes."""
+    checksum = hashlib.sha256()
+    while chunk := source.read(256 * 1024):
+        checksum.update(chunk)
+        if destination is not None:
+            destination.write(chunk)
+    return checksum.hexdigest()
+
+
 def file_digest(path):
     with Path(path).open('rb') as source:
-        return hashlib.file_digest(source, 'sha256').hexdigest() if hasattr(hashlib, 'file_digest') else digest(source.read())
+        return hashlib.file_digest(source, 'sha256').hexdigest() if hasattr(hashlib, 'file_digest') else hash_stream(source)
 
 
 def utc():
