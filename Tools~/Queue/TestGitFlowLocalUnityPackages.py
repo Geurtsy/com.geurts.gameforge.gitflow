@@ -1,9 +1,12 @@
 """Real Git verifies that temporary native dependencies cannot become candidate files."""
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
+from unittest import mock
 
 import GitFlowQueue as queue
 from GitFlowLocalUnityPackages import COMPATIBILITY, LOCK, MANIFEST, inputs, validate
@@ -11,7 +14,7 @@ from GitFlowLocalUnityPackages import COMPATIBILITY, LOCK, MANIFEST, inputs, val
 
 class LocalUnityPackagesAcceptance(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix='gitflow_unity_packages_')
+        temporary = tempfile.TemporaryDirectory(prefix='gqu_', dir='C:/' if os.name == 'nt' else None)
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         self.repository = root / 'Game'
@@ -113,3 +116,84 @@ class LocalUnityPackagesAcceptance(unittest.TestCase):
             with inputs(queue, self.repository, self.evidence, self.policy, self.command):
                 self.fail('Git checkout reached the native invocation')
         self.assert_restored()
+
+    def test_missing_profile_inputs_leave_request_queued_and_resume_after_restoration(self):
+        root = self.repository.parent
+        remote = root / 'Remote.git'
+        workspace = root / 'Publisher'
+        helper = root / 'GitFlowUnity.py'
+        helper.write_text(
+            'import json, sys\n'
+            'from pathlib import Path\n'
+            'evidence, candidate, run = sys.argv[2:]\n'
+            'manifest = json.loads(Path("Packages/manifest.json").read_bytes())["dependencies"]\n'
+            'path = Path("Packages/packages-lock.json")\n'
+            'lock = json.loads(path.read_bytes())\n'
+            'lock["dependencies"]["com.unity.ugui"].update(source="local", version=manifest["com.unity.ugui"])\n'
+            'path.write_text(json.dumps(lock), encoding="utf-8")\n'
+            'result = dict(run=run, candidate=candidate, status="passed", warnings=0, errors=0, skipped=0)\n'
+            '(Path(evidence) / "result.json").write_text(json.dumps(result), encoding="utf-8")\n',
+            encoding='utf-8',
+        )
+        (self.repository / 'version.txt').write_text('1.0.0\n')
+        queue.git(self.repository, 'add', 'version.txt')
+        queue.git(self.repository, 'commit', '-m', 'Seed version')
+        base = queue.git(self.repository, 'rev-parse', 'HEAD')
+        queue.git(root, 'init', '--bare', str(remote))
+        queue.git(self.repository, 'remote', 'add', 'origin', str(remote))
+        queue.git(self.repository, 'push', 'origin', 'main')
+        command = [sys.executable, str(helper), 'compile-project', '{evidence}', '{candidate}', '{run}']
+        policy = dict(self.policy, schema=1, version_file='version.txt', documentation_only=False,
+                      checks=[dict(name='compile_project', kind='compilation', command=command,
+                                   inputs=['.'], timeout_seconds=30)])
+        config = queue.configure(self.repository, 'origin', workspace, policy)
+        queue.git(self.repository, 'switch', '-c', 'worker')
+        (self.repository / 'task.txt').write_text('Fixture change\n')
+        queue.git(self.repository, 'add', 'task.txt')
+        queue.git(self.repository, 'commit', '-m', 'Prepare fixture change')
+        queued = queue.submit(self.repository, 'origin', 'Fixture profile preflight', 'patch',
+                              'Exercise a publisher-side delay', committed_only=True)
+        rows = queue.entries(self.repository, 'origin')
+        self.assertEqual(rows[0][2], queued)
+        control = queue.common(self.repository) / 'gameforge_queue'
+
+        def untouched():
+            self.assertEqual(queue.entries(self.repository, 'origin'), rows)
+            self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), base)
+            self.assertEqual(queue.leases.snapshot(queue, self.repository, 'origin'), (None, None))
+            self.assertFalse((workspace / 'Workspace').exists())
+
+        original_profile = self.profile.read_bytes()
+        self.profile.write_bytes(original_profile + b' ')
+        with self.assertRaisesRegex(queue.LocalUnityProfileUnavailable, 'Reviewed policy bytes changed'):
+            queue.process_once(self.repository)
+        untouched()
+        self.profile.write_bytes(original_profile)
+        metadata = self.prepared / 'package.json'
+        original_metadata = metadata.read_bytes()
+        metadata.unlink()
+        restored = False
+
+        def after_wait(_seconds):
+            nonlocal restored
+            observed = queue.read_json(control / 'state.json')
+            if not restored:
+                self.assertEqual(observed['state'], 'waiting_for_local_unity_packages')
+                self.assertEqual(observed['request'], queued['id'])
+                self.assertIn('package.json', observed['detail'])
+                untouched()
+                metadata.write_bytes(original_metadata)
+                restored = True
+            elif observed['state'] == 'idle':
+                queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA))
+
+        with mock.patch.object(queue, 'time', mock.Mock(wraps=time)) as clock:
+            clock.sleep.side_effect = after_wait
+            queue.serve(self.repository, queue.digest(config))
+        self.assertTrue(restored)
+        origin, _, delivered = queue.entries(self.repository, 'origin')[0]
+        self.assertEqual(delivered['id'], queued['id'])
+        self.assertEqual(delivered['state'], 'integrated')
+        self.assertEqual(len(delivered['attempts']), 1)
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), delivered['main_commit'])
+        queue.verify_published_evidence(self.repository, origin, delivered)

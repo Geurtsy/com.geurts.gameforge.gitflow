@@ -18,6 +18,8 @@ Published: the checked changes have reached main, the shared accepted version. R
 Integrated: delivery and required local synchronization have completed.
 Blocked / Validation failed: work stopped for a specific problem. Your work is retained. There is no skip button.
 
+Waiting for local Unity packages: the request is queued while the publisher waits for its reviewed prepared package profile. The operator can restore the profile and the running publisher will check it again.
+
 WHAT GETS INCLUDED?
 Capture Scope is the project folder selected during setup. The button takes saved changes in that folder and the Unity metadata that identifies those assets. Preview saved changes shows the saved files it would include and any excluded files. It does not save unsaved work itself.
 
@@ -63,7 +65,7 @@ An ordinary Git push does not add work to the queue automatically. Direct pushes
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.31",
+  "packageVersion": "0.19.32",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

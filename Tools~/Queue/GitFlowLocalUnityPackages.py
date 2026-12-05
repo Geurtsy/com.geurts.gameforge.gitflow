@@ -87,6 +87,23 @@ def profile(q, selection):
     return data
 
 
+def prepared_root(q, name, item):
+    root = outside_git(q, item['path'])
+    if not root.is_dir():
+        raise q.QueueError('Prepared Unity package is unavailable: ' + name)
+    metadata = q.read_json(q.plain(root / 'package.json'))
+    if not isinstance(metadata, dict) or (metadata.get('name'), metadata.get('version')) != (name, item['prepared_version']):
+        raise q.QueueError('Prepared Unity package identity changed: ' + name)
+    return root
+
+
+def require_available(q, selection):
+    """Check the reviewed profile and package identities before a request is claimed."""
+    data = profile(q, selection)
+    for name, item in data['packages'].items():
+        prepared_root(q, name, item)
+
+
 @contextmanager
 def inputs(q, workspace, evidence, policy, command, session_outputs=()):
     """Restore publishable project bytes with the parent-owned session after Unity stops."""
@@ -114,12 +131,7 @@ def inputs(q, workspace, evidence, policy, command, session_outputs=()):
                     or original.get('source') not in {'registry', 'builtin'}
                     or dependencies.get(name, item['original_version']) != item['original_version']):
                 raise q.QueueError('The candidate Unity package pin changed: ' + name)
-            root = outside_git(q, item['path'])
-            if not root.is_dir():
-                raise q.QueueError('Prepared Unity package is unavailable: ' + name)
-            metadata = q.read_json(q.plain(root / 'package.json'))
-            if (metadata.get('name'), metadata.get('version')) != (name, item['prepared_version']):
-                raise q.QueueError('Prepared Unity package identity changed: ' + name)
+            root = prepared_root(q, name, item)
             roots[name] = root
             resolved[name] = 'file:' + root.as_posix()
             inventory[name] = observe(q, root)
