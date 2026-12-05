@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.2 — 6 December 2026
+
+- Reserve evidence-cache reads and writes for specialist checks. Mandatory validation still runs on the exact candidate and retains its invocation, artifacts and receipt.
+
 ## 0.20.1 — 6 December 2026
 
 - Journal local checkout preservation before a fast-forward and retain unresolved verification across polls and restarts. A matching checkout can recover automatically. Explicit review archives the exact journal without changing local files.

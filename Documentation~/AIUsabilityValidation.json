@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.1",
+  "packageVersion": "0.20.2",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T22:57:30.915496+00:00",
-  "documentationAuthorityCommit": "1c8e1bb086565b9baab2a60d02910c605b761a27",
+  "recordedUtc": "2026-12-05T23:18:37.226347+00:00",
+  "documentationAuthorityCommit": "6f7a08885cc141b196f0992cbd765dcaf2d3c69b",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f7146116927abb6019791f7acae70e86d2367988",
+  "testedSourceCommit": "04d376df62d5b320995d2013b16c226343e59f78",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.1",
+      "version": "0.20.2",
       "source": "git",
-      "commit": "f7146116927abb6019791f7acae70e86d2367988",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f7146116927abb6019791f7acae70e86d2367988"
+      "commit": "04d376df62d5b320995d2013b16c226343e59f78",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#04d376df62d5b320995d2013b16c226343e59f78"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,42 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.1/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.2/Native.xml",
   "queueAcceptance": {
-    "passed": 5,
+    "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.1/QueueAcceptance.log",
-    "testedSourceCommit": "f7146116927abb6019791f7acae70e86d2367988",
-    "scope": "Verified preserved pending proofs across polls, continued shared publication during local review, exact acknowledgement, receipt interruption recovery, legacy preservation failures, worktree rechecks and unchanged local edits."
+    "report": "Documentation~/Evidence/0.20.2/QueueAcceptance.log",
+    "testedSourceCommit": "04d376df62d5b320995d2013b16c226343e59f78",
+    "scope": "Verified exact-candidate mandatory publication with a malformed untouched legacy cache, persisted specialist evidence without a redundant write on reuse, and verified specialist input matching and provenance."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.1/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.2/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.1/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.2/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.1/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.2/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.1.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "localPreservationVerification": {
-    "tested_source": "f7146116927abb6019791f7acae70e86d2367988",
-    "coverage": [
-      "Concurrent edit retains unverified preservation on current main",
-      "Local review does not stop later remote publication",
-      "Exact review archives the pending journal without changing local main",
-      "Exact work and index reverify after interruption before receipt persistence",
-      "A retained legacy post-fast-forward error requires explicit review"
-    ],
-    "journal_cost": "Documentation~/Evidence/0.20.1/PreservationJournalCost.json"
+  "gateCacheVerification": {
+    "tested_source": "04d376df62d5b320995d2013b16c226343e59f78",
+    "benchmark": "Documentation~/Evidence/0.20.2/GateCacheCost.json",
+    "scope": "Isolated mandatory-only legacy cache I/O and real-Git cache admission regressions."
   }
 }

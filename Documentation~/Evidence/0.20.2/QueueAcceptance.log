@@ -1,0 +1,8 @@
+test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache (TestGitFlowQueue.QueueAcceptance.test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache) ... ok
+test_specialist_cache_persists_fresh_evidence_and_keeps_reused_bytes (TestGitFlowQueue.QueueAcceptance.test_specialist_cache_persists_fresh_evidence_and_keeps_reused_bytes) ... ok
+test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance (TestGitFlowQueue.QueueAcceptance.test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 93.425s
+
+OK

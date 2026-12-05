@@ -1942,6 +1942,58 @@ class QueueAcceptance(unittest.TestCase):
                                                          model='configured', effort='high', window_seconds=10800))
         self.assertEqual(queue.read_json(self.workspace_root / 'ownership.json'), final)
 
+    def test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache(self):
+        cache = self.workspace_root / 'evidence_cache.json'
+        legacy_bytes = b'invalid legacy cache bytes'
+        cache.write_bytes(legacy_bytes)
+        self.source()
+        with mock.patch.object(queue, 'read_json', wraps=queue.read_json) as reads:
+            delivered = queue.process_once(self.repository)
+        self.assertFalse(any(call.args[0] == cache for call in reads.call_args_list))
+        self.assertEqual(cache.read_bytes(), legacy_bytes)
+        self.assertEqual(delivered['state'], 'integrated')
+        gate, = delivered['receipt']['checks']
+        self.assertEqual(gate['kind'], 'compilation')
+        self.assertEqual(gate['evidence_candidate'], delivered['main_commit'])
+        self.assertFalse(gate['reused'])
+        report = queue.read_json(Path(gate['folder']) / 'result.json')
+        self.assertEqual((report['status'], report['warnings'], report['errors'], report['skipped']), ('passed', 0, 0, 0))
+        control, = queue.entries(self.repository, 'origin')
+        queue.verify_published_evidence(self.repository, control[0], delivered)
+
+    def test_specialist_cache_persists_fresh_evidence_and_keeps_reused_bytes(self):
+        config = queue.configuration(self.repository)
+        specialist = dict(config['policy']['checks'][0], name='review_gate', kind='specialist', inputs=['Gate.py'])
+        config['policy']['checks'].append(specialist)
+        config['policy_hash'] = queue.digest(config['policy'])
+        queue.durable(queue.common(self.repository) / 'gameforge_queue/configuration.json', config)
+        queue.durable(self.workspace_root / 'ownership.json', config)
+        cache = self.workspace_root / 'evidence_cache.json'
+        legacy = {'legacy': {'kind': 'compilation'}}
+        queue.durable(cache, legacy)
+
+        self.source()
+        first = queue.process_once(self.repository)
+        compilation, specialist = first['receipt']['checks']
+        self.assertFalse(compilation['reused'])
+        self.assertFalse(specialist['reused'])
+        self.assertEqual(set(queue.read_json(cache)), {'legacy', specialist['key']})
+        retained = cache.read_bytes()
+
+        self.source('unrelated.txt')
+        with mock.patch.object(queue, 'durable', wraps=queue.durable) as writes:
+            second = queue.process_once(self.repository)
+        self.assertEqual(second['state'], 'integrated')
+        self.assertFalse(any(call.args[0] == cache for call in writes.call_args_list))
+        self.assertEqual(cache.read_bytes(), retained)
+        compilation, reused = second['receipt']['checks']
+        self.assertEqual(compilation['evidence_candidate'], second['main_commit'])
+        self.assertFalse(compilation['reused'])
+        self.assertTrue(reused['reused'])
+        self.assertEqual(reused['candidate'], second['main_commit'])
+        self.assertEqual(reused['evidence_candidate'], first['main_commit'])
+
+
     def test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance(self):
         check = dict(self.policy['checks'][0], kind='specialist', inputs=['feature.txt', 'Gate.py'])
         cache = {}
