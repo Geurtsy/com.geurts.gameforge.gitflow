@@ -273,6 +273,10 @@ class QueueAcceptance(unittest.TestCase):
         configuration = queue.configuration(self.repository)
         first = queue.process_once(self.repository)
         first_ref = queue.PREFIX + first['id']
+        missing = sync(queue, self.repository, configuration, local, dict(first, id='request_' + '0' * 40))
+        self.assertEqual(missing['state'], 'blocked')
+        self.assertIn('one exact integrated queue receipt', missing['detail'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
         real_git = queue.git
         observations = []
 
@@ -298,6 +302,36 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(synced['state'], 'synchronized')
         self.assertEqual(synced['request'], second['id'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), second['main_commit'])
+
+    def test_recent_consumer_sync_fetches_missing_main_and_receipt_together(self):
+        from GitFlowCheckoutSync import sync
+
+        receiver = self.root / 'Receiver'
+        local = self.root / 'Local'
+        queue.git(self.root, 'clone', '--no-local', '--single-branch', '--branch', 'main',
+                  str(self.remote), str(receiver))
+        queue.git(receiver, 'switch', '--detach', self.base)
+        queue.git(receiver, 'worktree', 'add', str(local), 'main')
+        self.source()
+        configuration = queue.configuration(self.repository)
+        recent = queue.process_once(self.repository)
+        main = recent['main_commit']
+        control = queue.remote_ref(self.repository, 'origin', queue.PREFIX + recent['id'])
+        for identity in (main, control):
+            with self.assertRaises(queue.QueueError):
+                queue.git(receiver, 'cat-file', '-e', identity)
+        fetch_head = Path(queue.git(receiver, 'rev-parse', '--path-format=absolute', '--git-path', 'FETCH_HEAD'))
+        fetch_head.write_bytes(b'preserve previous fetch observation\n')
+        with mock.patch.object(queue, 'run', wraps=queue.run) as calls:
+            result = sync(queue, receiver, configuration, local, recent)
+        fetches = [call for call in calls.call_args_list if call.args[0][:2] == ['git', 'fetch']]
+        self.assertEqual(len(fetches), 1)
+        self.assertEqual(fetches[0].args[0], ['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--stdin', 'origin'])
+        self.assertEqual(fetches[0].kwargs['data'].decode('ascii').splitlines(), [main, control])
+        self.assertEqual(result['state'], 'synchronized')
+        self.assertEqual(result['request'], recent['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), main)
+        self.assertEqual(fetch_head.read_bytes(), b'preserve previous fetch observation\n')
 
     def test_service_syncs_verified_delivery_after_lease_release_is_rejected(self):
         from GitFlowCheckoutSync import snapshot

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.22 — 5 December 2026
+
+- Check remote main and the matching integrated request commit together before local synchronization. Fetch missing exact objects in one batch and keep full receipt and artifact verification before updating local main.
+
 ## 0.19.21 — 5 December 2026
 
 - Check the recorded delivery and submitted source against fresh remote main in one Git ancestry query before synchronizing publisher checkouts. Retain fast-forward-only synchronization and refuse a missing commit.

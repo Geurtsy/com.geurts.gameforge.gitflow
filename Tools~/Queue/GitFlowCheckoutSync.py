@@ -123,7 +123,7 @@ def sync(queue, root, config, target, recent=None, *, idle_main=None):
 
 
 def observe_remote_main(queue, root, remote, recent):
-    """Observe main and a recent delivery's control ref in one authenticated advertisement."""
+    """Read fresh main and optionally advertise the recent control ref for a combined object check."""
     main_ref = 'refs/heads/main'
     if not recent:
         return queue.remote_ref(root, remote, main_ref), None
@@ -142,8 +142,6 @@ def observe_remote_main(queue, root, remote, recent):
             raise queue.QueueError('Unexpected or duplicate advertised checkout synchronization ref.')
         observed[reference] = identity
     main = observed.get(main_ref)
-    if main:
-        queue.commit_objects(root, remote, [main])
     advertised = [(observed[request_ref], request_ref)] if request_ref in observed else []
     return main, advertised
 
@@ -164,14 +162,17 @@ def sync_locked(queue, root, config, target, recent, record, expected_common, id
         result['main'] = main
         if not main:
             raise queue.QueueError('The configured remote did not advertise main.')
+        use_recent = bool(recent and before != main and recent.get('main_commit') == main)
+        if advertised is not None and not use_recent:
+            queue.commit_objects(root, remote, [main])
         if before == main:
             if (isinstance(previous, dict) and previous.get('checkout') == str(target)
                     and previous.get('main') == main and previous.get('state') == 'synchronized'):
                 return previous
             result['state'] = 'current'
         else:
-            if recent and recent.get('main_commit') == main:
-                rows = queue.read_entries(root, remote, advertised)
+            if use_recent:
+                rows = queue.read_entries(root, remote, advertised, required_commits=(main,))
             else:
                 rows = queue.entries(root, remote)
             matches = [(identity, value) for identity, _, value in rows
