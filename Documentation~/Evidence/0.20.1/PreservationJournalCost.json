@@ -1,0 +1,18 @@
+{
+  "index_entries": 2,
+  "median_ms": 30.03510000417009,
+  "method": "Read-only exact local inventory with isolated Windows NTFS journal writes",
+  "paths": 2211,
+  "repeated_snapshots_match": true,
+  "samples_ms": [
+    28.143299976363778,
+    22.283800004515797,
+    26.859099976718426,
+    12.257100024726242,
+    170.95170001266524,
+    39.15329999290407,
+    30.200499983038753,
+    30.03510000417009,
+    30.47070000320673
+  ]
+}

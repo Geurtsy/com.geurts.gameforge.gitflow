@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.0",
+  "packageVersion": "0.20.1",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T22:31:28.446997+00:00",
-  "documentationAuthorityCommit": "869ae47dfcd7f72c11dfdbf85d56004525ed9584",
+  "recordedUtc": "2026-12-05T22:57:30.915496+00:00",
+  "documentationAuthorityCommit": "1c8e1bb086565b9baab2a60d02910c605b761a27",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "85b71404dcf88d10786da003651dac2cf603f903",
+  "testedSourceCommit": "f7146116927abb6019791f7acae70e86d2367988",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.0",
+      "version": "0.20.1",
       "source": "git",
-      "commit": "85b71404dcf88d10786da003651dac2cf603f903",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#85b71404dcf88d10786da003651dac2cf603f903"
+      "commit": "f7146116927abb6019791f7acae70e86d2367988",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f7146116927abb6019791f7acae70e86d2367988"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,37 +148,42 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.0/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.1/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.0/QueueAcceptance.log",
-    "testedSourceCommit": "85b71404dcf88d10786da003651dac2cf603f903",
-    "scope": "Verified fresh configuration, direct-main rejection, immutable runner operation after package cache removal, and preservation of unrelated local changes during synchronization."
+    "report": "Documentation~/Evidence/0.20.1/QueueAcceptance.log",
+    "testedSourceCommit": "f7146116927abb6019791f7acae70e86d2367988",
+    "scope": "Verified preserved pending proofs across polls, continued shared publication during local review, exact acknowledgement, receipt interruption recovery, legacy preservation failures, worktree rechecks and unchanged local edits."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.0/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.1/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.0/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.1/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.0/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.1/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.34.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.0.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "windowsPublisherTask": {
-    "report": "Documentation~/Evidence/0.20.0/WindowsTaskAcceptance.json",
-    "delivery": "Documentation~/Evidence/0.20.0/ScheduledPublisherDelivery.json",
-    "source": "85b71404dcf88d10786da003651dac2cf603f903",
-    "scope": "Windows Task Scheduler registration, collision and push-guard protection, exact native delivery, local synchronization and graceful stop."
+  "localPreservationVerification": {
+    "tested_source": "f7146116927abb6019791f7acae70e86d2367988",
+    "coverage": [
+      "Concurrent edit retains unverified preservation on current main",
+      "Local review does not stop later remote publication",
+      "Exact review archives the pending journal without changing local main",
+      "Exact work and index reverify after interruption before receipt persistence",
+      "A retained legacy post-fast-forward error requires explicit review"
+    ],
+    "journal_cost": "Documentation~/Evidence/0.20.1/PreservationJournalCost.json"
   }
 }

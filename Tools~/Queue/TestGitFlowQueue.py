@@ -180,6 +180,109 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertEqual(cache.read_bytes(), b'ignored bytes')
 
+    def test_local_sync_retains_failed_preservation_until_exact_review(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local preservation'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        draft = local / 'draft.txt'
+        original = b'original private draft\n'
+        updated = b'new private draft\n'
+        draft.write_bytes(original)
+        config = queue.configuration(self.repository)
+        first = queue.process_once(self.repository)
+        command = queue.git
+
+        def save_concurrently(root, *args, **options):
+            output = command(root, *args, **options)
+            if root == local and args[:2] == ('merge', '--ff-only'):
+                draft.write_bytes(updated)
+            return output
+
+        with mock.patch.object(queue, 'git', side_effect=save_concurrently):
+            failure = sync(queue, self.repository, config, local, first)
+        self.assertEqual(failure['state'], 'blocked')
+        self.assertIn('Post-sync verification', failure['detail'])
+        journal = Path(failure['preservation_journal'])
+        stored = queue.read_json(journal)
+        self.assertEqual(stored['working']['draft.txt'], queue.digest(original))
+        identity = failure['review_identity']
+        self.assertEqual(identity, queue.digest(stored))
+        self.assertEqual(draft.read_bytes(), updated)
+
+        rechecked = sync(queue, self.repository, config, local, idle_main=('origin', first['main_commit']))
+        self.assertEqual((rechecked['state'], rechecked['review_identity']), ('blocked', identity))
+        self.source('another.txt')
+        later = queue.process_once(self.repository)
+        self.assertEqual(later['state'], 'integrated')
+        held = sync(queue, self.repository, config, local, later)
+        self.assertEqual(held['review_identity'], identity)
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), first['main_commit'])
+        self.assertFalse((local / 'another.txt').exists())
+
+        refused = sync(queue, self.repository, config, local, acknowledge='0' * 64)
+        self.assertEqual(refused['state'], 'blocked')
+        self.assertEqual(queue.read_json(journal), stored)
+        reviewed = sync(queue, self.repository, config, local, acknowledge=identity)
+        self.assertEqual(reviewed['state'], 'reviewed')
+        self.assertFalse(journal.exists())
+        self.assertEqual(queue.read_json(Path(reviewed['review_archive'])), stored)
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), first['main_commit'])
+        self.assertEqual(sync(queue, self.repository, config, local, later)['state'], 'synchronized')
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), later['main_commit'])
+        self.assertEqual(draft.read_bytes(), updated)
+
+    def test_interrupted_local_sync_recovers_exact_preservation_receipt(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local interrupted'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        draft = local / 'draft.txt'
+        draft.write_bytes(b'preserved draft\n')
+        config = queue.configuration(self.repository)
+        accepted = queue.process_once(self.repository)
+        durable = queue.durable
+
+        def interrupt_receipt(path, result):
+            if path.name == 'checkout_sync.json' and result.get('state') == 'synchronized':
+                raise OSError('interrupted receipt')
+            return durable(path, result)
+
+        with mock.patch.object(queue, 'durable', side_effect=interrupt_receipt):
+            with self.assertRaisesRegex(OSError, 'interrupted receipt'):
+                sync(queue, self.repository, config, local, accepted)
+        control = queue.common(self.repository) / 'gameforge_queue'
+        journal = control / 'checkout_sync_pending.json'
+        self.assertTrue(journal.is_file())
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), accepted['main_commit'])
+        recovered = sync(queue, self.repository, config, local, idle_main=('origin', accepted['main_commit']))
+        self.assertEqual(recovered['state'], 'synchronized')
+        self.assertEqual(recovered['request'], accepted['id'])
+        self.assertEqual(recovered['preserved'], 1)
+        self.assertFalse(journal.exists())
+        self.assertEqual(draft.read_bytes(), b'preserved draft\n')
+
+    def test_local_sync_retains_legacy_post_fast_forward_failure(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local legacy'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        config = queue.configuration(self.repository)
+        accepted = queue.process_once(self.repository)
+        self.assertEqual(sync(queue, self.repository, config, local, accepted)['state'], 'synchronized')
+        record = queue.common(self.repository) / 'gameforge_queue' / 'checkout_sync.json'
+        prior = queue.read_json(record)
+        prior.update(state='blocked', detail='QueueError: Post-sync verification found a changed local worktree. Review it before continuing.')
+        queue.durable(record, prior)
+        recovered = sync(queue, self.repository, config, local, idle_main=('origin', accepted['main_commit']))
+        self.assertEqual(recovered['state'], 'blocked')
+        self.assertEqual(queue.read_json(Path(recovered['preservation_journal']))['legacy_failure'], prior)
+        self.assertEqual(sync(queue, self.repository, config, local, acknowledge=recovered['review_identity'])['state'], 'reviewed')
+
+
     def test_preservation_snapshot_keeps_intent_to_add_and_refuses_unmerged_index(self):
         from GitFlowCheckoutSync import snapshot
 
