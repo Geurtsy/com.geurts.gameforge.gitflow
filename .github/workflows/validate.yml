@@ -24,7 +24,13 @@ jobs:
       - name: Validate exact submission and ref batching
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
+        run: >-
+          python -m unittest -v
+          TestGitFlowQueue.QueueAcceptance.test_submission_batches_preflight_and_reuses_the_existing_request
+          TestGitFlowQueue.QueueAcceptance.test_submission_preflight_preserves_legacy_main_and_dependency_guards
+          TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
+          TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher
+          TestGitFlowQueue.QueueAcceptance.test_local_wake_write_failure_preserves_verified_submission
       - name: Validate first-time Unity publisher setup and main protection
         working-directory: Tools~/Queue
         shell: pwsh
