@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import GitFlowQueue as queue
-from GitFlowSceneRecovery import cursor_code_merge, plan, try_merge, verify_scene
+from GitFlowSceneRecovery import cursor_code_merge, plan, plan_removed_cursor_fields, try_merge, verify_scene
 
 START = b'%YAML 1.1\n--- !u!114 &123\nMonoBehaviour:\n  m_Enabled: 1\n'
 END = b'  _input: {fileID: 44}\n'
@@ -19,6 +19,19 @@ HOTSPOT = b'  _artHotspot: {x: 12, y: 11}\n'
 
 
 class SceneRecoveryTest(unittest.TestCase):
+    def test_retired_cursor_fields_preserve_adjacent_published_additions(self):
+        base = START + LINE + HOTSPOT + END
+        ours = START + COMMON + LINE + HOTSPOT + END
+        theirs = START + END
+        conflict = START + b'<<<<<<< HEAD\n' + COMMON + LINE + HOTSPOT + b'=======\n>>>>>>> incoming\n' + END
+        changes = [b'-' + LINE.rstrip(b'\n'), b'-' + HOTSPOT.rstrip(b'\n')]
+        request, expected = plan_removed_cursor_fields(base, ours, theirs, conflict, changes)
+        self.assertEqual(request, dict(component='123', field='_art', hotspotField='_artHotspot', removeFields=True))
+        self.assertEqual(expected, START + COMMON + END)
+        self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs + COMMON, conflict, changes))
+        self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs, conflict, changes[:1]))
+        self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs, conflict.replace(b'=======\n', b'=======\n' + COMMON), changes))
+
     def test_real_git_merge_keeps_both_parents_in_scope(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
