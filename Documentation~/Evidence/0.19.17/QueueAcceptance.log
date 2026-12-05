@@ -1,0 +1,8 @@
+test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard (TestGitFlowQueue.QueueAcceptance.test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard) ... ok
+test_changed_controller_directory_fences_the_gate_passed_candidate (TestGitFlowQueue.QueueAcceptance.test_changed_controller_directory_fences_the_gate_passed_candidate) ... ok
+test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication (TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 69.095s
+
+OK
