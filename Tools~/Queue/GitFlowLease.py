@@ -118,17 +118,23 @@ def validate(value):
     return value
 
 
-def verify_child(q, repo, remote, child, released=False, expected_owner=None):
+def verify_child(q, repo, remote, child, released=False, expected_owner=None, *, expected_targets=None):
     """Verify reads only; an exact-parent mismatch gets one bounded fresh observation.
 
     The bounded coordination verification allowance is shared by every
     local/remote Git read here. One failed remote read may restart verification
     within that same budget. No push, sleep, deadline extension or write retry is
-    permitted. An owned lease still requires the exact child, never a successor.
+    permitted. An owned lease requires the exact child and every published
+    target from the same observation.
     """
     deadline = time.monotonic() + VERIFICATION_BUDGET
     evidence = dict(expected_child=child, expected_owner=expected_owner, released=released,
                     observations=[], read_failures=[], read_budget_seconds=VERIFICATION_BUDGET, phase="initial_ref")
+    targets = expected_targets or {}
+    references = {q.LOCK, *targets}
+    if targets:
+        evidence["expected_targets"] = targets
+        evidence["target_observations"] = []
     def read(*arguments, timeout_limit=COORDINATION_TIMEOUT):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -139,20 +145,27 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
             raise LeaseError("Lease verification read budget expired")
         return result
     def observed(timeout_limit=COORDINATION_TIMEOUT):
-        rows = read("ls-remote", remote, q.LOCK, timeout_limit=timeout_limit).splitlines()
-        if not rows:
-            value = None
-        else:
-            parts = rows[0].split()
-            if len(rows) != 1 or len(parts) != 2 or parts[1] != q.LOCK or not re.fullmatch(r"[0-9a-f]{40}", parts[0]):
-                raise LeaseError("Malformed advertised lease ref identity")
-            value = parts[0]
-        evidence["observations"].append(value)
-        return value
+        rows = read("ls-remote", remote, q.LOCK, *targets, timeout_limit=timeout_limit).splitlines()
+        refs = {}
+        for row in rows:
+            parts = row.split()
+            if (len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{40}", parts[0])
+                    or parts[1] not in references or parts[1] in refs):
+                raise LeaseError("Malformed or duplicate advertised publication ref identity")
+            refs[parts[1]] = parts[0]
+        current = refs.pop(q.LOCK, None)
+        evidence["observations"].append(current)
+        if targets:
+            evidence["target_observations"].append(refs)
+        return current, refs
+    def exact_targets(refs):
+        if refs != targets:
+            evidence["phase"] = "target_mismatch"
+            raise LeaseError("Published targets differ from the exact atomic ref update")
     def metadata(oid):
         return validate(json.loads(read("show", oid + ":" + q.REQUEST)))
     def verify(ref_read_timeout):
-        current = observed(ref_read_timeout)
+        current, refs = observed(ref_read_timeout)
         evidence["phase"] = "expected_object"
         evidence["expected_object_location"] = require_commit(read, remote, child)
         expected = metadata(child)
@@ -160,6 +173,7 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
                 or expected_owner is not None and expected["owner"] != expected_owner):
             raise LeaseError("Expected lease state/owner differs from the publishing owner")
         if current == child:
+            exact_targets(refs)
             evidence.update(phase="complete", matched="exact_child")
             return evidence
         if current is None:
@@ -173,8 +187,9 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None):
             if not released and prior["state"] == "owned" and prior["owner"] != expected["owner"]:
                 raise LeaseError("Observed parent has another owner")
             evidence["phase"] = "parent_ref_refresh"
-            current = observed()  # Exactly one READ retry, only for the known direct parent.
+            current, refs = observed()  # Exactly one READ retry, only for the known direct parent.
             if current == child:
+                exact_targets(refs)
                 evidence.update(phase="complete", matched="exact_child_after_parent")
                 return evidence
             raise LeaseError("Exact parent observation did not resolve to the published child")
@@ -316,6 +331,13 @@ class Lease:
     def advance(self, state="owned", operation="heartbeat", updates=()):
         with self.mutex:
             self.guard()
+            updates = tuple(updates)
+            expected_targets = {}
+            for update in updates:
+                identity, reference = update.split(":", 1)
+                if reference in expected_targets:
+                    raise LeaseError("Duplicate target in an atomic ref update")
+                expected_targets[reference] = identity
             timeout = TRANSPORT_TIMEOUT if updates else COORDINATION_TIMEOUT
             if operation == 'heartbeat' and not updates:
                 timeout = HEARTBEAT_PUSH_TIMEOUT
@@ -360,7 +382,8 @@ class Lease:
                         transport(self.q, self.repo, 'push', '--atomic', self.remote,
                                   child + ':' + self.q.LOCK, timeout=timeout)
                 self.verification = verify_child(self.q, self.repo, self.remote, child,
-                                                 released=state == "released", expected_owner=self.owner)
+                                                 released=state == "released", expected_owner=self.owner,
+                                                 expected_targets=expected_targets)
                 # A late ACK/verification must not revive the previous ownership.
                 # Keep the old deadline until the whole operation proves ownership.
                 self.guard()

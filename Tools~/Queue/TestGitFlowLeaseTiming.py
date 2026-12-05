@@ -214,6 +214,64 @@ class TimingAcceptance(unittest.TestCase):
         self.assertTrue(owner.failure)
         self.assertRaises(leases.LeaseError, owner.advance)
 
+    def test_atomic_delivery_reads_lease_request_and_main_together(self):
+        request = QueueAcceptance.source(self)
+        reference = q.PREFIX + request['id']
+        previous = q.remote_ref(self.repository, 'origin', reference)
+        owner = self.owner([0.0])
+        main = 'refs/heads/main'
+        real = leases.transport
+        advertised = []
+
+        def record(api, root, *arguments, **options):
+            if arguments[0] == 'ls-remote':
+                advertised.append(arguments[2:])
+            return real(api, root, *arguments, **options)
+
+        delivery = dict(request, state='published', main_commit=request['source'])
+        with mock.patch.object(leases, 'transport', side_effect=record), mock.patch.object(q, 'remote_ref', wraps=q.remote_ref) as separate:
+            child = q.publish_record(self.repository, 'origin', owner, previous, reference, delivery,
+                                     targets=[request['source'] + ':' + main])
+        separate.assert_not_called()
+        self.assertEqual(advertised, [(q.LOCK, reference, main)])
+        self.assertEqual(owner.verification['observations'], [owner.oid])
+        self.assertEqual(owner.verification['target_observations'], [{reference: child, main: request['source']}])
+        self.assertEqual(q.remote_ref(self.repository, 'origin', main), request['source'])
+        self.assertEqual(q.remote_ref(self.repository, 'origin', reference), child)
+        owner.close()
+
+    def test_atomic_delivery_fences_on_changed_target_after_parent_ref_retry(self):
+        owner = self.owner([0.0])
+        held, deadline = owner.oid, owner.deadline
+        target = 'refs/heads/gameforge/atomic-readback-fixture'
+        real = leases.transport
+        reads, pushes = [], []
+
+        def delayed(api, root, *arguments, **options):
+            result = real(api, root, *arguments, **options)
+            if arguments[0] == 'push':
+                pushes.append(arguments)
+            if arguments[0] == 'ls-remote':
+                reads.append(arguments[2:])
+                if len(reads) == 1:
+                    return f'{held}\t{q.LOCK}\n{self.base}\t{target}'
+                return '\n'.join(row for row in result.splitlines() if row.split()[1] != target)
+            return result
+
+        with mock.patch.object(leases, 'transport', side_effect=delayed):
+            with self.assertRaisesRegex(leases.LeaseError, 'Published targets differ'):
+                owner.publish(self.repository, 'origin', [self.base + ':' + target])
+            self.assertRaises(leases.LeaseError, owner.advance)
+        self.assertEqual(reads, [(q.LOCK, target), (q.LOCK, target)])
+        self.assertEqual(len(pushes), 1)
+        self.assertEqual(owner.deadline, deadline)
+        self.assertEqual(owner.oid, held)
+        self.assertEqual(owner.verification['observations'], [held, owner.attempted_oid])
+        self.assertEqual(owner.verification['target_observations'], [{target: self.base}, {}])
+        self.assertEqual(owner.verification['phase'], 'target_mismatch')
+        self.assertFalse(owner.verification['retryable_read_failure'])
+        self.assertTrue(owner.stop.is_set())
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.12 — 5 December 2026
+
+- Verify the exact lease child, request and any main update in one authenticated readback after an atomic push. Preserve independent synchronization, the original verification deadline and evidence for an uncertain result.
+
 ## 0.19.11 — 5 December 2026
 
 - Use one remote ref advertisement per idle poll to check for pending work and confirm an already-current local main checkout. Fetch fresh remote main and verify the exact integrated receipt whenever an update is needed.

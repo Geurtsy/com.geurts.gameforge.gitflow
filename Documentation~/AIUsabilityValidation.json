@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.11",
+  "packageVersion": "0.19.12",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T03:12:31.557816+00:00",
-  "documentationAuthorityCommit": "e640bda48817a63e312484618845354386ba6f17",
+  "recordedUtc": "2026-12-05T03:43:05.732099+00:00",
+  "documentationAuthorityCommit": "976b4b9b6410e137057345ded410fe7d36f3df69",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
+  "testedSourceCommit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.11",
+      "version": "0.19.12",
       "source": "git",
-      "commit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc"
+      "commit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,52 +148,53 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.11/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.12/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.11/QueueAcceptance.log",
-    "testedSourceCommit": "f333eeb8448dd1f0d0e47ca15df0a8ef93c5dcfc",
-    "scope": "Verified the single idle ref advertisement for a current local main, fresh authenticated main and receipt checks before an update, overlap and unreceipted-main rejection, and tracking of a later delivery."
+    "report": "Documentation~/Evidence/0.19.12/QueueAcceptance.log",
+    "testedSourceCommit": "e6388bc0b7cd4424d7d7beacdccc2c5b0cbfebd9",
+    "scope": "Verified combined exact readback of the lease child, request and main; refusal to reuse a target from the prior parent observation; and original-deadline fencing after late delivery verification."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.11/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.12/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.11/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.12/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.11/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.12/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.10.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.11.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "idleRemoteObservationBenchmark": {
-    "refs": 274,
-    "matched_samples": 3,
+  "atomicRefReadbackBenchmark": {
+    "matched_samples": 4,
     "samples_ms": {
-      "separate": [
-        4453.3,
-        7166.7,
-        6476.2
+      "prior": [
+        6955.4,
+        6037.5,
+        6180.4,
+        6883.5
       ],
-      "combined": [
-        2163.7,
-        2067.7,
-        3103.2
+      "batched": [
+        4339.3,
+        4207.3,
+        4141.1,
+        4693.3
       ]
     },
     "medians_ms": {
-      "separate": 6476.2,
-      "combined": 2163.7
+      "prior": 6531.9,
+      "batched": 4273.3
     },
-    "scope": "Three alternating matched observations against the live authenticated remote. Samples contain equal remote main and queue ref sets. Durations measure network commands on this host in milliseconds."
+    "scope": "Alternating matched authenticated reads against live remote refs. Prior reads lease and request separately, then fresh main for synchronization. Batched reads lease, request and main together, then separately rechecks main for synchronization. Only identical ref observations count."
   }
 }
