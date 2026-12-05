@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.5 — 5 December 2026
+
+- Allow up to 75 seconds for a standalone heartbeat push and reserve its transport and verification time after a slow verified publication.
+
 ## 0.19.4 — 5 December 2026
 
 - Reuse validated file metadata when recording changes in a local checkout. Each preservation scan still hashes the bytes of changed files and reads their index entries.

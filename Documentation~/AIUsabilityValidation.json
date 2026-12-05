@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.4",
+  "packageVersion": "0.19.5",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T23:29:56.662500+00:00",
-  "documentationAuthorityCommit": "4401d21ac079f597589ff615876a9c1e77e2e83f",
+  "recordedUtc": "2026-12-04T23:57:22.719489+00:00",
+  "documentationAuthorityCommit": "448e415e285c663d781f7a33bb8d2cfd88d8ae87",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "4a0bc9ceb26dd9a4980a9b7a0eb7dc394c564d32",
+  "testedSourceCommit": "b76428811ea0ad4719e489729a0b6fea77018a3f",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.4",
+      "version": "0.19.5",
       "source": "git",
-      "commit": "4a0bc9ceb26dd9a4980a9b7a0eb7dc394c564d32",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#4a0bc9ceb26dd9a4980a9b7a0eb7dc394c564d32"
+      "commit": "b76428811ea0ad4719e489729a0b6fea77018a3f",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#b76428811ea0ad4719e489729a0b6fea77018a3f"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,32 +148,31 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.4/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.5/Native.xml",
   "queueAcceptance": {
-    "passed": 2,
+    "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.4/QueueAcceptance.log",
-    "testedSourceCommit": "4a0bc9ceb26dd9a4980a9b7a0eb7dc394c564d32",
-    "scope": "Preserved staged, modified, deleted, untracked and ignored bytes during real Git synchronization and refused overlapping local work or an unreceipted remote main."
+    "report": "Documentation~/Evidence/0.19.5/QueueAcceptance.log",
+    "testedSourceCommit": "b76428811ea0ad4719e489729a0b6fea77018a3f",
+    "scope": "Verified a 60-second heartbeat push within the 75-second allowance, scheduled early after a late verified publication, retained the full delivery allowance, and fenced uncertain or late writes."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.4/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.5/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.4/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.5/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.4/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.5/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.3.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.4.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ],
-  "checkoutBenchmark": "Documentation~/Evidence/0.19.4/CheckoutBenchmark.json"
+  ]
 }

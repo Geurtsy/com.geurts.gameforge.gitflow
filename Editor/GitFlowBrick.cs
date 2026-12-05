@@ -16,7 +16,7 @@ namespace Geurts.GameForge.GitFlow.Editor
         public string Id => PackageId;
         public string DisplayName => "Geurts Game Forge GitFlow";
         /// <summary>Gets the package version reported by the registered brick.</summary>
-        public string Version => "0.19.4";
+        public string Version => "0.19.5";
         public string[] Dependencies => new[] { "com.geurts.gameforge.god" };
         public static GitFlowInspection Service { get; private set; }
         public static GitFlowHost Host { get; private set; }

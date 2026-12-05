@@ -12,7 +12,7 @@ After fresh ownership is acquired, the original candidate runs the unchanged req
 
 ### Shorter ownership timing and adoption
 
-New owners advertise a 600-second lease. A lease-only heartbeat is due 30 seconds after the last verified lease write, including an atomic publication that also renewed it. Routine ownership commands use a 20-second bound. The lease-only heartbeat push may use up to 45 seconds. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
+New owners advertise a 600-second lease. A lease-only heartbeat is due 30 seconds after the last verified lease write, including an atomic publication that also renewed it. Routine ownership commands use a 20-second bound. The lease-only heartbeat push may use up to 75 seconds. A lease-only heartbeat starts earlier when needed to reserve time for lease commit preparation, transport and verification within the current lease. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
 
 Named heartbeat continuations poll with 10-second bounded backoff; ordinary idle polling stays unchanged. The takeover observation duration comes from the actual unchanged record, never the new default or a wall-clock timestamp. Existing supported 180- and 1800-second records retain their full recorded windows. New 600-second records require GitFlow 0.12.0 or newer on every participating publisher; older readers refuse that unknown timing instead of guessing. Stopped-owner adoption can immediately use new durations after the preceding owner released. It never shortens a live older lease.
 
@@ -252,7 +252,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.4",
+  "packageVersion": "0.19.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
