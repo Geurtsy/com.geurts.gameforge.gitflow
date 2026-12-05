@@ -360,19 +360,26 @@ def entries(root, remote, request_ids=None):
     return read_entries(root, remote, request_refs(root, remote, request_ids))
 
 
-def request_refs(root, remote, request_ids=None):
+def request_refs(root, remote, request_ids=None, *, include_main=False):
     if request_ids is not None and (not isinstance(request_ids, (list, tuple)) or any(not isinstance(value, str) or not re.fullmatch('request_[0-9a-f]{40}', value) for value in request_ids)):
         raise QueueError('Dependency reads require exact request identities.')
     patterns = list(dict.fromkeys(PREFIX + value for value in request_ids)) if request_ids is not None else [PREFIX + '*']
+    main_ref = 'refs/heads/main'
+    if include_main:
+        patterns.append(main_ref)
     if not patterns:
         return []
     advertised = []
     references = set()
     for row in git(root, 'ls-remote', '--refs', remote, *patterns).splitlines():
         fields = row.split()
-        if len(fields) != 2 or not fields[1].startswith(PREFIX) or fields[1] in references or request_ids is not None and fields[1] not in patterns:
+        if len(fields) != 2:
             raise QueueError('Malformed or duplicate advertised queue reference.')
         identity, reference = fields
+        allowed_main = include_main and reference == main_ref and re.fullmatch(r'[0-9a-f]{40}', identity)
+        if (reference in references or not (reference.startswith(PREFIX) or allowed_main)
+                or request_ids is not None and reference not in patterns):
+            raise QueueError('Malformed or duplicate advertised queue reference.')
         references.add(reference)
         advertised.append((identity, reference))
     return advertised
@@ -1111,14 +1118,17 @@ def synchronize(root, config, workspace, value):
     return dict(publisher='passed', original=original, verified_main=main)
 
 
-def pending_requests(root, remote, integrated=None):
+def pending_requests(root, remote, integrated=None, *, advertised=None):
     """Reuse terminal control identities within one publisher, with a fresh ref advertisement on every pass."""
     if integrated is None:
-        return [row for row in entries(root, remote) if row[2]['state'] != 'integrated']
+        rows = entries(root, remote) if advertised is None else read_entries(root, remote, advertised)
+        return [row for row in rows if row[2]['state'] != 'integrated']
+    if advertised is None:
+        advertised = request_refs(root, remote)
 
     confirmed = {}
     unread = []
-    for identity, reference in request_refs(root, remote):
+    for identity, reference in advertised:
         if integrated.get(reference) == identity:
             confirmed[reference] = identity
         else:
@@ -1165,7 +1175,8 @@ def process_priority(root, control_commit, expected_configuration, expected_requ
         return process_once(root, expected_request, expected_candidate, priority_control=control_commit)
 
 
-def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None, integrated=None):
+def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None, integrated=None,
+                 observe_idle_main=False):
     """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
     config = configuration(root)
@@ -1173,14 +1184,23 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
     with exclusive(control / 'processor.lock'):
         require_push_guard(sys.modules[__name__], root, config)
         remote = config['remote']
-        rows = pending_requests(root, remote, integrated)
+        advertised = None
+        idle_main = None
+        if observe_idle_main:
+            advertised = []
+            for identity, reference in request_refs(root, remote, include_main=True):
+                if reference == 'refs/heads/main':
+                    idle_main = (remote, identity)
+                else:
+                    advertised.append((identity, reference))
+        rows = pending_requests(root, remote, integrated, advertised=advertised)
         if priority_control is not None:
             previous, reference, value = reviewed_priority(rows, priority_control, expected_request)
         elif rows:
             previous, reference, value = rows[0]
         else:
             update_state(root, state='idle')
-            return {'state': 'idle'}
+            return {'state': 'idle', 'observed_main': idle_main} if idle_main else {'state': 'idle'}
         if value['state'] not in {'queued', 'published'} and not expected_request:
             update_state(root, state='blocked', request=value['id'], detail='Explicit same-request continuation required; no automatic retry.')
             return value
@@ -1456,10 +1476,10 @@ def inspect_owner(root, remote):
                     observed_utc=observed, process_health='unknown')
 
 
-def refresh_consumer(root, config, path, recent=None):
+def refresh_consumer(root, config, path, recent=None, *, idle_main=None):
     from GitFlowCheckoutSync import sync
     try:
-        sync(sys.modules[__name__], root, config, path, recent)
+        sync(sys.modules[__name__], root, config, path, recent, idle_main=idle_main)
     except (QueueError, OSError, ValueError) as error:
         # A failure to store an optional local sync result cannot fence the publisher.
         print('Local main synchronization result unavailable: ' + str(error), file=sys.stderr, flush=True)
@@ -1507,7 +1527,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                         raise QueueError('Candidate/index changed during ownership recovery; originals retained.')
                     result = process_once(root, recovery['control'], recovery['candidate'], integrated=integrated)
                 else:
-                    result = process_once(root, integrated=integrated)
+                    result = process_once(root, integrated=integrated, observe_idle_main=consumer_checkout is not None)
                 if result['state'] not in {'integrated', 'idle'}:
                     return
                 if result['state'] == 'integrated':
@@ -1519,7 +1539,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                         refresh_consumer(root, consumer_config, consumer_checkout, result)
                     continue
                 if consumer_checkout is not None:
-                    refresh_consumer(root, consumer_config, consumer_checkout)
+                    refresh_consumer(root, consumer_config, consumer_checkout, idle_main=result.get('observed_main'))
             except OwnershipRecovery as error:
                 recovery = error.continuation
                 update_state(root, state='waiting_for_owner', request=recovery['request'],
