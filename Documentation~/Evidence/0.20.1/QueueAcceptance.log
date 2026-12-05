@@ -1,0 +1,10 @@
+test_local_sync_retains_failed_preservation_until_exact_review (TestGitFlowQueue.QueueAcceptance.test_local_sync_retains_failed_preservation_until_exact_review) ... ok
+test_interrupted_local_sync_recovers_exact_preservation_receipt (TestGitFlowQueue.QueueAcceptance.test_interrupted_local_sync_recovers_exact_preservation_receipt) ... ok
+test_local_sync_retains_legacy_post_fast_forward_failure (TestGitFlowQueue.QueueAcceptance.test_local_sync_retains_legacy_post_fast_forward_failure) ... ok
+test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge (TestGitFlowQueue.QueueAcceptance.test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 215.839s
+
+OK
