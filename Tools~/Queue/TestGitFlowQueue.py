@@ -121,6 +121,41 @@ class QueueAcceptance(unittest.TestCase):
         self.assertIn('exact integrated queue receipt', blocked['detail'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
 
+    def test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        configuration = queue.configuration(self.repository)
+        first = queue.process_once(self.repository)
+        first_ref = queue.PREFIX + first['id']
+        real_git = queue.git
+        observations = []
+
+        def record_refs(root, *arguments, **options):
+            if arguments[0] == 'ls-remote':
+                observations.append(arguments[3:])
+            return real_git(root, *arguments, **options)
+
+        with mock.patch.object(queue, 'git', side_effect=record_refs):
+            synced = sync(queue, self.repository, configuration, local, first)
+        self.assertEqual(observations, [('refs/heads/main', first_ref)])
+        self.assertEqual(synced['state'], 'synchronized')
+        self.assertEqual(synced['request'], first['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), first['main_commit'])
+
+        queue.git(self.repository, 'switch', '--detach', first['main_commit'])
+        self.source('later.txt', 'later publication\n')
+        second = queue.process_once(self.repository)
+        observations.clear()
+        with mock.patch.object(queue, 'git', side_effect=record_refs):
+            synced = sync(queue, self.repository, configuration, local, first)
+        self.assertEqual(observations, [('refs/heads/main', first_ref), (queue.PREFIX + '*',)])
+        self.assertEqual(synced['state'], 'synchronized')
+        self.assertEqual(synced['request'], second['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), second['main_commit'])
+
     def test_service_syncs_verified_delivery_after_lease_release_is_rejected(self):
         from GitFlowCheckoutSync import snapshot
 

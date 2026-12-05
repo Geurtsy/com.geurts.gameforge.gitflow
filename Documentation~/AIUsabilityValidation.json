@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.6",
+  "packageVersion": "0.19.7",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T00:19:14.046179+00:00",
-  "documentationAuthorityCommit": "839e3e24eecf92f260e895212c6942545d54d791",
+  "recordedUtc": "2026-12-05T00:49:27.391414+00:00",
+  "documentationAuthorityCommit": "875eddcbedaa414ac2f3a13e5ea6ce5b35409747",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "3678178a49aa70c37c85977502430157c4a716cd",
+  "testedSourceCommit": "458563af2fd3b0242bb59cd8df7d1eb4523c56fd",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.6",
+      "version": "0.19.7",
       "source": "git",
-      "commit": "3678178a49aa70c37c85977502430157c4a716cd",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#3678178a49aa70c37c85977502430157c4a716cd"
+      "commit": "458563af2fd3b0242bb59cd8df7d1eb4523c56fd",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#458563af2fd3b0242bb59cd8df7d1eb4523c56fd"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.6/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.7/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.6/QueueAcceptance.log",
-    "testedSourceCommit": "3678178a49aa70c37c85977502430157c4a716cd",
-    "scope": "Skipped a redundant pull for an already-current publisher checkout, preserved the fast-forward when the original checkout was behind or the tracking ref was missing, retained dirty checkout changes, and resumed an interrupted publication with its original validation and version."
+    "report": "Documentation~/Evidence/0.19.7/QueueAcceptance.log",
+    "testedSourceCommit": "458563af2fd3b0242bb59cd8df7d1eb4523c56fd",
+    "scope": "Verified main and the recent integrated request ref in one advertisement, followed a later integration, preserved local edits, and required an exact receipt after a rejected lease release."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.6/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.7/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.6/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.7/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.6/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.7/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.5.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.6.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
