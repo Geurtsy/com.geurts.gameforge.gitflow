@@ -1,0 +1,9 @@
+test_slow_initial_claim_has_time_without_extending_ownership (TestGitFlowLeaseTiming.TimingAcceptance.test_slow_initial_claim_has_time_without_extending_ownership) ... ok
+test_service_recovers_a_landed_claim_timeout_without_reusing_the_fenced_owner (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_a_landed_claim_timeout_without_reusing_the_fenced_owner) ... ok
+test_timed_out_heartbeat_push_is_fenced_without_a_second_write (TestGitFlowLeaseTiming.TimingAcceptance.test_timed_out_heartbeat_push_is_fenced_without_a_second_write) ... ok
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 158.756s
+
+OK

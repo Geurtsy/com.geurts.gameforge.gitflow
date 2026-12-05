@@ -21,6 +21,7 @@ SECONDS = 600
 COMPATIBLE_SECONDS = frozenset({180, 1800, SECONDS})
 HEARTBEAT = 30
 HEARTBEAT_PUSH_TIMEOUT = 75
+CLAIM_PUSH_TIMEOUT = 75
 TRANSPORT_TIMEOUT = 300
 COORDINATION_TIMEOUT = 20
 RETRIED_REF_READ_TIMEOUT = 45
@@ -36,6 +37,10 @@ class LeaseError(RuntimeError):
 
 class Contended(LeaseError):
     """A healthy/unknown owner or its observation window still blocks acquisition."""
+
+
+class ClaimPushTimeout(LeaseError):
+    """A fenced claim timed out before it could own or touch a request."""
 
 
 class Rejected(LeaseError):
@@ -329,7 +334,13 @@ class Lease:
                 child = self.q.object_commit(self.repo, parent, self.metadata("owned", "claim"), "Integration lease claim")
                 self.attempted_oid = child
                 try:
-                    transport(self.q, self.repo, "push", self.remote, child + ":" + self.q.LOCK, timeout=COORDINATION_TIMEOUT)
+                    transport(self.q, self.repo, "push", self.remote, child + ":" + self.q.LOCK, timeout=CLAIM_PUSH_TIMEOUT)
+                except subprocess.TimeoutExpired as error:
+                    self.failed(error)
+                    evidence = self.q.common(self.repo) / 'gameforge_queue' / ('claim_timeout_' + child + '.json')
+                    self.q.durable(evidence, dict(schema=PROTOCOL, attempted=child, parent=oid, owner=self.owner,
+                        process_id=os.getpid(), timeout_seconds=CLAIM_PUSH_TIMEOUT, utc=self.q.utc(), state='outcome_uncertain'))
+                    raise ClaimPushTimeout('Lease claim push timed out. Preserved the attempted claim in ' + evidence.name) from error
                 except Rejected:
                     current, metadata = snapshot(self.q, self.repo, self.remote)
                     if current and current not in {oid, child}:
@@ -341,7 +352,7 @@ class Lease:
                 self.base_main = main
                 OBSERVED.pop(self.identity, None)
                 return self
-            except Contended:
+            except (Contended, ClaimPushTimeout):
                 raise
             except Exception as error:
                 self.failed(error)
