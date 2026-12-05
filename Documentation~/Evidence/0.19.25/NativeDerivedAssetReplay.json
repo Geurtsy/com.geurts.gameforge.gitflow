@@ -1,0 +1,13 @@
+{
+  "asset_sha256": "f54dd4b062b2a703586e64406cc6e52b71a170c8634e99e0da07dadd863a315d",
+  "compiled": 3066,
+  "compiler_errors": 0,
+  "compiler_warnings": 0,
+  "editor_log_sha256": "e7314f5e0770a2d130cfa8cda49af460746c5ec27324dce635b7074045fda5e4",
+  "helper_sha256": "5f111c15cb5cd649f6dedb053dba4562a36534f9e4c8d35da5c36d5997a4168c",
+  "original": 3028,
+  "preserved_asset_identity": true,
+  "testedSourceCommit": "b61e4fda60500c67450d6881894d3d476a3306a1",
+  "unchanged_other_bytes": true,
+  "unity": "6000.6.10f1"
+}
