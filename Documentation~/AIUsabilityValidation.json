@@ -2,18 +2,18 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
   "packageVersion": "0.19.34",
-  "publicationReady": false,
-  "recordedUtc": "2026-12-05T21:18:43.647716+00:00",
-  "documentationAuthorityCommit": "b10885770bd5402d3b934f707c68ebd622c9c1a2",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-05T21:52:35.574381+00:00",
+  "documentationAuthorityCommit": "ed32fe9c229a933534b491c573098d6b7bf268e5",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
+  "testedSourceCommit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.33",
+      "version": "0.19.34",
       "source": "git",
-      "commit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#20ed38e254643fbadc419a828f7f072ab5c6061c"
+      "commit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#5b0ae720ee5e08846a1c8745bcd6c9bca83f168f"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,31 +148,41 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.33/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.34/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 1,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.33/QueueAcceptance.log",
-    "testedSourceCommit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
-    "scope": "Verified the bounded initial claim, a late landed claim with no write retry, full unchanged-object observation and delivery of the original request, plus unchanged heartbeat fencing and continuation."
+    "report": "Documentation~/Evidence/0.19.34/QueueAcceptance.log",
+    "testedSourceCommit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
+    "scope": "Verified supported stable qualifier versions, the sixteen-CPU threshold and fallback for older or prerelease compatibility."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.33/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.34/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.33/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.34/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.33/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.34/RegisteredVersions.json"
   },
   "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.33.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ]
+  ],
+  "compilerWorkerBenchmark": {
+    "report": "Documentation~/Evidence/0.19.34/CompilerWorkerBenchmark.json",
+    "scope": "Four matched full qualification replays on one 16-logical-CPU Windows host.",
+    "measured_assemblies": 119,
+    "matching_inputs": 7771,
+    "median_seconds": {
+      "8": 55.80703209998319,
+      "12": 52.58996245000162
+    }
+  }
 }
