@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "guarded": true,
+  "wrong_config_refused": true,
+  "registered_once": true,
+  "collision_preserved": true,
+  "ready_then_running": true,
+  "graceful_stop_preserved": true,
+  "main": "db2db93ab1a565770b906d310174d49fccedf8b7"
+}

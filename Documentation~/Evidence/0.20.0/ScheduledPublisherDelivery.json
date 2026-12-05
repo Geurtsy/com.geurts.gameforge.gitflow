@@ -1,0 +1,19 @@
+{
+  "assemblies": 116,
+  "candidate": "b9aa8d623b9a37c6aaf4ea67415c3f935833d943",
+  "direct_push_blocked": true,
+  "errors": 0,
+  "local_note_preserved": true,
+  "package": "85b71404dcf88d10786da003651dac2cf603f903",
+  "prepared_vendor_profile": "pre-existing isolated validation fixture",
+  "registration_idempotent": true,
+  "release": "0.20.0",
+  "request": "request_ad20b8f03a86be6b19669725106ec4813fba9d75",
+  "scheduled_task": true,
+  "state": "integrated",
+  "stopped_safely": true,
+  "synced": true,
+  "version": "0.1.1",
+  "warnings": 0,
+  "workers": 12
+}

@@ -1,0 +1,9 @@
+test_fresh_unity_publisher_requires_the_committed_version_seed (TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed) ... ok
+test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication (TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication) ... ok
+test_deployed_repair_and_native_helper_survive_package_cache_removal (TestGitFlowQueue.QueueAcceptance.test_deployed_repair_and_native_helper_survive_package_cache_removal) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 168.712s
+
+OK

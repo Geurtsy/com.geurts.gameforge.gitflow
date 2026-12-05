@@ -8,7 +8,8 @@ import uuid
 REQUIRED = {'GitFlowQueue.py', 'GitFlowLease.py', 'GitFlowRepair.py', 'GitFlowModels.py',
             'GitFlowUnity.py', 'GitFlowProcess.py', 'GitFlowStorage.py', 'GitFlowCapture.py',
             'GitFlowObserve.py', 'GitFlowPublisher.py', 'GitFlowDeployment.py', 'GitFlowRepairWorkspace.py', 'GitFlowSession.py', 'GitFlowFolderMetadata.py',
-            'GitFlowSceneRecovery.py', 'GitFlowDerivedAssets.py', 'GitFlowCheckoutSync.py', 'GitFlowPushGuard.py'}
+            'GitFlowSceneRecovery.py', 'GitFlowDerivedAssets.py', 'GitFlowCheckoutSync.py', 'GitFlowPushGuard.py',
+            'GitFlowWindowsTask.py'}
 
 
 def deploy(q, workspace):
@@ -67,7 +68,7 @@ def bind_native(policy, old_folders, new_folder):
 
 def forward(q, root, command):
     """Run long-lived CLI work from the reviewed deployment in this same PID before ownership begins."""
-    if command not in {'process', 'serve', 'sync-checkout'}:
+    if command not in {'process', 'serve', 'sync-checkout', 'windows-task-run'}:
         return False
     config = q.configuration(root)
     runner = Path(config['runner'])

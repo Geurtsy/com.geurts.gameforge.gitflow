@@ -1849,6 +1849,13 @@ def main():
             command.add_argument('--expected-configuration')
         if name == 'serve':
             command.add_argument('--sync-checkout', help='Keep this exact separate local main worktree updated after integrated deliveries.')
+    for name in ('install-windows-publisher-task', 'windows-task-run'):
+        command = subcommands.add_parser(name)
+        command.add_argument('--operator', action='store_true', required=True)
+        command.add_argument('--expected-configuration', required=True)
+        command.add_argument('--sync-checkout')
+        if name == 'install-windows-publisher-task':
+            command.add_argument('--start', action='store_true', help='Dispatch the task after verifying its registration.')
     upgrade = subcommands.add_parser('upgrade-runner')
     upgrade.add_argument('--operator', action='store_true', required=True)
     upgrade.add_argument('--expected-configuration', required=True)
@@ -1924,6 +1931,14 @@ def main():
             result = process_once(root, arguments.expected_request, arguments.expected_candidate)
     elif arguments.command == 'serve':
         serve(root, arguments.expected_configuration, arguments.sync_checkout)
+        return
+    elif arguments.command == 'install-windows-publisher-task':
+        from GitFlowWindowsTask import install
+        result = install(sys.modules[__name__], root, arguments.remote, arguments.expected_configuration,
+                         arguments.sync_checkout, arguments.start)
+    elif arguments.command == 'windows-task-run':
+        from GitFlowWindowsTask import run
+        run(sys.modules[__name__], root, arguments.remote, arguments.expected_configuration, arguments.sync_checkout)
         return
     elif arguments.command == 'sync-checkout':
         from GitFlowCheckoutSync import sync

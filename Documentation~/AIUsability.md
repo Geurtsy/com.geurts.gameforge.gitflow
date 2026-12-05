@@ -136,29 +136,43 @@ After the separately confirmed Commandments installation, read its `AGENTS.md` a
 
 Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. Existing or legacy queues use their configured owner and recovery workflow.
 
-Locate `Tools~/Queue/GitFlowQueue.py` in the GitFlow package Unity actually resolved for this project and use the installed Python interpreter. Carry the returned configuration identity exactly between setup and start. The example uses the values returned by the first command.
+Locate the exact GitFlow package Unity resolved and use the installed Python interpreter. Keep the consumer on main. Create a separate short, clean Git worktree for publisher control from the verified initial main. Use a dedicated local branch in that worktree. It shares the consumer's Git directory and remote.
+
+In this example, `$project` is the main Unity checkout, `$control` is the new publisher control path, `$initialMain` is the reviewed remote main commit, `$runner` is `Tools~/Queue/GitFlowQueue.py` from the resolved package, and `$python` is the full path to `python.exe`.
 
 ```powershell
-$settingsJson = & $python $runner --repository $project --remote origin publisher-settings
+git -C $project worktree add -b gitflow-control $control $initialMain
+if ($LASTEXITCODE -ne 0) { throw 'Publisher control worktree could not be created.' }
+
+$settingsJson = & $python $runner --repository $control --remote origin publisher-settings
 if ($LASTEXITCODE -ne 0) { throw 'Publisher settings could not be inspected.' }
 $settings = $settingsJson | ConvertFrom-Json
 if ($settings.state -ne 'new_publisher') { throw 'Use the existing owner workflow.' }
 
 # Review $settings.workspace_root and $settings.unity before configuring.
-$configJson = & $python $runner --repository $project --remote origin configure-unity --operator --require-push-guard --workspace-root $settings.workspace_root --unity $settings.unity
+$configJson = & $python $runner --repository $control --remote origin configure-unity --operator --require-push-guard --workspace-root $settings.workspace_root --unity $settings.unity
 if ($LASTEXITCODE -ne 0) { throw 'Publisher setup did not complete.' }
 $configurationIdentity = ($configJson | ConvertFrom-Json).configuration_identity
-$guardJson = & $python $runner --repository $project --remote origin install-push-guard --operator --expected-configuration $configurationIdentity
+$guardJson = & $python $runner --repository $control --remote origin install-push-guard --operator --expected-configuration $configurationIdentity
 if ($LASTEXITCODE -ne 0) { throw 'Complete local push protection before starting the publisher.' }
 $guardJson | ConvertFrom-Json
 
-# Run this exact invocation under the approved host supervisor.
-& $python $runner --repository $project --remote origin serve --operator --expected-configuration $configurationIdentity
+$taskJson = & $python $runner --repository $control --remote origin install-windows-publisher-task --operator --expected-configuration $configurationIdentity --sync-checkout $project --start
+if ($LASTEXITCODE -ne 0) { throw 'The Windows publisher task could not be verified.' }
+$task = $taskJson | ConvertFrom-Json
+$task
+& $python $runner --repository $control --remote origin inspect
 ```
 
-With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. On a new publisher, use a reviewed short new workspace. `configure-unity` builds the same native policy as the Editor and reserves the root without launching a process. Compilation is required. Add `--test-filter <project-selection>` when required for functional coverage. The selected tests must all pass without skips. Automatic repair needs explicit `--enable-repair` and the selected `--codex-executable`, `--model` and `--effort`.
+With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. Review the proposed workspace or choose a short, unused root. The `configure-unity` command reserves it using the Editor's native zero-warning compilation policy. Supply `--test-filter` when the project requires functional coverage. Every selected test must pass without skips. Automatic repair uses an explicitly selected Codex executable, model and effort.
 
-Run the long-lived `serve` process under the chosen host supervisor, then use the separate `inspect` command to verify coverage, local process health and queue state. Dispatch alone does not prove readiness. When the owner is already running, reuse it. For a configured stopped owner, review its exact policy and use the guarded resume below. Queue first-party work once via the scoped local changes operation or `submit --committed-only` on its reviewed source. Track the returned request and verify its integrated receipt before claiming delivery.
+#### Windows task lifecycle
+
+The task starts at sign-in for the registering Windows user and runs with that user's ordinary privileges. It uses the immutable publisher runner, verified configuration and required local push guard. Keep the host powered on and the publisher account signed in. Set up Git authentication for noninteractive use. The task has no execution limit, suppresses overlapping launches and restarts up to three times after a process failure. A recorded graceful stop and requests requiring explicit continuation remain in effect.
+
+Omit `--start` to register for the next logon. The registration reports the exact task name and private log path. An identical registration is reused. If the task already exists with different settings, select the intended task in Task Scheduler and review its action before replacing it. For a runner change, request a graceful stop, wait for the task and owned process to exit and the shared lease to be released, then use the stopped-owner upgrade workflow. Remove the exact old registration after confirming its action and register the new runner and configuration identity. To restart an unchanged task after an intentional stop, use `resume-service` with the reviewed identity before dispatch.
+
+If the host already has an approved supervisor, use `serve --operator --expected-configuration` with the reviewed identity and `--sync-checkout` with the separate local main checkout. Use the independent `inspect` command to verify process health, queue coverage and state after starting. A dispatch only shows the host accepted the request. Submit first-party work once from its task worktree, and verify the integrated receipt and consumer sync after delivery.
 
 ### Protect main in the local repository
 
@@ -290,7 +304,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.34",
+  "packageVersion": "0.20.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

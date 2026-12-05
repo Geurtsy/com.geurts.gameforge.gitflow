@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.34",
+  "packageVersion": "0.20.0",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T21:52:35.574381+00:00",
-  "documentationAuthorityCommit": "ed32fe9c229a933534b491c573098d6b7bf268e5",
+  "recordedUtc": "2026-12-05T22:31:28.446997+00:00",
+  "documentationAuthorityCommit": "869ae47dfcd7f72c11dfdbf85d56004525ed9584",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
+  "testedSourceCommit": "85b71404dcf88d10786da003651dac2cf603f903",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.34",
+      "version": "0.20.0",
       "source": "git",
-      "commit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#5b0ae720ee5e08846a1c8745bcd6c9bca83f168f"
+      "commit": "85b71404dcf88d10786da003651dac2cf603f903",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#85b71404dcf88d10786da003651dac2cf603f903"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,41 +148,37 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.34/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.0/Native.xml",
   "queueAcceptance": {
-    "passed": 1,
+    "passed": 4,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.34/QueueAcceptance.log",
-    "testedSourceCommit": "5b0ae720ee5e08846a1c8745bcd6c9bca83f168f",
-    "scope": "Verified supported stable qualifier versions, the sixteen-CPU threshold and fallback for older or prerelease compatibility."
+    "report": "Documentation~/Evidence/0.20.0/QueueAcceptance.log",
+    "testedSourceCommit": "85b71404dcf88d10786da003651dac2cf603f903",
+    "scope": "Verified fresh configuration, direct-main rejection, immutable runner operation after package cache removal, and preservation of unrelated local changes during synchronization."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.34/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.0/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.34/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.0/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.34/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.0/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.33.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.34.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "compilerWorkerBenchmark": {
-    "report": "Documentation~/Evidence/0.19.34/CompilerWorkerBenchmark.json",
-    "scope": "Four matched full qualification replays on one 16-logical-CPU Windows host.",
-    "measured_assemblies": 119,
-    "matching_inputs": 7771,
-    "median_seconds": {
-      "8": 55.80703209998319,
-      "12": 52.58996245000162
-    }
+  "windowsPublisherTask": {
+    "report": "Documentation~/Evidence/0.20.0/WindowsTaskAcceptance.json",
+    "delivery": "Documentation~/Evidence/0.20.0/ScheduledPublisherDelivery.json",
+    "source": "85b71404dcf88d10786da003651dac2cf603f903",
+    "scope": "Windows Task Scheduler registration, collision and push-guard protection, exact native delivery, local synchronization and graceful stop."
   }
 }
