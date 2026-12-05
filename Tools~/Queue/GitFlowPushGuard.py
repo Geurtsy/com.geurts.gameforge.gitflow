@@ -194,11 +194,11 @@ def check_installed(q, hook, prior, helper, plan):
         raise protection_error(q, "The installed push guard differs from its journal or its Python is missing.")
 
 
-def require_installed(q, root, configuration):
+def require_installed(q, root, configuration, *, common_dir=None):
     """Check the effective local guard without installing or changing files."""
     if not configuration.get("push_guard_required"):
         return
-    common = q.common(root)
+    common = q.common(root) if common_dir is None else common_dir
     record = common / "gameforge_queue/push-guard.json"
     if not record.is_file():
         raise protection_error(q, "This publisher requires local main protection.", finish_install=True)
