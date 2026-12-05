@@ -1842,6 +1842,7 @@ def main():
     checkout.add_argument('--operator', action='store_true', required=True)
     checkout.add_argument('--worktree', required=True)
     checkout.add_argument('--expected-configuration', required=True)
+    checkout.add_argument('--acknowledge-preservation', help='Archive an explicitly reviewed local sync journal by exact identity.')
     for name in ('serve', 'request-stop', 'resume-service'):
         command = subcommands.add_parser(name)
         command.add_argument('--operator', action='store_true', required=True)
@@ -1945,7 +1946,8 @@ def main():
         config = configuration(root)
         if digest(config) != arguments.expected_configuration:
             raise QueueError('The reviewed publisher configuration changed. Review it again before synchronization.')
-        result = sync(sys.modules[__name__], root, config, arguments.worktree)
+        result = sync(sys.modules[__name__], root, config, arguments.worktree,
+                      acknowledge=arguments.acknowledge_preservation)
         if result['state'] == 'blocked':
             print(encoded({'state': 'blocked', 'detail': 'See gameforge_queue/checkout_sync.json in the common Git directory.'}))
             sys.exit(1)

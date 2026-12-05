@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.0",
-  "publicationReady": true,
+  "packageVersion": "0.20.1",
+  "publicationReady": false,
   "recordedUtc": "2026-12-05T22:31:28.446997+00:00",
   "documentationAuthorityCommit": "869ae47dfcd7f72c11dfdbf85d56004525ed9584",
   "unityVersion": "6000.6.10f1",
@@ -170,7 +170,7 @@
     "status": "passed",
     "report": "Documentation~/Evidence/0.20.0/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.34.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.0.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

@@ -190,6 +190,10 @@ If release of the lease fails after an integrated receipt is verified, the publi
 
 To try one guarded fast-forward without starting a publisher, use `sync-checkout --operator --expected-configuration <identity> --worktree <absolute-project-root>`. Run it with the configured controller as `--repository`. Read `gameforge_queue/checkout_sync.json` in the common Git directory for the local outcome. The shared integration receipt and its gates stay governed by the normal publisher workflow.
 
+Before the fast-forward, GitFlow records the expected local worktree and index in `gameforge_queue/checkout_sync_pending.json`. On restart or after an interruption, it rechecks the exact main commit and preservation snapshot. A match completes verification. If an edit changed or restoration cannot be proven, the pending record stays active and holds further local fast-forwards while the shared publisher remains available.
+
+For a blocked local sync, read the local outcome and its `preservation_journal`. Compare the recorded worktree hashes and index entries with the current files, and review Git status, including ignored files when applicable. If the recorded work is restored exactly, the next sync can recheck it automatically. Once an operator has reviewed or reconciled the differences, run the same `sync-checkout` command with `--acknowledge-preservation <review_identity>` from the local outcome. It archives that exact journal and records the review without changing the checkout. A subsequent sync can then process the next verified delivery. Older retained post-fast-forward failures without a snapshot require that explicit review.
+
 ## Publisher, ownership and recovery
 
 An operator configures one new short root. Ownership markers bind the repository, remote, runner hash and validation policy. Configuration and explicit stopped-owner adoption copy the complete GitFlow Python module family into a new immutable `<workspace>/Runner/<identity>/` directory and relocate only the owning GitFlowUnity.py policy arguments there. The manifest and owner record bind the complete copy. Long-lived `process` and `serve` CLI entry points forward into that reviewed copy in the same PID before acquiring ownership; repair/native helpers remain available if Unity removes the original package-cache folder. Use the CLI or configured runner for production processing; direct Python imports from an ephemeral package cache do not provide this startup boundary. Failed/tampered copies are preserved and refused, never overwritten or silently rebuilt. Old copies are retained; no automatic cleanup is introduced. One detached Git worktree shares the repository's object database; its Unity Library is reused. Failed/dirty candidates are preserved. There is no skip, bypass or advisory gate.
@@ -304,7 +308,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.0",
+  "packageVersion": "0.20.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

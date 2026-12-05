@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 — 6 December 2026
+
+- Journal local checkout preservation before a fast-forward and retain unresolved verification across polls and restarts. A matching checkout can recover automatically. Explicit review archives the exact journal without changing local files.
+
 ## 0.20.0 — 6 December 2026
 
 - Register and optionally start a guarded Windows publisher task for the current user. Bind it to the immutable runner and reviewed configuration, and optionally keep a separate local main worktree synchronized.

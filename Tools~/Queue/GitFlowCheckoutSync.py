@@ -112,13 +112,17 @@ def overlap(local, incoming):
     return sorted((local & incoming) | (local & incoming_parents) | (incoming & local_parents))
 
 
-def fast_forward(queue, target, before, accepted, expected_common):
+def fast_forward(queue, target, before, accepted, expected_common, journal, request):
     if not queue.ancestor(target, before, accepted):
         raise queue.QueueError('Local main diverged from the accepted delivery. Preserve its commits for review.')
     incoming = queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0')
     initial = snapshot(queue, target)
     if conflict := overlap(initial[1], filter(None, incoming)):
         raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
+    status, working, index = initial
+    queue.durable(journal, dict(schema=queue.SCHEMA, checkout=str(target), before=before, main=accepted,
+                                request=request, snapshot=queue.digest(initial), status_digest=queue.digest(status),
+                                working=working, index=index, started_utc=queue.utc()))
     queue.git(target, 'read-tree', '-n', '-m', '-u', before, accepted)
     if snapshot(queue, target) != initial or head(queue, target, expected_common=expected_common) != before:
         raise queue.QueueError('The worktree changed during the fast-forward preflight.')
@@ -128,12 +132,13 @@ def fast_forward(queue, target, before, accepted, expected_common):
     return len(initial[1])
 
 
-def sync(queue, root, config, target, recent=None, *, idle_main=None):
+def sync(queue, root, config, target, recent=None, *, idle_main=None, acknowledge=None):
     """Record a local result without changing the request, its gates or the owner's lease."""
     expected_common = queue.common(root)
     control = expected_common / 'gameforge_queue'
     with queue.exclusive(control / 'checkout_sync.lock'):
-        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json', expected_common, idle_main)
+        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json', expected_common,
+                           idle_main, acknowledge=acknowledge)
 
 
 def observe_remote_main(queue, root, remote, recent):
@@ -160,13 +165,72 @@ def observe_remote_main(queue, root, remote, recent):
     return main, advertised
 
 
-def sync_locked(queue, root, config, target, recent, record, expected_common, idle_main=None):
+def save_result(queue, record, previous, result):
+    if isinstance(previous, dict) and {key: value for key, value in previous.items() if key != 'observed_utc'} == result:
+        return previous
+    result['observed_utc'] = queue.utc()
+    queue.durable(record, result)
+    return result
+
+
+def retain_legacy_failure(queue, journal, previous, target):
+    if (not journal.exists() and isinstance(previous, dict) and previous.get('state') == 'blocked'
+            and previous.get('checkout') == str(target) and isinstance(previous.get('detail'), str)
+            and previous['detail'].startswith('QueueError: Post-sync verification found a changed local worktree.')):
+        queue.durable(journal, dict(schema=queue.SCHEMA, checkout=str(target), before=previous.get('before'),
+                                    main=previous.get('main'), request=previous.get('request'), legacy_failure=previous))
+
+
+def resolve_preservation(queue, journal, pending, target, current, expected_common, acknowledge):
+    if (not isinstance(pending, dict) or pending.get('schema') != queue.SCHEMA
+            or pending.get('checkout') != str(target)
+            or not all(isinstance(pending.get(field), str) and re.fullmatch('[0-9a-f]{40}', pending[field])
+                       for field in ('before', 'main'))
+            or not isinstance(pending.get('request'), str) or not re.fullmatch('request_[0-9a-f]{40}', pending['request'])
+            or current not in (pending['before'], pending['main'])):
+        raise queue.QueueError('The pending sync belongs to a different checkout or main commit. Preserve it for review.')
+    if acknowledge is not None:
+        if acknowledge != queue.digest(pending):
+            raise queue.QueueError('The preservation journal changed. Review its current identity before acknowledging.')
+        if head(queue, target, expected_common=expected_common) != current:
+            raise queue.QueueError('Local main changed during preservation review.')
+        archive = journal.with_name('checkout_sync_reviewed_' + acknowledge[:16] + '.json')
+        if archive.exists():
+            if queue.read_json(archive) != pending:
+                raise queue.QueueError('A different local preservation archive exists. Preserve both records.')
+        else:
+            queue.durable(archive, pending)
+        return dict(state='reviewed', main=current, request=pending['request'], review_archive=str(archive))
+    if ('legacy_failure' in pending or not isinstance(pending.get('working'), dict)
+            or queue.digest(snapshot(queue, target)) != pending.get('snapshot')
+            or head(queue, target, expected_common=expected_common) != current):
+        raise queue.QueueError('Prior fast-forward preservation remains unverified. Review the retained journal.')
+    if current == pending['main']:
+        return dict(state='synchronized', before=pending['before'], main=current, request=pending['request'],
+                    preserved=len(pending['working']))
+    return None
+
+
+def sync_locked(queue, root, config, target, recent, record, expected_common, idle_main=None, *, acknowledge=None):
     previous = queue.read_json(record) if record.is_file() else None
+    journal = queue.plain(record.with_name('checkout_sync_pending.json'))
     result = dict(schema=queue.SCHEMA, checkout=str(target), state='blocked')
     try:
         target = target_path(queue, root, config, target)
         before = head(queue, target, expected_common=expected_common)
         result['before'] = before
+        retain_legacy_failure(queue, journal, previous, target)
+        if journal.exists():
+            pending = queue.read_json(journal)
+            resolved = resolve_preservation(queue, journal, pending, target, before, expected_common, acknowledge)
+            if resolved is not None:
+                result.update(resolved)
+                receipt = save_result(queue, record, previous, result)
+                journal.unlink()
+                return receipt
+            journal.unlink()
+        elif acknowledge is not None:
+            return dict(result, detail='There is no pending local preservation journal to acknowledge.')
         remote = config['remote']
         # The idle observation confirms an already-current checkout. An update uses fresh remote reads.
         if idle_main == (remote, before):
@@ -199,11 +263,17 @@ def sync_locked(queue, root, config, target, recent, record, expected_common, id
                     or not queue.ancestor(root, value['source'], main)):
                 raise queue.QueueError('The integrated request does not prove the exact accepted main.')
             queue.verify_published_evidence(root, identity, value)
-            result.update(state='synchronized', preserved=fast_forward(queue, target, before, main, expected_common))
+            result.update(state='synchronized', preserved=fast_forward(queue, target, before, main, expected_common,
+                                                                         journal, value['id']))
     except (queue.QueueError, OSError, ValueError, KeyError, TypeError) as error:
         result.update(state='blocked', detail=type(error).__name__ + ': ' + str(error))
-    if isinstance(previous, dict) and {key: value for key, value in previous.items() if key != 'observed_utc'} == result:
-        return previous
-    result['observed_utc'] = queue.utc()
-    queue.durable(record, result)
-    return result
+        if journal.exists():
+            result['preservation_journal'] = str(journal)
+            try:
+                result['review_identity'] = queue.digest(queue.read_json(journal))
+            except (queue.QueueError, OSError, ValueError):
+                pass
+    receipt = save_result(queue, record, previous, result)
+    if result['state'] == 'synchronized':
+        journal.unlink()
+    return receipt
