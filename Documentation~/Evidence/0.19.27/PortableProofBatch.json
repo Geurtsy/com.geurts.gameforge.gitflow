@@ -1,0 +1,37 @@
+{
+  "testedSourceCommit": "16fb351e7f4c222e8687004e0613f782155c2f9a",
+  "status": "passed",
+  "previous": {
+    "artifact_processes": 4,
+    "commands": [
+      [
+        "cat-file",
+        "--batch-check"
+      ],
+      [
+        "cat-file",
+        "--batch"
+      ],
+      [
+        "show"
+      ],
+      [
+        "show"
+      ]
+    ]
+  },
+  "candidate": {
+    "artifact_processes": 2,
+    "commands": [
+      [
+        "cat-file",
+        "--batch-check"
+      ],
+      [
+        "cat-file",
+        "--batch"
+      ]
+    ]
+  },
+  "fixture": "same published scene recovery receipt"
+}

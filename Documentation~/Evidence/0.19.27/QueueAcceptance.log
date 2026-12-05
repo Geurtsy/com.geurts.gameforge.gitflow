@@ -1,0 +1,10 @@
+test_published_scene_proof_shares_gate_evidence_batch (TestGitFlowQueue.QueueAcceptance.test_published_scene_proof_shares_gate_evidence_batch) ... ok
+test_published_evidence_batches_binary_blobs_and_rejects_changes (TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes) ... ok
+test_exact_integer_shape_requires_the_declared_row_and_preserves_every_other_byte (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_exact_integer_shape_requires_the_declared_row_and_preserves_every_other_byte) ... ok
+test_registered_asset_only_conflict_uses_the_host_without_a_model (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_registered_asset_only_conflict_uses_the_host_without_a_model) ... ok
+test_reviewed_source_conflict_precedes_host_asset_save (TestGitFlowDerivedAssets.DerivedAssetRecovery.test_reviewed_source_conflict_precedes_host_asset_save) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 105.541s
+
+OK
