@@ -11,6 +11,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import datetime
 from concurrent.futures import ThreadPoolExecutor
 import unittest
@@ -80,6 +81,60 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(self.repository, 'add', name)
         queue.git(self.repository, 'commit', '-m', 'Task source')
         return queue.submit(self.repository, 'origin', 'Task', 'patch', 'Focused acceptance change')
+
+    def test_verified_local_submission_wakes_an_idle_publisher(self):
+        from GitFlowProcess import child_process
+
+        control = queue.common(self.repository) / 'gameforge_queue'
+        worker = self.root / 'Worker'
+        queue.git(self.repository, 'worktree', 'add', '-b', 'wake-worker', str(worker))
+        (worker / 'feature.txt').write_text('Wake the publisher.\n')
+        queue.git(worker, 'add', 'feature.txt')
+        queue.git(worker, 'commit', '-m', 'Local wake acceptance')
+        config = queue.configuration(self.repository)
+        argv = [sys.executable, '-B', queue.__file__, '--repository', str(self.repository),
+                'serve', '--operator', '--expected-configuration', queue.digest(config)]
+
+        def await_state(predicate, timeout):
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                self.assertIsNone(publisher.poll(), 'Disposable publisher exited')
+                record = control / 'state.json'
+                if record.is_file() and predicate(queue.read_json(record)):
+                    return
+                time.sleep(0.15)
+            self.fail('Publisher did not observe the local submission before its normal poll')
+
+        with child_process(argv, cwd=self.repository, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as publisher:
+            await_state(lambda record: record['state'] == 'idle' and record['pid'] == publisher.pid, 20)
+            self.assertIsNone(queue.submission_wake(control))
+            queued = queue.submit(worker, 'origin', 'Local wake', 'patch', 'Change one fixture file', committed_only=True)
+            observed = queue.submission_wake(control)
+            self.assertIsNotNone(observed)
+            await_state(lambda record: record.get('request') == queued['id'] and record['state'] in
+                        {'preparing', 'validating', 'publishing', 'integrated'}, 15)
+            repeated = queue.submit(worker, 'origin', 'Local wake', 'patch', 'Change one fixture file', committed_only=True)
+            self.assertEqual(repeated['id'], queued['id'])
+            self.assertEqual(queue.submission_wake(control), observed)
+            queue.durable(control / 'stop.json', dict(schema=queue.SCHEMA))
+            self.assertEqual(publisher.wait(timeout=30), 0)
+        row, = queue.entries(self.repository, 'origin')
+        self.assertEqual(row[2]['state'], 'integrated')
+        queue.verify_published_evidence(self.repository, row[0], row[2])
+
+    def test_local_wake_write_failure_preserves_verified_submission(self):
+        durable = queue.durable
+
+        def fail_only_wake(path, value):
+            if path.name == queue.SUBMISSION_WAKE:
+                raise OSError('The optional wake file is unavailable')
+            return durable(path, value)
+
+        with mock.patch.object(queue, 'durable', side_effect=fail_only_wake):
+            queued = self.source()
+        row, = queue.entries(self.repository, 'origin')
+        self.assertEqual(row[2], queued)
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
 
     def test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree(self):
         from GitFlowCheckoutSync import snapshot

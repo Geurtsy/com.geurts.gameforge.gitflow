@@ -116,6 +116,8 @@ Before committing, a private index builds a reviewed saved-source snapshot. The 
 
 If commit succeeds but queue access fails, the local commit remains. An unchanged retry reuses HEAD and the deterministic request ID without creating an empty or duplicate commit. Already committed history remains included; a scope cannot isolate earlier unrelated commits or separate tasks within one file.
 
+After verifying a new remote request, GitFlow can prompt an idle publisher that shares the submission's local Git directory and configured remote. The publisher performs its normal remote poll, ownership checks and validation. Submissions from separate clones, unavailable local notifications and older clients use normal polling. Ownership recovery and remote access backoff keep their existing cadence.
+
 For explicit snapshot-only use, `queue-local-changes --snapshot-only --scope Assets/MyGame` and `queue_local_changes(..., snapshot_only=True)` retain the previous detached checkpoint behavior, preserving live HEAD/index. The low-level `GitFlowCapture.capture` remains that explicit snapshot primitive. Normal `queue_local_changes` uses `commit_local` and advances the current branch.
 
 ## Publisher defaults and complete queue display
@@ -284,7 +286,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.30",
+  "packageVersion": "0.19.31",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

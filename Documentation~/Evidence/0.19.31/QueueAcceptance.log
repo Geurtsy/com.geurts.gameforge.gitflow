@@ -1,0 +1,8 @@
+test_verified_local_submission_wakes_an_idle_publisher (TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher) ... ok
+test_local_wake_write_failure_preserves_verified_submission (TestGitFlowQueue.QueueAcceptance.test_local_wake_write_failure_preserves_verified_submission) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 146.298s
+
+OK

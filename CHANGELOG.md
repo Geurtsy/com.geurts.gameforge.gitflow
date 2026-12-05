@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.31 — 5 December 2026
+
+- Prompt an idle publisher to check the remote promptly after a verified submission from a worktree of the same local Git repository.
+
 ## 0.19.30 — 5 December 2026
 
 - Stream submission backups and their digests in bounded buffers while retaining original file and index bytes.

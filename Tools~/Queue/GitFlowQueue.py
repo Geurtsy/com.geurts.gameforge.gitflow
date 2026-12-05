@@ -30,6 +30,7 @@ from GitFlowProcess import process_run
 LOCK = 'refs/heads/gameforge/integration-lease'
 REQUEST = 'request.json'
 PREFIX = 'refs/heads/gameforge/queue/'
+SUBMISSION_WAKE = 'submission-wake.json'
 SCHEMA = 1
 MAXIMUM_BYTES = 1024 * 1024
 BLOB_BATCH_BYTES = 8 * 1024 * 1024
@@ -504,6 +505,26 @@ def submission_references(root, remote, reference):
     return found.get(reference), found.get(main)
 
 
+def notify_local_publisher(root, remote):
+    """Request an early normal poll after a new remote submission has been verified."""
+    try:
+        control = common(root) / 'gameforge_queue'
+        config = read_json(control / 'configuration.json')
+        if isinstance(config, dict) and config.get('remote') == remote:
+            durable(control / SUBMISSION_WAKE, dict(generation=uuid.uuid4().hex))
+    except (OSError, ValueError, QueueError):
+        # The remote receipt is already verified. Ordinary polling covers an unavailable local hint.
+        pass
+
+
+def submission_wake(control):
+    try:
+        with (control / SUBMISSION_WAKE).open('rb') as marker:
+            return marker.read(128)
+    except OSError:
+        return None
+
+
 def submit_source(root, remote, source, title, size, summary, dependencies=(), capture=None):
     """Submit an exact committed source, including a separately captured dirty-checkout snapshot."""
     if not re.fullmatch('[0-9a-f]{40}', source):
@@ -539,11 +560,15 @@ def submit_source(root, remote, source, title, size, summary, dependencies=(), c
     except QueueError:
         # Reconcile once after ambiguity; never resend an uncertain write.
         current = remote_ref(root, remote, reference)
-        if not current or read_request(root, current).get('source') != source:
+        reconciled = read_request(root, current) if current else None
+        if not reconciled or reconciled.get('source') != source:
             raise
-        return read_request(root, current)
+        if reconciled.get('state') == 'queued':
+            notify_local_publisher(root, remote)
+        return reconciled
     if remote_ref(root, remote, reference) != child:
         raise QueueError('Submission response is uncertain; inspect the deterministic request ID before any retry: ' + identifier)
+    notify_local_publisher(root, remote)
     return value
 
 
@@ -1653,6 +1678,8 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             consumer_checkout = selected_worktree(sys.modules[__name__], root, consumer_config, consumer_checkout)
             refresh_consumer(root, consumer_config, consumer_checkout)
         while not (control / 'stop.json').exists():
+            wake_before_poll = submission_wake(control) if recovery is None else None
+            wake_while_idle = False
             try:
                 if recovery:
                     config = configuration(root)
@@ -1686,6 +1713,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     continue
                 if consumer_checkout is not None:
                     refresh_consumer(root, consumer_config, consumer_checkout, idle_main=result.get('observed_main'))
+                wake_while_idle = recovery is None
             except OwnershipRecovery as error:
                 recovery = error.continuation
                 update_state(root, state='waiting_for_owner', request=recovery['request'],
@@ -1712,6 +1740,10 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             for _ in range(leases.RECOVERY_BACKOFF if recovery else 60):
                 if (control / 'stop.json').exists():
                     break
+                if wake_while_idle:
+                    wake = submission_wake(control)
+                    if wake is not None and wake != wake_before_poll:
+                        break
                 time.sleep(1)
         update_state(root, state='stopped', detail='Graceful stop completed between requests.')
 
