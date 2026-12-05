@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.32 — 5 December 2026
+
+- Check configured local Unity package identities before claiming a request and resume the same queued request when the reviewed profile becomes available.
+
 ## 0.19.31 — 5 December 2026
 
 - Prompt an idle publisher to check the remote promptly after a verified submission from a worktree of the same local Git repository.

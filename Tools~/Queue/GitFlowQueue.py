@@ -40,6 +40,13 @@ class QueueError(RuntimeError):
     """An actionable blocker; never treated as a successful integration."""
 
 
+class LocalUnityProfileUnavailable(QueueError):
+    """A publisher-side dependency preflight failed before any shared claim."""
+    def __init__(self, request, error):
+        super().__init__(str(error))
+        self.request = request
+
+
 class OwnershipRecovery(QueueError):
     """The old owner stopped; only a fresh fenced lease may continue this candidate."""
     def __init__(self, continuation):
@@ -1352,6 +1359,15 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             return value
         if expected_request and expected_request != previous:
             raise QueueError('Request changed or is not the oldest blocked request. Review it again.')
+        policy = config['policy']
+        selection = policy.get('local_unity_packages')
+        if (selection and value['state'] != 'published'
+                and (policy.get('native_version_command') or not policy.get('documentation_only', True))):
+            from GitFlowLocalUnityPackages import require_available
+            try:
+                require_available(sys.modules[__name__], selection)
+            except (OSError, ValueError, QueueError) as error:
+                raise LocalUnityProfileUnavailable(value['id'], error) from error
         lease = leases.Lease(sys.modules[__name__], root, remote)
         lease.acquire(observe_main=True)
         main = lease.base_main
@@ -1452,7 +1468,6 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                             checkpoint(proof_artifacts(sys.modules[__name__], proof, lambda name: (folder / name).read_bytes()))
                         else:
                             repair_failure(error, native_asset)
-            policy = config['policy']
             stage = 'version_assignment'
             main_version = git(root, 'show', main + ':' + policy['version_file']).strip()
             version = next_version(main_version, value['size'])
@@ -1720,6 +1735,8 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                              detail=str(error) + ' The unchanged remote lease must satisfy its normal monotonic observation interval; no failed-owner writes or model calls.')
             except leases.Contended:
                 update_state(root, state='waiting_for_owner', detail='Another owner holds the renewable lease; observing with bounded backoff.')
+            except LocalUnityProfileUnavailable as error:
+                update_state(root, state='waiting_for_local_unity_packages', request=error.request, detail=str(error))
             except IntegratedLeaseCloseError as error:
                 delivery = error.delivery
                 update_state(root, state='blocked', request=delivery['id'], candidate=delivery['main_commit'],

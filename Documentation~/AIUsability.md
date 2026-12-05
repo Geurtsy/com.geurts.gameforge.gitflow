@@ -202,6 +202,8 @@ Use this opt-in publisher policy when Compatibility has already prepared Unity d
 
 With the publisher stopped and the shared lease released, run the adopted `GitFlowQueue.py` with `--repository <controller> set-local-unity-packages --operator --expected-configuration <identity> --profile <absolute-json-path> --profile-sha256 <reviewed-sha256>`. Use `--clear` in place of the profile and hash to remove the policy. Keep the exact existing native commands and compilation requirements. When adopting a different Compatibility release or Unity package version, review and select a matching profile before resuming.
 
+Before claiming a request that requires native versioning or mandatory compilation, GitFlow checks the configured profile hash and prepared package identities. An unavailable or changed profile leaves the original request queued and records `waiting_for_local_unity_packages` with the cause. Restore the exact reviewed inputs and the background publisher will check again on its normal polling interval. Already published requests can finish synchronization using their existing receipts.
+
 The publisher verifies the candidate pin and package identities, then selects the prepared files for native versioning and the full compilation gate. It checks Unity's actual package resolution and observes local paths, sizes and modification times before and after validation. It reuses file enumeration metadata within each scan and checks directories again before opening them. The parent restores the tracked manifest and lock bytes after the child stops and checks that the candidate is clean before publishing. Receipts record package identities, versions and the profile identity. Other leaf commands and the portable game manifest keep their normal dependencies.
 
 Final receipt publication inherits the evidence blobs from the verified published record. GitFlow still verifies the remote request before recording synchronization and rechecks portable evidence when resuming.
@@ -286,7 +288,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.31",
+  "packageVersion": "0.19.32",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
