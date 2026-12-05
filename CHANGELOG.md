@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.24 — 5 December 2026
+
+- Read ordinary staged modes and object identities from Git's porcelain status during local preservation. Keep the exact byte hashes, direct index verification for omitted entries, and rejection of unresolved merges.
+
 ## 0.19.23 — 5 December 2026
 
 - Batch the portable receipt and gate artifacts together in bounded Git reads before checkout synchronization. Retain receipt comparison, exact artifact digests and documentation applicability checks.

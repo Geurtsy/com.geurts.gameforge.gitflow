@@ -49,13 +49,28 @@ def head(queue, target, *, expected_common=None):
 
 
 def snapshot(queue, target):
-    status = queue.git(target, 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all')
+    status = queue.git(target, 'status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all')
     names = []
+    index = {}
+    needs_index = set()
     for entry in filter(None, status.split('\0')):
-        state = entry[:2]
-        if 'U' in state or state in {'AA', 'DD'}:
+        if entry.startswith('# '):
+            continue
+        if entry.startswith('u '):
             raise queue.QueueError('The local index has unresolved entries.')
-        names.append(entry[3:])
+        if entry.startswith('? '):
+            names.append(entry[2:])
+            continue
+        fields = entry.split(' ', 8)
+        if len(fields) != 9 or fields[0] != '1':
+            raise queue.QueueError('Unexpected Git status record while preserving local work.')
+        mode, identity, name = fields[4], fields[7], fields[8]
+        names.append(name)
+        if mode == '000000':
+            # Git can omit an intent-to-add entry from its porcelain index fields.
+            needs_index.add(name)
+        else:
+            index[name] = f'{mode} {identity} 0'
 
     def inspect(group):
         observed = {}
@@ -79,11 +94,10 @@ def snapshot(queue, target):
         for observed in parallel_files(inspect, groups):
             working.update(observed)
 
-    index = {}
-    if working:
+    if needs_index:
         for row in filter(None, queue.git(target, 'ls-files', '--stage', '-z').split('\0')):
             metadata, name = row.split('\t', 1)
-            if name in working:
+            if name in needs_index:
                 index[name] = metadata
     return status, working, index
 
