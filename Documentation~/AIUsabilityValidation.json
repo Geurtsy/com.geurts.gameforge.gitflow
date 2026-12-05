@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.32",
+  "packageVersion": "0.19.33",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T14:42:45.159201+00:00",
-  "documentationAuthorityCommit": "baa3ae7a37886fcb36b54a4aedff227f35910985",
+  "recordedUtc": "2026-12-05T21:18:43.647716+00:00",
+  "documentationAuthorityCommit": "b10885770bd5402d3b934f707c68ebd622c9c1a2",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "3a4324d9eae403f308fc606014e9c231f66eb602",
+  "testedSourceCommit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.32",
+      "version": "0.19.33",
       "source": "git",
-      "commit": "3a4324d9eae403f308fc606014e9c231f66eb602",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#3a4324d9eae403f308fc606014e9c231f66eb602"
+      "commit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#20ed38e254643fbadc419a828f7f072ab5c6061c"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.32/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.33/Native.xml",
   "queueAcceptance": {
-    "passed": 5,
+    "passed": 4,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.32/QueueAcceptance.log",
-    "testedSourceCommit": "3a4324d9eae403f308fc606014e9c231f66eb602",
-    "scope": "Verified exact pre-claim wait and resume, unchanged request and lease during the wait, input drift refusal and byte-exact restoration."
+    "report": "Documentation~/Evidence/0.19.33/QueueAcceptance.log",
+    "testedSourceCommit": "20ed38e254643fbadc419a828f7f072ab5c6061c",
+    "scope": "Verified the bounded initial claim, a late landed claim with no write retry, full unchanged-object observation and delivery of the original request, plus unchanged heartbeat fencing and continuation."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.32/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.33/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.32/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.33/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.32/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.33/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.31.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.32.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
