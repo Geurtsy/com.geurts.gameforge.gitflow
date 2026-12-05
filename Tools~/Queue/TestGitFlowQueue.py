@@ -142,6 +142,56 @@ class QueueAcceptance(unittest.TestCase):
         with self.assertRaisesRegex(queue.QueueError, 'existing Git operation'):
             head(queue, local)
 
+    def test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge(self):
+        from GitFlowCheckoutSync import sync
+
+        self.source()
+        local = self.root / 'Local main'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        config = queue.configuration(self.repository)
+        with mock.patch.object(queue, 'git', wraps=queue.git) as reads:
+            current = sync(queue, self.repository, config, local, idle_main=('origin', self.base))
+        self.assertEqual(current['state'], 'current')
+        self.assertEqual(reads.call_count, 2)
+        self.assertEqual(reads.call_args_list[0].args, (self.repository, 'rev-parse', '--git-common-dir'))
+        target_read = reads.call_args_list[1].args
+        self.assertEqual(target_read[0], local)
+        self.assertIn('--show-toplevel', target_read)
+        self.assertIn('--git-common-dir', target_read)
+        self.assertIn('--symbolic-full-name', target_read)
+
+        foreign = self.root / 'Independent main'
+        queue.git(self.root, 'clone', '--no-local', '--branch', 'main', str(self.remote), str(foreign))
+        queue.git(foreign, 'remote', 'set-url', 'origin', config['remote_url'])
+        self.assertEqual(queue.git(foreign, 'rev-parse', 'HEAD'), self.base)
+        self.assertEqual(queue.git(foreign, 'remote', 'get-url', 'origin'), config['remote_url'])
+        blocked = sync(queue, self.repository, config, foreign, idle_main=('origin', self.base))
+        self.assertIn('exact worktree of the configured repository', blocked['detail'])
+
+        accepted = queue.process_once(self.repository)
+        foreign_common = queue.common(foreign)
+        real_git = queue.git
+        dry_runs = []
+
+        def rebind_after_dry_run(root, *arguments, **options):
+            if root == local and arguments[0] == 'merge':
+                self.fail('A rebound checkout must not be modified')
+            output = real_git(root, *arguments, **options)
+            if root == local and arguments[:2] == ('read-tree', '-n'):
+                dry_runs.append(True)
+            if root == local and dry_runs and arguments[0] == 'rev-parse' and '--git-common-dir' in arguments:
+                fields = output.splitlines()
+                fields[1] = str(foreign_common)
+                return '\n'.join(fields)
+            return output
+
+        with mock.patch.object(queue, 'git', side_effect=rebind_after_dry_run):
+            blocked = sync(queue, self.repository, config, local, accepted)
+        self.assertEqual(dry_runs, [True])
+        self.assertEqual(blocked['state'], 'blocked')
+        self.assertIn('exact worktree of the configured repository', blocked['detail'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+
     def test_idle_consumer_batches_refs_and_rechecks_before_updates(self):
         queue.git(self.repository, 'switch', '-c', 'idle-worker')
         local = self.root / 'Local'

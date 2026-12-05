@@ -9,19 +9,36 @@ import stat
 from GitFlowRepairWorkspace import parallel_files
 
 
-def selected_worktree(queue, root, config, path):
-    """Require the exact root of a separate linked worktree of the configured repository."""
+def target_path(queue, root, config, path):
     target = queue.plain(path)
     workspace = queue.plain(config['workspace_root'])
     if target == root or target == workspace or workspace in target.parents or target in workspace.parents:
         raise queue.QueueError('Choose a separate project main worktree outside the publisher workspace.')
-    if queue.plain(queue.git(target, 'rev-parse', '--show-toplevel')) != target or queue.common(target) != queue.common(root):
-        raise queue.QueueError('The selected checkout must be an exact worktree of the configured repository.')
     return target
 
 
-def head(queue, target):
-    fields = queue.git(target, 'rev-parse', '--absolute-git-dir', 'HEAD', '--symbolic-full-name', 'HEAD').rsplit('\n', 2)
+def require_worktree(queue, target, expected_common, fields):
+    if (len(fields) != 2 or queue.plain(fields[0]) != target
+            or queue.plain(fields[1]) != expected_common):
+        raise queue.QueueError('The selected checkout must be an exact worktree of the configured repository.')
+
+
+def selected_worktree(queue, root, config, path):
+    """Require the exact root of a separate linked worktree of the configured repository."""
+    target = target_path(queue, root, config, path)
+    fields = queue.git(target, 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir').splitlines()
+    require_worktree(queue, target, queue.common(root), fields)
+    return target
+
+
+def head(queue, target, *, expected_common=None):
+    location = []
+    if expected_common is not None:
+        location = ['--path-format=absolute', '--show-toplevel', '--git-common-dir']
+    fields = queue.git(target, 'rev-parse', *location, '--absolute-git-dir', 'HEAD', '--symbolic-full-name', 'HEAD').splitlines()
+    if expected_common is not None:
+        require_worktree(queue, target, expected_common, fields[:2])
+        fields = fields[2:]
     if len(fields) != 3 or fields[2] != 'refs/heads/main':
         raise queue.QueueError('The selected worktree is no longer on main.')
     git_dir = Path(fields[0])
@@ -81,7 +98,7 @@ def overlap(local, incoming):
     return sorted((local & incoming) | (local & incoming_parents) | (incoming & local_parents))
 
 
-def fast_forward(queue, target, before, accepted):
+def fast_forward(queue, target, before, accepted, expected_common):
     if not queue.ancestor(target, before, accepted):
         raise queue.QueueError('Local main diverged from the accepted delivery. Preserve its commits for review.')
     incoming = queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0')
@@ -89,19 +106,20 @@ def fast_forward(queue, target, before, accepted):
     if conflict := overlap(initial[1], filter(None, incoming)):
         raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
     queue.git(target, 'read-tree', '-n', '-m', '-u', before, accepted)
-    if head(queue, target) != before or snapshot(queue, target) != initial:
+    if snapshot(queue, target) != initial or head(queue, target, expected_common=expected_common) != before:
         raise queue.QueueError('The worktree changed during the fast-forward preflight.')
     queue.git(target, 'merge', '--ff-only', '--no-autostash', '--no-overwrite-ignore', accepted)
-    if head(queue, target) != accepted or snapshot(queue, target) != initial:
+    if snapshot(queue, target) != initial or head(queue, target, expected_common=expected_common) != accepted:
         raise queue.QueueError('Post-sync verification found a changed local worktree. Review it before continuing.')
     return len(initial[1])
 
 
 def sync(queue, root, config, target, recent=None, *, idle_main=None):
     """Record a local result without changing the request, its gates or the owner's lease."""
-    control = queue.common(root) / 'gameforge_queue'
+    expected_common = queue.common(root)
+    control = expected_common / 'gameforge_queue'
     with queue.exclusive(control / 'checkout_sync.lock'):
-        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json', idle_main)
+        return sync_locked(queue, root, config, target, recent, control / 'checkout_sync.json', expected_common, idle_main)
 
 
 def observe_remote_main(queue, root, remote, recent):
@@ -130,12 +148,12 @@ def observe_remote_main(queue, root, remote, recent):
     return main, advertised
 
 
-def sync_locked(queue, root, config, target, recent, record, idle_main=None):
+def sync_locked(queue, root, config, target, recent, record, expected_common, idle_main=None):
     previous = queue.read_json(record) if record.is_file() else None
     result = dict(schema=queue.SCHEMA, checkout=str(target), state='blocked')
     try:
-        target = selected_worktree(queue, root, config, target)
-        before = head(queue, target)
+        target = target_path(queue, root, config, target)
+        before = head(queue, target, expected_common=expected_common)
         result['before'] = before
         remote = config['remote']
         # The idle observation confirms an already-current checkout. An update uses fresh remote reads.
@@ -166,7 +184,7 @@ def sync_locked(queue, root, config, target, recent, record, idle_main=None):
                     or not queue.ancestor(root, value['source'], main)):
                 raise queue.QueueError('The integrated request does not prove the exact accepted main.')
             queue.verify_published_evidence(root, identity, value)
-            result.update(state='synchronized', preserved=fast_forward(queue, target, before, main))
+            result.update(state='synchronized', preserved=fast_forward(queue, target, before, main, expected_common))
     except (queue.QueueError, OSError, ValueError, KeyError, TypeError) as error:
         result.update(state='blocked', detail=type(error).__name__ + ': ' + str(error))
     if isinstance(previous, dict) and {key: value for key, value in previous.items() if key != 'observed_utc'} == result:
