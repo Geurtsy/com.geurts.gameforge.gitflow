@@ -29,10 +29,10 @@ jobs:
         working-directory: Tools~/Queue
         shell: pwsh
         run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication
-      - name: Validate local checkout synchronization after a rejected lease release
+      - name: Validate local checkout synchronization and portable evidence
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery TestGitFlowQueue.QueueAcceptance.test_local_sync_reads_head_once_and_rejects_checkout_drift TestGitFlowQueue.QueueAcceptance.test_idle_consumer_batches_refs_and_rechecks_before_updates TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree
+        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected TestGitFlowQueue.QueueAcceptance.test_current_publisher_checkout_skips_redundant_pull TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery TestGitFlowQueue.QueueAcceptance.test_local_sync_reads_head_once_and_rejects_checkout_drift TestGitFlowQueue.QueueAcceptance.test_idle_consumer_batches_refs_and_rechecks_before_updates TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes TestGitFlowQueue.QueueAcceptance.test_control_commit_batches_exact_artifacts_in_linked_worktree TestGitFlowQueue.QueueAcceptance.test_exact_source_is_idempotent_and_delivery_retains_ancestry TestGitFlowQueue.QueueAcceptance.test_documentation_publication_is_truthful_and_resumes_without_compilation TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree
       - name: Validate guarded priority processing
         working-directory: Tools~/Queue
         shell: pwsh

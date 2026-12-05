@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.14 — 5 December 2026
+
+- Batch raw artifact blob writes when creating a queue control commit. Preserve inherited evidence, exact bytes and the existing checkout, index and FETCH_HEAD.
+
 ## 0.19.13 — 5 December 2026
 
 - Read portable gate artifacts in bounded Git batches when verifying a published receipt. Verify every artifact digest and retain documentation-only applicability checks before synchronizing local main.
