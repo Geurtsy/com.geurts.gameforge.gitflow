@@ -1,0 +1,8 @@
+test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery (TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+test_service_syncs_verified_delivery_after_lease_release_is_rejected (TestGitFlowQueue.QueueAcceptance.test_service_syncs_verified_delivery_after_lease_release_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 180.136s
+
+OK
