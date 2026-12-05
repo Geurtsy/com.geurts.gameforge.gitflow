@@ -1737,7 +1737,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                 recovery = error.continuation
                 update_state(root, state='waiting_for_owner', request=recovery['request'],
                              detail=str(error) + ' The unchanged remote lease must satisfy its normal monotonic observation interval; no failed-owner writes or model calls.')
-            except leases.ClaimPushTimeout as error:
+            except leases.ClaimUnconfirmed as error:
                 update_state(root, state='waiting_for_owner', detail=str(error) +
                              ' Reobserve the remote with a fresh owner and honor any recorded lease window.')
             except leases.Contended:

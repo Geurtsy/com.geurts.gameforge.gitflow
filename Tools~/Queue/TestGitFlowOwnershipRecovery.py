@@ -135,6 +135,38 @@ class OwnershipAcceptance(unittest.TestCase):
         owner.close()
 
     def test_service_recovers_a_landed_claim_timeout_without_reusing_the_fenced_owner(self):
+        self.landed_claim_recovery('push_timeout')
+
+    def test_service_recovers_an_exact_claim_after_a_push_error(self):
+        self.landed_claim_recovery('push_error_exact_child')
+
+    def test_service_recovers_when_claim_readback_after_a_push_error_is_unavailable(self):
+        self.landed_claim_recovery('push_error_read_unavailable')
+
+    def test_service_recovers_when_a_successful_claim_cannot_be_verified(self):
+        self.landed_claim_recovery('verification_read_unavailable')
+
+    def test_rejected_claim_with_no_landed_child_stays_blocked(self):
+        request = self.source()
+        attempted = []
+        real = leases.transport
+
+        def reject_without_updating(api, repo, *arguments, **options):
+            if arguments[:2] == ('push', 'origin'):
+                attempted.append(arguments[2])
+                raise leases.Rejected('Disposable fixture denied this push before updating the ref')
+            return real(api, repo, *arguments, **options)
+
+        with mock.patch.object(leases, 'transport', side_effect=reject_without_updating):
+            q.serve(self.repository)
+        self.assertEqual(len(attempted), 1)
+        self.assertEqual(q.read_json(q.state_file(self.repository))['state'], 'blocked')
+        self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+        self.assertIsNone(q.remote_ref(self.repository, 'origin', q.LOCK))
+        row, = q.entries(self.repository, 'origin')
+        self.assertEqual(row[2], request)
+
+    def landed_claim_recovery(self, fault):
         request = self.source()
         request_before = q.entries(self.repository, 'origin')[0][0]
         control = q.common(self.repository) / 'gameforge_queue'
@@ -142,6 +174,8 @@ class OwnershipAcceptance(unittest.TestCase):
         clock, owners, claims = [0.0], [], []
         observed_at = None
         retained = False
+        failed_reads = 0
+        read_failures = {'push_error_read_unavailable': 1, 'verification_read_unavailable': 2}.get(fault, 0)
 
         def factory(*args, **kwargs):
             lease = real_lease(*args, **dict(kwargs, clock=lambda: clock[0]))
@@ -149,14 +183,24 @@ class OwnershipAcceptance(unittest.TestCase):
             return lease
 
         def push(api, root, *arguments, **options):
+            nonlocal failed_reads
+            if arguments[0] == 'ls-remote' and len(claims) == 1 and failed_reads < read_failures:
+                failed_reads += 1
+                error = leases.Rejected('Disposable fixture could not read the claim ref')
+                error.remote_read = True
+                raise error
             if arguments[:2] != ('push', 'origin'):
                 return real_transport(api, root, *arguments, **options)
             self.assertEqual(options['timeout'], leases.CLAIM_PUSH_TIMEOUT)
             claims.append(arguments[2].split(':')[0])
             if len(claims) == 1:
-                real_transport(api, root, *arguments, **options)
-                clock[0] += leases.CLAIM_PUSH_TIMEOUT
-                raise subprocess.TimeoutExpired('git push claim', options['timeout'])
+                result = real_transport(api, root, *arguments, **options)
+                if fault == 'push_timeout':
+                    clock[0] += leases.CLAIM_PUSH_TIMEOUT
+                    raise subprocess.TimeoutExpired('git push claim', options['timeout'])
+                if fault.startswith('push_error'):
+                    raise leases.Rejected('Disposable fixture lost the push acknowledgement')
+                return result
             self.assertIsNotNone(observed_at)
             self.assertGreaterEqual(clock[0] - observed_at, leases.SECONDS)
             return real_transport(api, root, *arguments, **options)
@@ -193,9 +237,18 @@ class OwnershipAcceptance(unittest.TestCase):
             q.serve(self.repository)
         self.assertEqual(len(claims), 2)
         self.assertNotEqual(claims[0], claims[1])
-        proof = q.read_json(control / ('claim_timeout_' + claims[0] + '.json'))
+        kind = 'claim_timeout' if fault == 'push_timeout' else 'claim_unconfirmed'
+        proof = q.read_json(control / (kind + '_' + claims[0] + '.json'))
         self.assertEqual(proof['owner'], owners[0].owner)
         self.assertEqual(proof['state'], 'outcome_uncertain')
+        self.assertEqual(proof['attempted'], claims[0])
+        self.assertEqual(proof['phase'], fault)
+        if fault == 'push_error_exact_child':
+            self.assertEqual(proof['observed'], claims[0])
+        if fault == 'verification_read_unavailable':
+            self.assertTrue(proof['verification']['retryable_read_failure'])
+            self.assertEqual(len(proof['verification']['read_failures']), 2)
+        self.assertEqual(failed_reads, read_failures)
         self.assertNotEqual(owners[0].owner, owners[-1].owner)
         delivered = q.entries(self.repository, 'origin')[0][2]
         self.assertEqual(delivered['id'], request['id'])

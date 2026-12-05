@@ -39,8 +39,12 @@ class Contended(LeaseError):
     """A healthy/unknown owner or its observation window still blocks acquisition."""
 
 
-class ClaimPushTimeout(LeaseError):
-    """A fenced claim timed out before it could own or touch a request."""
+class ClaimUnconfirmed(LeaseError):
+    """A fenced initial claim may have landed before request processing began."""
+
+
+class ClaimPushTimeout(ClaimUnconfirmed):
+    """An initial claim push reached its transport deadline."""
 
 
 class Rejected(LeaseError):
@@ -311,6 +315,21 @@ class Lease:
         heartbeat_reserve = HEARTBEAT_PUSH_TIMEOUT + VERIFICATION_BUDGET + COORDINATION_TIMEOUT
         self.next_heartbeat = min(self.clock() + HEARTBEAT, self.deadline - heartbeat_reserve)
 
+    def retain_unconfirmed_claim(self, child, parent, failure, phase, observed=None):
+        self.failed(failure)
+        kind = 'claim_timeout' if phase == 'push_timeout' else 'claim_unconfirmed'
+        evidence = self.q.common(self.repo) / 'gameforge_queue' / (kind + '_' + child + '.json')
+        proof = dict(schema=PROTOCOL, attempted=child, parent=parent, owner=self.owner,
+                     process_id=os.getpid(), utc=self.q.utc(), state='outcome_uncertain', phase=phase)
+        if phase == 'push_timeout':
+            proof['timeout_seconds'] = CLAIM_PUSH_TIMEOUT
+        if observed is not None:
+            proof['observed'] = observed
+        if self.verification is not None:
+            proof['verification'] = self.verification
+        self.q.durable(evidence, proof)
+        return evidence.name
+
     def acquire(self, *, observe_main=False):
         with self.mutex:
             if self.oid or self.failure or self.closed:
@@ -336,23 +355,38 @@ class Lease:
                 try:
                     transport(self.q, self.repo, "push", self.remote, child + ":" + self.q.LOCK, timeout=CLAIM_PUSH_TIMEOUT)
                 except subprocess.TimeoutExpired as error:
-                    self.failed(error)
-                    evidence = self.q.common(self.repo) / 'gameforge_queue' / ('claim_timeout_' + child + '.json')
-                    self.q.durable(evidence, dict(schema=PROTOCOL, attempted=child, parent=oid, owner=self.owner,
-                        process_id=os.getpid(), timeout_seconds=CLAIM_PUSH_TIMEOUT, utc=self.q.utc(), state='outcome_uncertain'))
-                    raise ClaimPushTimeout('Lease claim push timed out. Preserved the attempted claim in ' + evidence.name) from error
-                except Rejected:
-                    current, metadata = snapshot(self.q, self.repo, self.remote)
-                    if current and current not in {oid, child}:
+                    evidence = self.retain_unconfirmed_claim(child, oid, error, 'push_timeout')
+                    raise ClaimPushTimeout('Lease claim push timed out. Preserved the attempted claim in ' + evidence) from error
+                except Rejected as error:
+                    try:
+                        current, metadata = snapshot(self.q, self.repo, self.remote)
+                    except (Rejected, OSError, subprocess.TimeoutExpired) as observation_error:
+                        if not getattr(observation_error, 'remote_read', False):
+                            raise
+                        evidence = self.retain_unconfirmed_claim(child, oid, observation_error, 'push_error_read_unavailable')
+                        raise ClaimUnconfirmed('Claim outcome could not be read after a push error. See ' + evidence) from observation_error
+                    if current == child:
+                        proof = validate(metadata)
+                        if proof['owner'] != self.owner or proof['state'] != 'owned':
+                            raise LeaseError('The observed claim metadata does not match the attempted owner') from error
+                        evidence = self.retain_unconfirmed_claim(child, oid, error, 'push_error_exact_child', current)
+                        raise ClaimUnconfirmed('The remote held the exact claim after a push error. See ' + evidence) from error
+                    if current and current != oid:
                         validate(metadata)
                         raise Contended("Another contender won lease acquisition") from None
                     raise
-                self.verification = verify_child(self.q, self.repo, self.remote, child, expected_owner=self.owner)
+                try:
+                    self.verification = verify_child(self.q, self.repo, self.remote, child, expected_owner=self.owner)
+                except LeaseError as error:
+                    if not getattr(error, 'verification', {}).get('retryable_read_failure'):
+                        raise
+                    evidence = self.retain_unconfirmed_claim(child, oid, error, 'verification_read_unavailable')
+                    raise ClaimUnconfirmed('The initial claim verification could not finish its remote reads. See ' + evidence) from error
                 self.record_verified_renewal(child, dispatch)
                 self.base_main = main
                 OBSERVED.pop(self.identity, None)
                 return self
-            except (Contended, ClaimPushTimeout):
+            except (Contended, ClaimUnconfirmed):
                 raise
             except Exception as error:
                 self.failed(error)

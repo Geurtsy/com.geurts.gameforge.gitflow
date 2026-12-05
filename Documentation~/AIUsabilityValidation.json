@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.2",
+  "packageVersion": "0.20.3",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T23:18:37.226347+00:00",
-  "documentationAuthorityCommit": "6f7a08885cc141b196f0992cbd765dcaf2d3c69b",
+  "recordedUtc": "2026-12-05T23:41:13.269110+00:00",
+  "documentationAuthorityCommit": "853adf408245a60ff2dfda1a68bacaf48c25d511",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "04d376df62d5b320995d2013b16c226343e59f78",
+  "testedSourceCommit": "0e8415412544d509e0e59297d16531e155e50f16",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.2",
+      "version": "0.20.3",
       "source": "git",
-      "commit": "04d376df62d5b320995d2013b16c226343e59f78",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#04d376df62d5b320995d2013b16c226343e59f78"
+      "commit": "0e8415412544d509e0e59297d16531e155e50f16",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0e8415412544d509e0e59297d16531e155e50f16"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,42 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.2/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.3/Native.xml",
   "queueAcceptance": {
-    "passed": 3,
+    "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.2/QueueAcceptance.log",
-    "testedSourceCommit": "04d376df62d5b320995d2013b16c226343e59f78",
-    "scope": "Verified exact-candidate mandatory publication with a malformed untouched legacy cache, persisted specialist evidence without a redundant write on reuse, and verified specialist input matching and provenance."
+    "report": "Documentation~/Evidence/0.20.3/QueueAcceptance.log",
+    "testedSourceCommit": "0e8415412544d509e0e59297d16531e155e50f16",
+    "scope": "Verified fresh-owner acquisition after initial claim uncertainty and the full normal observation window, preserved original queue refs, verified unchanged-main rejection, and retained bounded slow-claim transport."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.2/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.3/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.2/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.3/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.2/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.3/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.1.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.2.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "gateCacheVerification": {
-    "tested_source": "04d376df62d5b320995d2013b16c226343e59f78",
-    "benchmark": "Documentation~/Evidence/0.20.2/GateCacheCost.json",
-    "scope": "Isolated mandatory-only legacy cache I/O and real-Git cache admission regressions."
+  "initialClaimRecovery": {
+    "tested_source": "0e8415412544d509e0e59297d16531e155e50f16",
+    "report": "Documentation~/Evidence/0.20.3/QueueAcceptance.log",
+    "coverage": [
+      "Push timed out after the claim landed",
+      "Push returned an error after the exact claim landed",
+      "Readback was unavailable after a push error",
+      "Both bounded reads failed after a successful push",
+      "Ref remained on the prior identity after a rejection"
+    ]
   }
 }

@@ -67,6 +67,16 @@ jobs:
           TestGitFlowQueue.QueueAcceptance.test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache
           TestGitFlowQueue.QueueAcceptance.test_specialist_cache_persists_fresh_evidence_and_keeps_reused_bytes
           TestGitFlowQueue.QueueAcceptance.test_specialist_reuses_only_identical_declared_inputs_and_preserves_provenance
+      - name: Validate bounded recovery of unconfirmed lease claims
+        working-directory: Tools~/Queue
+        shell: pwsh
+        run: >-
+          python -m unittest -v
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_a_landed_claim_timeout_without_reusing_the_fenced_owner
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_an_exact_claim_after_a_push_error
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_when_claim_readback_after_a_push_error_is_unavailable
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_when_a_successful_claim_cannot_be_verified
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_rejected_claim_with_no_landed_child_stays_blocked
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh
