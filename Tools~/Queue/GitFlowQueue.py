@@ -438,9 +438,10 @@ def request_refs(root, remote, request_ids=None, *, include_main=False):
     return advertised
 
 
-def read_entries(root, remote, advertised):
+def read_entries(root, remote, advertised, *, required_commits=()):
+    """Read request objects together with any other exact commits required by the caller."""
     identities = [identity for identity, _ in advertised]
-    commit_objects(root, remote, identities)
+    commit_objects(root, remote, [*required_commits, *identities] if required_commits else identities)
     values = []
     for (identity, reference), value in zip(advertised, read_requests(root, identities)):
         if not isinstance(value, dict) or value.get('schema') != SCHEMA or reference != PREFIX + value.get('id', ''):

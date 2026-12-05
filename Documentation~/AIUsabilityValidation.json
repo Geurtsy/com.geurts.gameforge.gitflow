@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.21",
+  "packageVersion": "0.19.22",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T07:41:36.886424+00:00",
-  "documentationAuthorityCommit": "fe2475f4c97edc8363c1473fc9eb016f3ab4786c",
+  "recordedUtc": "2026-12-05T08:07:55.795776+00:00",
+  "documentationAuthorityCommit": "70156fb8c98565dd36a55180bae6bed32f377258",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
+  "testedSourceCommit": "8b746129b769c5254ee27c7223dbb6b76e44bb71",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.21",
+      "version": "0.19.22",
       "source": "git",
-      "commit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#3094631b48c0de34092deb5c7780f9933d2f26cf"
+      "commit": "8b746129b769c5254ee27c7223dbb6b76e44bb71",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#8b746129b769c5254ee27c7223dbb6b76e44bb71"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,96 +148,60 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.21/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.22/Native.xml",
   "queueAcceptance": {
     "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.21/QueueAcceptance.log",
-    "testedSourceCommit": "3094631b48c0de34092deb5c7780f9933d2f26cf",
-    "scope": "Verified both required ancestors against the freshly advertised newer main, refusal to pull when either commit is absent, already-current checkout handling, preservation of dirty consumer work, and recovery of the original documentation-only publication."
+    "report": "Documentation~/Evidence/0.19.22/QueueAcceptance.log",
+    "testedSourceCommit": "8b746129b769c5254ee27c7223dbb6b76e44bb71",
+    "scope": "Verified one exact-object fetch from a cold consumer, unchanged FETCH_HEAD, refusal when the recent control is missing, fresh receipt selection for later remote main, no-op idle checks, and local preservation when a publication lease release fails."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.21/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.22/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.21/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.22/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.21/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.22/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.20.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.21.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "postpublicationAncestryBenchmark": {
-    "tested_source": "3094631b48c0de34092deb5c7780f9933d2f26cf",
-    "matched_samples": 6,
-    "ancestry_queries": {
+  "consumerReceiptCommitBenchmark": {
+    "tested_source": "8b746129b769c5254ee27c7223dbb6b76e44bb71",
+    "matched_samples": 3,
+    "fetches": {
       "prior": 2,
       "batched": 1
     },
-    "git_calls": {
-      "prior": 8,
-      "batched": 7
-    },
     "match": {
       "verified_main": true,
-      "intact_worktree": true
+      "preserved_fetch_head": true
     },
     "samples_ms": {
       "prior": [
-        1021.9,
-        963.5,
-        900.6,
-        771.7,
-        760.7,
-        960.6
+        2789.9,
+        2737.6,
+        2740.6
       ],
       "batched": [
-        847.9,
-        825.9,
-        729.9,
-        761.6,
-        743.8,
-        835.3
+        2257.9,
+        2565.5,
+        2204.2
       ]
     },
     "medians_ms": {
-      "prior": 930.6,
-      "batched": 793.8
+      "prior": 2740.6,
+      "batched": 2257.9
     },
-    "graph_samples_ms": {
-      "prior": [
-        228.6,
-        204.2,
-        200.9,
-        185.7,
-        163.4,
-        214.9
-      ],
-      "batched": [
-        107.1,
-        107.5,
-        82.5,
-        102.5,
-        102.5,
-        101.4
-      ]
-    },
-    "graph_medians_ms": {
-      "prior": 202.6,
-      "batched": 102.5
-    },
-    "initial_synchronization_medians_ms": {
-      "prior": 789.0,
-      "batched": 804.3
-    },
-    "scope": "Six alternating runs of post-publication synchronization on the same current disposable linked worktree. Both read a fresh local bare remote and returned the same exact main. Scope is the already-current publisher path."
+    "scope": "Three alternating matched pairs of isolated consumer repositories cloned before an exact delivery. The exact main and integrated receipt commits were missing from each prior clone. Local bare-remote trials verify fetch counts, preserved FETCH_HEAD and the same synchronized main."
   }
 }
