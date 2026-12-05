@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.14",
+  "packageVersion": "0.19.15",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T04:43:50.058991+00:00",
-  "documentationAuthorityCommit": "8888844a07719050787adb396a48f966ba682fac",
+  "recordedUtc": "2026-12-05T05:13:06.351546+00:00",
+  "documentationAuthorityCommit": "fd6d23e545eb0bc98b81ae9387d1bd51325c80da",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "fdfc4e5400ef9069983f71305eec15e03c81e7dd",
+  "testedSourceCommit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.14",
+      "version": "0.19.15",
       "source": "git",
-      "commit": "fdfc4e5400ef9069983f71305eec15e03c81e7dd",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#fdfc4e5400ef9069983f71305eec15e03c81e7dd"
+      "commit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#9565dc5faddc1661b31ea40d27bf2ec0bb358663"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,61 +148,87 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.14/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.15/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.14/QueueAcceptance.log",
-    "testedSourceCommit": "fdfc4e5400ef9069983f71305eec15e03c81e7dd",
-    "scope": "Verified exact binary, text, empty and inherited blobs in linked worktrees, direct fallback, preservation of index and FETCH_HEAD, complete submission and delivery, and exact atomic target readback."
+    "report": "Documentation~/Evidence/0.19.15/QueueAcceptance.log",
+    "testedSourceCommit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
+    "scope": "Verified same-owner and linked-store preflight, independent object transfers with symbolic source resolution, FETCH_HEAD preservation, exact atomic target readback and the full transport allowance near the lease deadline."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.14/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.15/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.14/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.15/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.14/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.15/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.13.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.14.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "controlArtifactWriteBenchmark": {
-    "tested_source": "fdfc4e5400ef9069983f71305eec15e03c81e7dd",
+  "atomicPublishPreflightBenchmark": {
+    "tested_source": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
     "matched_samples": 4,
-    "receipts": 2,
-    "portable_blobs": 30,
-    "payload_bytes": 601786,
-    "commands": {
-      "prior": 34,
-      "batched": 8
+    "target_refs": 2,
+    "results": {
+      "owner": {
+        "git_calls": {
+          "prior": 7,
+          "streamlined": 1
+        },
+        "samples_ms": {
+          "prior": [
+            839.7,
+            816.5,
+            848.6,
+            911.3
+          ],
+          "streamlined": [
+            117.8,
+            125.2,
+            115.0,
+            106.0
+          ]
+        },
+        "medians_ms": {
+          "prior": 844.2,
+          "streamlined": 116.4
+        }
+      },
+      "linked": {
+        "git_calls": {
+          "prior": 7,
+          "streamlined": 3
+        },
+        "samples_ms": {
+          "prior": [
+            795.4,
+            767.9,
+            940.7,
+            889.3
+          ],
+          "streamlined": [
+            386.1,
+            325.8,
+            367.0,
+            349.8
+          ]
+        },
+        "medians_ms": {
+          "prior": 842.3,
+          "streamlined": 358.4
+        }
+      }
     },
-    "samples_ms": {
-      "prior": [
-        56923.7,
-        17590.4,
-        26026.6,
-        7473.1
-      ],
-      "batched": [
-        1007.8,
-        1162.8,
-        2025.6,
-        2258.6
-      ]
-    },
-    "medians_ms": {
-      "prior": 21808.5,
-      "batched": 1594.2
-    },
-    "scope": "Alternating local writes of the same two published receipt trees in a disposable Windows Git repository. Both routes produced identical trees and preserved the checkout HEAD. Live refs and game worktrees were only read. The host also ran native qualification and the live publisher, so elapsed timings reflect variable background load."
+    "scope": "Alternating local preflight for the same two exact sources from the live owner and its linked worktree. Both routes emitted identical refspecs. The benchmark stopped at the transport boundary and never acquired, renewed, or wrote a remote lease."
   }
 }

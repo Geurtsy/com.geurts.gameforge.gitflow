@@ -1,0 +1,8 @@
+test_atomic_publication_preflight_shares_reads_and_transfers_exact_objects (TestGitFlowLeaseTiming.TimingAcceptance.test_atomic_publication_preflight_shares_reads_and_transfers_exact_objects) ... ok
+test_atomic_delivery_reads_lease_request_and_main_together (TestGitFlowLeaseTiming.TimingAcceptance.test_atomic_delivery_reads_lease_request_and_main_together) ... ok
+test_large_publication_renews_first_and_retains_full_five_minute_transport (TestGitFlowLeaseTiming.TimingAcceptance.test_large_publication_renews_first_and_retains_full_five_minute_transport) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 36.874s
+
+OK

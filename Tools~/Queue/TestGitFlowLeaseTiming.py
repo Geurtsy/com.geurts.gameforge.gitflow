@@ -240,6 +240,48 @@ class TimingAcceptance(unittest.TestCase):
         self.assertEqual(q.remote_ref(self.repository, 'origin', reference), child)
         owner.close()
 
+    def test_atomic_publication_preflight_shares_reads_and_transfers_exact_objects(self):
+        owner = self.owner([0.0])
+        linked = self.root / 'Linked source'
+        q.git(self.repository, 'worktree', 'add', '--detach', str(linked), self.base)
+
+        for label, source, common_reads in (('owner', self.repository, 0), ('linked', linked, 2)):
+            with self.subTest(source=label):
+                targets = [f'refs/heads/fixture-{label}-{number}' for number in (1, 2)]
+                specs = [self.base + ':' + target for target in targets]
+                with mock.patch.object(q, 'git', wraps=q.git) as git, \
+                        mock.patch.object(leases, 'transport', wraps=leases.transport) as transports:
+                    owner.publish(source, 'origin', specs)
+                reads = [call.args[1:] for call in git.call_args_list if call.args[1] == 'rev-parse']
+                self.assertEqual(reads, [('rev-parse', '--git-common-dir')] * common_reads)
+                self.assertFalse(any(call.args[2] == 'fetch' for call in transports.call_args_list))
+                self.assertEqual([q.remote_ref(self.repository, 'origin', target) for target in targets], [self.base] * 2)
+
+        clone = self.root / 'Separate source'
+        q.git(self.root, 'clone', '--no-local', '--branch', 'main', str(self.remote), str(clone))
+        q.git(clone, 'remote', 'set-url', 'origin', owner.identity[0])
+        q.git(clone, 'config', 'user.name', 'GitFlow independent fixture')
+        q.git(clone, 'config', 'user.email', 'fixture@example.invalid')
+        q.git(clone, 'commit', '--allow-empty', '-m', 'First separate source')
+        first = q.git(clone, 'rev-parse', 'HEAD')
+        q.git(clone, 'commit', '--allow-empty', '-m', 'Second separate source')
+        second = q.git(clone, 'rev-parse', 'HEAD')
+        fetch_head = q.common(self.repository) / 'FETCH_HEAD'
+        fetch_head.write_bytes(b'preserved checkout fetch data\n')
+        targets = ['refs/heads/fixture-separate-1', 'refs/heads/fixture-separate-2']
+        with mock.patch.object(q, 'git', wraps=q.git) as git, \
+                mock.patch.object(leases, 'transport', wraps=leases.transport) as transports:
+            owner.publish(clone, 'origin', [first + ':' + targets[0], 'HEAD:' + targets[1]])
+        reads = [call.args[1:] for call in git.call_args_list if call.args[1] == 'rev-parse']
+        self.assertEqual(reads, [('rev-parse', '--verify', '--end-of-options', 'HEAD'),
+                                 ('rev-parse', '--git-common-dir'), ('rev-parse', '--git-common-dir')])
+        fetches = [call.args[3:] for call in transports.call_args_list if call.args[2] == 'fetch']
+        self.assertEqual(fetches, [('--no-write-fetch-head', str(clone), first),
+                                   ('--no-write-fetch-head', str(clone), second)])
+        self.assertEqual([q.remote_ref(self.repository, 'origin', target) for target in targets], [first, second])
+        self.assertEqual(fetch_head.read_bytes(), b'preserved checkout fetch data\n')
+        owner.close()
+
     def test_atomic_delivery_fences_on_changed_target_after_parent_ref_retry(self):
         owner = self.owner([0.0])
         held, deadline = owner.oid, owner.deadline
