@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.8",
+  "packageVersion": "0.19.9",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T01:24:30.618690+00:00",
-  "documentationAuthorityCommit": "470c4141c4a0dfd559ff9887b36231058cdadc16",
+  "recordedUtc": "2026-12-05T02:07:47.073864+00:00",
+  "documentationAuthorityCommit": "e44222f78e71e3379864aa5f9df84ba294d2ba3b",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "622667bb62c1c765026d80a6e66ee06feac42436",
+  "testedSourceCommit": "b6c3918348c4af59896a8482de134ce1a072c824",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.8",
+      "version": "0.19.9",
       "source": "git",
-      "commit": "622667bb62c1c765026d80a6e66ee06feac42436",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#622667bb62c1c765026d80a6e66ee06feac42436"
+      "commit": "b6c3918348c4af59896a8482de134ce1a072c824",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#b6c3918348c4af59896a8482de134ce1a072c824"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,31 +148,55 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.8/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.9/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.8/QueueAcceptance.log",
-    "testedSourceCommit": "622667bb62c1c765026d80a6e66ee06feac42436",
-    "scope": "Verified one local Git command per HEAD check, rejecting branch drift and active operations, following a later exact delivery and preserving local edits."
+    "report": "Documentation~/Evidence/0.19.9/QueueAcceptance.log",
+    "testedSourceCommit": "b6c3918348c4af59896a8482de134ce1a072c824",
+    "scope": "Verified a 131-path checkout preserved staged, deleted, untracked and ignored work through three comparisons, with exact recorded bytes and refusal of overlap, missing receipts and checkout drift."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.8/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.9/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.8/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.9/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.8/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.9/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.7.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.8.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ]
+  ],
+  "checkoutBenchmark": {
+    "paths": 2211,
+    "index_entries": 2,
+    "exact": true,
+    "sample_milliseconds": {
+      "released": [
+        1681.5,
+        1873.0,
+        1646.9,
+        1608.9
+      ],
+      "candidate": [
+        1204.5,
+        1994.0,
+        1027.3,
+        965.9
+      ]
+    },
+    "median_milliseconds": {
+      "released": 1664.2,
+      "candidate": 1115.9
+    },
+    "scope": "Four alternating read-only captures of the complete status, file hashes and index records on the same Windows checkout. Host load varied. Duration covers one preservation snapshot."
+  }
 }

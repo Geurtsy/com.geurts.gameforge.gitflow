@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.9 — 5 December 2026
+
+- Scan large sets of local changes in up to four groups during checkout preservation before and after synchronization.
+
 ## 0.19.8 — 5 December 2026
 
 - Read the local main ref, commit and Git directory in one Git invocation for each checkout synchronization check.

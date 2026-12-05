@@ -1,0 +1,8 @@
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+test_local_sync_reads_head_once_and_rejects_checkout_drift (TestGitFlowQueue.QueueAcceptance.test_local_sync_reads_head_once_and_rejects_checkout_drift) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 89.686s
+
+OK

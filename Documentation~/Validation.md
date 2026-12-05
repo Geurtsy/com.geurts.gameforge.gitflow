@@ -1,6 +1,10 @@
-# GitFlow 0.19.8 validation
+# GitFlow 0.19.9 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.19.8 validation
+
+See the [0.19.8 validation record](History/AIUsabilityValidation-0.19.8.json) for local HEAD batching and refusal of checkout drift or active Git operations.
 
 ## GitFlow 0.19.7 validation
 
@@ -170,7 +174,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.8",
+  "packageVersion": "0.19.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
