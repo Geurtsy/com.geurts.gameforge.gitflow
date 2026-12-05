@@ -115,6 +115,28 @@ class TimingAcceptance(unittest.TestCase):
         owner.thread = None
         owner.close()
 
+    def test_slow_initial_claim_has_time_without_extending_ownership(self):
+        clock = [0.0]
+        real = leases.transport
+        pushes = []
+
+        def slow(api, root, *arguments, **options):
+            if arguments[0] == 'push':
+                timeout = options['timeout']
+                pushes.append(timeout)
+                clock[0] += min(40, timeout)
+                if timeout < 40:
+                    raise subprocess.TimeoutExpired('git push claim', timeout)
+            return real(api, root, *arguments, **options)
+
+        with mock.patch.object(leases, 'transport', side_effect=slow):
+            owner = self.owner(clock)
+        self.assertEqual(pushes, [75])
+        self.assertEqual(clock[0], 40.0)
+        self.assertEqual(owner.deadline, leases.SECONDS)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), owner.oid)
+        owner.close()
+
     def test_slow_heartbeat_push_has_time_and_the_same_original_deadline(self):
         clock = [0.0]
         owner = self.owner(clock)

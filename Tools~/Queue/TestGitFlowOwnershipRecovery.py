@@ -134,6 +134,76 @@ class OwnershipAcceptance(unittest.TestCase):
         self.assertEqual(len(reads), 1)
         owner.close()
 
+    def test_service_recovers_a_landed_claim_timeout_without_reusing_the_fenced_owner(self):
+        request = self.source()
+        request_before = q.entries(self.repository, 'origin')[0][0]
+        control = q.common(self.repository) / 'gameforge_queue'
+        real_lease, real_transport, real_process = leases.Lease, leases.transport, q.process_once
+        clock, owners, claims = [0.0], [], []
+        observed_at = None
+        retained = False
+
+        def factory(*args, **kwargs):
+            lease = real_lease(*args, **dict(kwargs, clock=lambda: clock[0]))
+            owners.append(lease)
+            return lease
+
+        def push(api, root, *arguments, **options):
+            if arguments[:2] != ('push', 'origin'):
+                return real_transport(api, root, *arguments, **options)
+            self.assertEqual(options['timeout'], leases.CLAIM_PUSH_TIMEOUT)
+            claims.append(arguments[2].split(':')[0])
+            if len(claims) == 1:
+                real_transport(api, root, *arguments, **options)
+                clock[0] += leases.CLAIM_PUSH_TIMEOUT
+                raise subprocess.TimeoutExpired('git push claim', options['timeout'])
+            self.assertIsNotNone(observed_at)
+            self.assertGreaterEqual(clock[0] - observed_at, leases.SECONDS)
+            return real_transport(api, root, *arguments, **options)
+
+        def wait(_seconds):
+            nonlocal retained
+            if not retained:
+                stage = q.read_json(control / 'state.json')
+                self.assertEqual(stage['state'], 'waiting_for_owner')
+                self.assertNotIn('request', stage)
+                self.assertEqual(q.entries(self.repository, 'origin')[0][0], request_before)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), claims[0])
+                self.assertRaises(leases.LeaseError, owners[0].advance)
+                retained = True
+            clock[0] += 1
+            self.assertLess(clock[0], 1000, 'Publisher did not recover through its bounded observation window')
+
+        def process(*args, **kwargs):
+            nonlocal observed_at
+            try:
+                result = real_process(*args, **kwargs)
+            except leases.Contended:
+                if observed_at is None:
+                    observed_at = clock[0]
+                raise
+            if result['state'] == 'integrated':
+                q.durable(control / 'stop.json', dict(schema=1))
+            return result
+
+        with mock.patch.object(leases, 'Lease', side_effect=factory), mock.patch.object(real_lease, 'start'), \
+                mock.patch.object(leases, 'transport', side_effect=push), mock.patch.object(q, 'process_once', side_effect=process), \
+                mock.patch.object(q.time, 'sleep', side_effect=wait):
+            q.serve(self.repository)
+        self.assertEqual(len(claims), 2)
+        self.assertNotEqual(claims[0], claims[1])
+        proof = q.read_json(control / ('claim_timeout_' + claims[0] + '.json'))
+        self.assertEqual(proof['owner'], owners[0].owner)
+        self.assertEqual(proof['state'], 'outcome_uncertain')
+        self.assertNotEqual(owners[0].owner, owners[-1].owner)
+        delivered = q.entries(self.repository, 'origin')[0][2]
+        self.assertEqual(delivered['id'], request['id'])
+        self.assertEqual(delivered['source'], request['source'])
+        self.assertEqual(delivered['state'], 'integrated')
+        self.assertEqual(len(delivered['attempts']), 1)
+        self.assertEqual(delivered['version'], '1.0.1')
+
     def service_case(self, tamper=False):
         value = self.source()
         real_lease = leases.Lease

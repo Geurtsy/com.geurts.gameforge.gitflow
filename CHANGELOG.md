@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.33 — 6 December 2026
+
+- Allow 75 seconds for the initial lease push. Keep the background publisher polling with a fresh owner after a timed-out claim, and observe the full lease interval when the original claim reached the remote.
+
 ## 0.19.32 — 5 December 2026
 
 - Check configured local Unity package identities before claiming a request and resume the same queued request when the reviewed profile becomes available.
