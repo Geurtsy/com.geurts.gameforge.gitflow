@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.15",
+  "packageVersion": "0.19.16",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T05:13:06.351546+00:00",
-  "documentationAuthorityCommit": "fd6d23e545eb0bc98b81ae9387d1bd51325c80da",
+  "recordedUtc": "2026-12-05T05:36:33.196581+00:00",
+  "documentationAuthorityCommit": "b0401f5d16a89402a93c33a398475814c703a177",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
+  "testedSourceCommit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.15",
+      "version": "0.19.16",
       "source": "git",
-      "commit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#9565dc5faddc1661b31ea40d27bf2ec0bb358663"
+      "commit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#c535e8792d5e2c73f3f0678d18b8ce4ff55f391b"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,87 +148,58 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.15/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.16/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.15/QueueAcceptance.log",
-    "testedSourceCommit": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
-    "scope": "Verified same-owner and linked-store preflight, independent object transfers with symbolic source resolution, FETCH_HEAD preservation, exact atomic target readback and the full transport allowance near the lease deadline."
+    "report": "Documentation~/Evidence/0.19.16/QueueAcceptance.log",
+    "testedSourceCommit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
+    "scope": "Verified the combined checkout identity and HEAD read, rejection of a same-commit independent checkout, refusal before a merge after a changed repository observation, and unchanged preservation of staged, unstaged, deleted and untracked files during real local synchronization."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.15/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.16/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.15/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.16/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.15/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.16/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.14.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.15.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "atomicPublishPreflightBenchmark": {
-    "tested_source": "9565dc5faddc1661b31ea40d27bf2ec0bb358663",
+  "localCheckoutIdentityBenchmark": {
+    "tested_source": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
     "matched_samples": 4,
-    "target_refs": 2,
-    "results": {
-      "owner": {
-        "git_calls": {
-          "prior": 7,
-          "streamlined": 1
-        },
-        "samples_ms": {
-          "prior": [
-            839.7,
-            816.5,
-            848.6,
-            911.3
-          ],
-          "streamlined": [
-            117.8,
-            125.2,
-            115.0,
-            106.0
-          ]
-        },
-        "medians_ms": {
-          "prior": 844.2,
-          "streamlined": 116.4
-        }
-      },
-      "linked": {
-        "git_calls": {
-          "prior": 7,
-          "streamlined": 3
-        },
-        "samples_ms": {
-          "prior": [
-            795.4,
-            767.9,
-            940.7,
-            889.3
-          ],
-          "streamlined": [
-            386.1,
-            325.8,
-            367.0,
-            349.8
-          ]
-        },
-        "medians_ms": {
-          "prior": 842.3,
-          "streamlined": 358.4
-        }
-      }
+    "git_calls": {
+      "prior": 5,
+      "combined": 2
     },
-    "scope": "Alternating local preflight for the same two exact sources from the live owner and its linked worktree. Both routes emitted identical refspecs. The benchmark stopped at the transport boundary and never acquired, renewed, or wrote a remote lease."
+    "samples_ms": {
+      "prior": [
+        542.7,
+        463.3,
+        511.0,
+        563.4
+      ],
+      "combined": [
+        204.1,
+        197.0,
+        254.5,
+        215.1
+      ]
+    },
+    "medians_ms": {
+      "prior": 526.9,
+      "combined": 209.6
+    },
+    "scope": "Alternating local selected-checkout preflight using the current ComeSwimWithMe main and its controller. Both routes verified the same path and HEAD. The probe made no changes to either checkout and did not acquire the synchronization lock."
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.16 — 5 December 2026
+
+- Read selected checkout identity and HEAD together during local synchronization. Recheck the exact repository and branch before and after the fast-forward.
+
 ## 0.19.15 — 5 December 2026
 
 - Prepare atomic publications using exact source identities and a single shared-store check for separate checkouts. Keep remote verification and exact cross-store transfers fenced by the lease.
