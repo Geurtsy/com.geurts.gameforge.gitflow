@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.16",
+  "packageVersion": "0.19.17",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T05:36:33.196581+00:00",
-  "documentationAuthorityCommit": "b0401f5d16a89402a93c33a398475814c703a177",
+  "recordedUtc": "2026-12-05T06:02:34.554559+00:00",
+  "documentationAuthorityCommit": "fb43fe99f7e1bbc22238f8d375e1c992c3c9b6c7",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
+  "testedSourceCommit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.16",
+      "version": "0.19.17",
       "source": "git",
-      "commit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#c535e8792d5e2c73f3f0678d18b8ce4ff55f391b"
+      "commit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,58 +148,62 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.16/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.17/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.16/QueueAcceptance.log",
-    "testedSourceCommit": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
-    "scope": "Verified the combined checkout identity and HEAD read, rejection of a same-commit independent checkout, refusal before a merge after a changed repository observation, and unchanged preservation of staged, unstaged, deleted and untracked files during real local synchronization."
+    "report": "Documentation~/Evidence/0.19.17/QueueAcceptance.log",
+    "testedSourceCommit": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
+    "scope": "Verified configuration under the processor lock, one common-directory lookup during a guarded idle pass, refusal after guard tampering, exact fencing before publication after controller identity drift, candidate preservation, and successful guarded publication."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.16/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.17/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.16/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.17/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.16/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.17/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.15.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.16.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "localCheckoutIdentityBenchmark": {
-    "tested_source": "c535e8792d5e2c73f3f0678d18b8ce4ff55f391b",
+  "processorPassIdentityBenchmark": {
+    "tested_source": "4d3214f90cf7f42f7b7be77bf9e49b796d84fcb5",
     "matched_samples": 4,
     "git_calls": {
-      "prior": 5,
-      "combined": 2
+      "prior": 7,
+      "reused": 4
+    },
+    "common_directory_reads": {
+      "prior": 4,
+      "reused": 1
     },
     "samples_ms": {
       "prior": [
-        542.7,
-        463.3,
-        511.0,
-        563.4
+        3089.4,
+        980.8,
+        1003.6,
+        974.6
       ],
-      "combined": [
-        204.1,
-        197.0,
-        254.5,
-        215.1
+      "reused": [
+        607.4,
+        597.9,
+        570.5,
+        566.1
       ]
     },
     "medians_ms": {
-      "prior": 526.9,
-      "combined": 209.6
+      "prior": 992.2,
+      "reused": 584.2
     },
-    "scope": "Alternating local selected-checkout preflight using the current ComeSwimWithMe main and its controller. Both routes verified the same path and HEAD. The probe made no changes to either checkout and did not acquire the synchronization lock."
+    "scope": "Alternating matched guarded idle passes in fresh disposable Git repositories. Both produced the same idle state and found the same expected seed main without acquiring a lease. The timing includes one local bare-remote advertisement and excludes fixture setup."
   }
 }

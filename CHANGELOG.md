@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.17 — 5 December 2026
+
+- Reuse the locked common Git directory for configuration, guard checks and status writes within a processor pass. Fence the lease if the controller Git directory changes before publishing a new main.
+
 ## 0.19.16 — 5 December 2026
 
 - Read selected checkout identity and HEAD together during local synchronization. Recheck the exact repository and branch before and after the fast-forward.

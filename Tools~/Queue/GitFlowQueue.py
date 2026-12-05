@@ -631,8 +631,9 @@ def runner_hash():
     return digest({path.name: digest(path.read_bytes()) for path in Path(__file__).parent.glob('GitFlow*.py')})
 
 
-def configuration(root):
-    config = read_json(common(root) / 'gameforge_queue/configuration.json')
+def configuration(root, *, common_dir=None):
+    common_dir = common(root) if common_dir is None else common_dir
+    config = read_json(common_dir / 'gameforge_queue/configuration.json')
     if config.get('schema') != SCHEMA or config.get('policy_hash') != digest(config.get('policy')):
         raise QueueError('Damaged or unsupported processor configuration; preserve its bytes.')
     from GitFlowDeployment import current
@@ -1063,11 +1064,12 @@ def state_file(root):
     return common(root) / 'gameforge_queue/state.json'
 
 
-def update_state(root, **value):
+def update_state(root, *, control_dir=None, **value):
     active = leases.ACTIVE.get()
     if active is not None:
         active.work = dict(value)
-    durable(state_file(root), dict(updated_utc=utc(), pid=os.getpid(), **value))
+    record = state_file(root) if control_dir is None else control_dir / 'state.json'
+    durable(record, dict(updated_utc=utc(), pid=os.getpid(), **value))
 
 
 def publish_record(root, remote, lease, previous, reference, value, artifacts=None, targets=()):
@@ -1229,10 +1231,11 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                  observe_idle_main=False):
     """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
-    config = configuration(root)
-    control = common(root) / 'gameforge_queue'
+    common_dir = common(root)
+    control = common_dir / 'gameforge_queue'
     with exclusive(control / 'processor.lock'):
-        require_push_guard(sys.modules[__name__], root, config)
+        config = configuration(root, common_dir=common_dir)
+        require_push_guard(sys.modules[__name__], root, config, common_dir=common_dir)
         remote = config['remote']
         advertised = None
         idle_main = None
@@ -1249,10 +1252,11 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         elif rows:
             previous, reference, value = rows[0]
         else:
-            update_state(root, state='idle')
+            update_state(root, control_dir=control, state='idle')
             return {'state': 'idle', 'observed_main': idle_main} if idle_main else {'state': 'idle'}
         if value['state'] not in {'queued', 'published'} and not expected_request:
-            update_state(root, state='blocked', request=value['id'], detail='Explicit same-request continuation required; no automatic retry.')
+            update_state(root, control_dir=control, state='blocked', request=value['id'],
+                         detail='Explicit same-request continuation required; no automatic retry.')
             return value
         if expected_request and expected_request != previous:
             raise QueueError('Request changed or is not the oldest blocked request. Review it again.')
@@ -1287,7 +1291,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     value['diagnostic'] = dict(value['diagnostic'], state='resolved')
                 stage = 'receipt_publication'
                 publish_record(root, remote, lease, previous, reference, value)
-                update_state(root, state='integrated', request=value['id'])
+                update_state(root, control_dir=control, state='integrated', request=value['id'])
                 delivered = True
                 return value
             all_rows = {row[2]['id']: row[2] for row in entries(root, remote, value['dependencies'])} if value['dependencies'] else {}
@@ -1310,7 +1314,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 workspace = workspace_for(root, config, main)
             value['state'] = 'preparing'
             previous = publish_record(root, remote, lease, previous, reference, value)
-            update_state(root, state='preparing', request=value['id'])
+            update_state(root, control_dir=control, state='preparing', request=value['id'])
             def checkpoint(evidence=None):
                 nonlocal previous
                 previous = publish_record(root, remote, lease, previous, reference, value, evidence)
@@ -1324,7 +1328,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 from GitFlowRepair import repair
                 value['diagnostic'] = failure_diagnostic(failure, stage)
                 value['diagnostic']['automatic_repair'] = config['policy'].get('repair', {}).get('enabled') is True
-                update_state(root, state='repairing', request=value['id'], diagnostic=value['diagnostic'], detail=str(failure))
+                update_state(root, control_dir=control, state='repairing', request=value['id'],
+                             diagnostic=value['diagnostic'], detail=str(failure))
                 return repair(sys.modules[__name__], workspace, value, config['policy'], failure, evidence_root, checkpoint, lease)
 
             if not expected_request:
@@ -1359,7 +1364,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             value['attempts'].append(attempt)
             value.update(state='validating', candidate=candidate, version=version)
             previous = publish_record(root, remote, lease, previous, reference, value)
-            update_state(root, state='validating', request=value['id'], candidate=candidate)
+            update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
             cache_path = Path(config['workspace_root']) / 'evidence_cache.json'
             cache = read_json(cache_path) if cache_path.exists() else {}
             from GitFlowFolderMetadata import Recovered
@@ -1386,7 +1391,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
                     value['attempts'].append(attempt)
                     checkpoint()
-                    update_state(root, state='validating', request=value['id'], candidate=candidate)
+                    update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
                 except QueueError as error:
                     documentation = None
                     diagnostic = failure_diagnostic(error, 'required_check')
@@ -1397,7 +1402,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
                     value['attempts'].append(attempt)
                     checkpoint()
-                    update_state(root, state='validating', request=value['id'], candidate=candidate)
+                    update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
             stage = 'prepublication_verification'
             clean(workspace)
             if git(workspace, 'rev-parse', 'HEAD') != candidate:
@@ -1420,9 +1425,13 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',previous+':scene-recovery-'+name],root))
                 receipt['native_scene_recovery'] = proof
             artifacts['receipt.json'] = encoded(receipt).encode()
-            require_push_guard(sys.modules[__name__], root, config)
+            if common(root) != common_dir:
+                error = QueueError('The controller Git directory changed before publication.')
+                lease.failed(error)
+                raise error
+            require_push_guard(sys.modules[__name__], root, config, common_dir=common_dir)
             value.update(state='published', main_commit=candidate, receipt=receipt)
-            update_state(root, state='publishing', request=value['id'], candidate=candidate)
+            update_state(root, control_dir=control, state='publishing', request=value['id'], candidate=candidate)
             stage = 'publication'
             previous = publish_record(root, remote, lease, previous, reference, value, artifacts,
                                       [candidate + ':refs/heads/main'])
@@ -1434,7 +1443,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             stage = 'receipt_publication'
             # The verified published commit already owns these evidence blobs.
             publish_record(root, remote, lease, previous, reference, value)
-            update_state(root, state='integrated', request=value['id'])
+            update_state(root, control_dir=control, state='integrated', request=value['id'])
             delivered = True
             return value
         except Exception as error:
@@ -1468,7 +1477,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 diagnostic.update(state='uncertain', cause_code='ownership_uncertain',
                                   cause='Ownership or publication verification is uncertain; the current owner is fenced from further writes.')
             durable(evidence_root / 'diagnostic.json', dict(request=value['id'], source=value['source'], candidate=value.get('candidate'), diagnostic=diagnostic))
-            update_state(root, state='blocked', request=value['id'], diagnostic=diagnostic, detail=detail)
+            update_state(root, control_dir=control, state='blocked', request=value['id'], diagnostic=diagnostic, detail=detail)
             failure = QueueError(detail)
             failure.diagnostic = diagnostic
             raise failure from error

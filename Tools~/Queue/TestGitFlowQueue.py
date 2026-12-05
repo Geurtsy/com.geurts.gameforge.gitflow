@@ -381,6 +381,67 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual({row.split()[2] for row in main_updates[0]},
                          {'refs/heads/main', queue.LOCK, queue.PREFIX + result['id']})
 
+    def test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard(self):
+        from GitFlowPushGuard import install
+
+        guarded = self.root / 'Guarded'
+        queue.git(self.root, 'clone', '--branch', 'main', str(self.remote), str(guarded))
+        config = queue.configure(guarded, 'origin', self.root / 'Publisher', self.policy, push_guard_required=True)
+        self.assertEqual(install(queue, guarded, queue.digest(config))['state'], 'installed')
+        repository = queue.common(guarded)
+        lock = repository / 'gameforge_queue/processor.lock'
+        real_configuration = queue.configuration
+
+        def check_lock(root, **options):
+            self.assertEqual(options, {'common_dir': repository})
+            with self.assertRaisesRegex(queue.QueueError, 'Another local owner'), queue.exclusive(lock):
+                self.fail('The processor must hold the lock before reading its configuration')
+            return real_configuration(root, **options)
+
+        with mock.patch.object(queue, 'configuration', side_effect=check_lock), \
+                mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+            self.assertEqual(queue.process_once(guarded)['state'], 'idle')
+        self.assertEqual(sum(call.args[1:] == ('rev-parse', '--git-common-dir') for call in calls.call_args_list), 1)
+        self.assertTrue(any(call.args[1:][-2:] == ('--git-path', 'hooks') for call in calls.call_args_list))
+        self.assertEqual(queue.read_json(repository / 'gameforge_queue/state.json')['state'], 'idle')
+
+        hook = repository / 'hooks/pre-push'
+        hook.write_bytes(hook.read_bytes() + b'\n# Modified fixture hook.\n')
+        with mock.patch.object(queue, 'request_refs', side_effect=AssertionError('An invalid guard must stop the poll')):
+            with self.assertRaisesRegex(queue.QueueError, 'differs from its journal'):
+                queue.process_once(guarded)
+
+    def test_changed_controller_directory_fences_the_gate_passed_candidate(self):
+        request = self.source()
+        original = queue.common(self.repository)
+        real_gate = queue.execute_gate
+        real_common = queue.common
+        compiled = []
+
+        def gate(*arguments, **options):
+            result = real_gate(*arguments, **options)
+            compiled.append(True)
+            return result
+
+        def changed_common(root):
+            if root == self.repository and compiled:
+                return self.root / 'Changed common directory'
+            return real_common(root)
+
+        with mock.patch.object(queue, 'execute_gate', side_effect=gate), \
+                mock.patch.object(queue, 'common', side_effect=changed_common):
+            with self.assertRaises(queue.leases.LeaseError):
+                queue.process_once(self.repository)
+        self.assertEqual(compiled, [True])
+        retained = queue.read_json(original / 'gameforge_queue/state.json')
+        self.assertEqual(retained['state'], 'blocked')
+        self.assertEqual(retained['request'], request['id'])
+        self.assertIn('controller Git directory changed', retained['detail'])
+        self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+        row, = queue.entries(self.repository, 'origin')
+        self.assertEqual(row[2]['state'], 'validating')
+        self.assertEqual(queue.git(self.workspace_root / 'Workspace', 'rev-parse', 'HEAD'), row[2]['candidate'])
+
     def test_fresh_unity_publisher_requires_the_committed_version_seed(self):
         from GitFlowPublisher import settings
         fresh = self.root / 'Fresh'
