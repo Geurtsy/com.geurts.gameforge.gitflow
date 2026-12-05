@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import GitFlowQueue as queue
-from GitFlowSceneRecovery import cursor_code_merge, plan, plan_removed_cursor_fields, try_merge, verify_scene
+from GitFlowSceneRecovery import cursor_code_merge, plan, plan_removed_cursor_fields, proof_artifacts, try_merge, verify_scene
 
 START = b'%YAML 1.1\n--- !u!114 &123\nMonoBehaviour:\n  m_Enabled: 1\n'
 END = b'  _input: {fileID: 44}\n'
@@ -31,6 +31,11 @@ class SceneRecoveryTest(unittest.TestCase):
         self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs + COMMON, conflict, changes))
         self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs, conflict, changes[:1]))
         self.assertIsNone(plan_removed_cursor_fields(base, ours, theirs, conflict.replace(b'=======\n', b'=======\n' + COMMON), changes))
+        artifacts = {'native-request.json': json.dumps(request).encode(), 'native-result.json': b'{}'}
+        proof = dict(request_sha256=queue.digest(artifacts['native-request.json']),
+                     result_sha256=queue.digest(artifacts['native-result.json']))
+        with self.assertRaisesRegex(queue.QueueError, 'requires its compiled authoring tree'):
+            proof_artifacts(queue, proof, artifacts.__getitem__)
 
     def test_real_git_merge_keeps_both_parents_in_scope(self):
         with tempfile.TemporaryDirectory() as directory:

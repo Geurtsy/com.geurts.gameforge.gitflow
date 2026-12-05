@@ -1,4 +1,5 @@
-"""Resolve proven additive Unity scene references through native serialization."""
+"""Resolve proven Unity scene reference changes through native serialization."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -406,6 +407,9 @@ def try_merge(q, workspace, value, policy, evidence_root, lease):
                  result_sha256=q.file_digest(folder/'native-result.json'),unity=version[1],model_invoked=False)
     if code_path:
         proof.update(code_path=code_path, code_blob=q.git(workspace,'rev-parse',':'+code_path))
+    if request.get('removeFields'):
+        proof['removed_fields_authoring'] = dict(main=session.head, tree=q.git(workspace, 'write-tree'),
+            version_outputs=sorted({policy['version_file'], *policy.get('native_version_outputs', [])}))
     q.durable(folder/'native-proof.json',proof)
     q.git(workspace,'commit','-m','Reconcile queued Unity scene through native serialization')
     q.clean(workspace)
@@ -417,6 +421,10 @@ def verify_scene(q, workspace, proof, candidate):
         raise q.QueueError('The scene no longer matches the native recovery proof.')
     if 'code_path' in proof and q.git(workspace,'rev-parse',candidate+':'+proof['code_path']) != proof.get('code_blob'):
         raise q.QueueError('The cursor script no longer matches the native recovery proof.')
+    if 'removed_fields_authoring' in proof:
+        from GitFlowDerivedAssets import verify_authoring_tree
+        authoring = proof['removed_fields_authoring']
+        verify_authoring_tree(q, workspace, candidate, authoring['main'], authoring['tree'], authoring['version_outputs'])
 
 
 def proof_artifacts(q, proof, read):
@@ -426,4 +434,7 @@ def proof_artifacts(q, proof, read):
         if q.digest(data) != proof[key]:
             raise q.QueueError('A native scene recovery artifact changed.')
         result['scene-recovery-'+name] = data
+    removal = json.loads(result['scene-recovery-native-request.json']).get('removeFields') is True
+    if removal != ('removed_fields_authoring' in proof):
+        raise q.QueueError('A retired scene field proof requires its compiled authoring tree.')
     return result
