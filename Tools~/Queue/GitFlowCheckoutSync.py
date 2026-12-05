@@ -87,7 +87,7 @@ def sync(queue, root, config, target, recent=None):
 def observe_remote_main(queue, root, remote, recent):
     """Observe main and a recent delivery's control ref in one authenticated advertisement."""
     main_ref = 'refs/heads/main'
-    if recent is None:
+    if not recent:
         return queue.remote_ref(root, remote, main_ref), None
 
     identifier = recent['id']
@@ -118,7 +118,6 @@ def sync_locked(queue, root, config, target, recent, record):
         before = head(queue, target)
         result['before'] = before
         remote = config['remote']
-        recent = recent if recent and before != recent.get('main_commit') else None
         main, advertised = observe_remote_main(queue, root, remote, recent)
         result['main'] = main
         if not main:
