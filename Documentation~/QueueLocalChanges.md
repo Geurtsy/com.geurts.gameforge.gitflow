@@ -55,13 +55,15 @@ If you already use a Git client, Submit committed work accepts a clean recorded 
 
 Submission reads the remote main, exact request, and legacy guard together before writing. GitFlow verifies the submitted ref in a separate read after the push and reconciles an uncertain push by exact source.
 
+A verified new submission from the same local Git repository can wake an idle publisher. Submissions from another clone are picked up on the normal polling schedule.
+
 An ordinary Git push does not add work to the queue automatically. Direct pushes to main bypass this queue review. Follow the repository's existing branch protection policy; GitFlow does not change hosting permissions or rules.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.30",
+  "packageVersion": "0.19.31",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
