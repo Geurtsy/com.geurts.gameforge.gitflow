@@ -109,7 +109,7 @@
     }
   ],
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.29",
+  "packageVersion": "0.19.30",
   "prerequisites": [
     {
       "required": true,

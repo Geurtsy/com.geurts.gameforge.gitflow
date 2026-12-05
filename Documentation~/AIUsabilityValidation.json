@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.29",
+  "packageVersion": "0.19.30",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T11:30:04.602581+00:00",
-  "documentationAuthorityCommit": "23f319093878085f7763625ecd56fdaef1c9eebe",
+  "recordedUtc": "2026-12-05T12:25:30.844596+00:00",
+  "documentationAuthorityCommit": "6befa5d1038b927966b83fe11dea2aea06ece36c",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
+  "testedSourceCommit": "dc5bfbd8ebdf2a7be4a5478e94a986881bc343b5",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.29",
+      "version": "0.19.30",
       "source": "git",
-      "commit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6f12f044c0474fb4248fed609975d40a257ee0bd"
+      "commit": "dc5bfbd8ebdf2a7be4a5478e94a986881bc343b5",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#dc5bfbd8ebdf2a7be4a5478e94a986881bc343b5"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,35 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.29/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.30/Native.xml",
   "queueAcceptance": {
-    "passed": 6,
+    "passed": 11,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.29/QueueAcceptance.log",
-    "testedSourceCommit": "6f12f044c0474fb4248fed609975d40a257ee0bd",
-    "scope": "Verified exact version-stamp candidate capture, required compilation for documentation when the exception is disabled, unchanged documentation and continuation behavior, zero-warning enforcement, and rejection of candidate movement around the gate."
+    "report": "Documentation~/Evidence/0.19.30/QueueAcceptance.log",
+    "testedSourceCommit": "dc5bfbd8ebdf2a7be4a5478e94a986881bc343b5",
+    "scope": "Verified bounded local journaling with byte-identical file/index backups, changed-work rejection, preserved staging, existing hooks, exact capture and idempotent submission."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.29/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.30/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.29/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.30/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.29/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.30/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.28.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.29.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "versionAssignmentReads": {
+  "localCaptureMemory": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.29/VersionAssignmentReads.json"
+    "report": "Documentation~/Evidence/0.19.30/LocalCaptureMemory.json"
   }
 }

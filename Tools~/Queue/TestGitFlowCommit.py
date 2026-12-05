@@ -163,15 +163,26 @@ class CommitBeforeQueueAcceptance(unittest.TestCase):
     def test_concurrent_outside_working_edit_is_preserved(self):
         root, asset = self.make_scoped_asset()
         parent = queue.git(root, 'rev-parse', 'HEAD')
-        outside = root / 'feature.txt'; outside.write_text('unrelated pending original\n')
-        original_bytes = outside.read_bytes()
+        outside = root / 'feature.txt'
+        original_bytes = b'\x00\xffunrelated pending original\r\n' * 40000
+        outside.write_bytes(original_bytes)
+        index = root / '.git/index'
+        original_index = index.read_bytes()
         original_run = queue.run
+        original_read_bytes = Path.read_bytes
+
+        def check_backup_reads(path):
+            if path in (outside, asset, index):
+                raise AssertionError('A submission backup must not read the complete file at once.')
+            return original_read_bytes(path)
+
         def edit_external(arguments, directory, *arguments_tail, **options):
             result = original_run(arguments, directory, *arguments_tail, **options)
             if arguments[:3] == ['git', 'add', '--all'] and not options.get('environment'):
                 outside.write_text('external later working edit\n')
             return result
-        with mock.patch.object(queue, 'run', side_effect=edit_external):
+        with (mock.patch.object(queue, 'run', side_effect=edit_external),
+              mock.patch.object(Path, 'read_bytes', check_backup_reads)):
             self.assertRaisesRegex(queue.QueueError, 'Checkout changed', queue.queue_local_changes,
                 root, 'origin', ['Assets/Game'], 'Concurrent working edit', 'patch', 'Retain both outside versions')
         self.assertEqual(queue.git(root, 'rev-parse', 'HEAD'), parent)
@@ -179,6 +190,8 @@ class CommitBeforeQueueAcceptance(unittest.TestCase):
         journal = next((root / '.git/gameforge_queue/local_commits').glob('*/commit.json'))
         retained = json.loads(journal.read_text())
         self.assertEqual((journal.parent / retained['original_files']['feature.txt']['artifact']).read_bytes(), original_bytes)
+        self.assertEqual(retained['original_files']['feature.txt']['sha256'], queue.digest(original_bytes))
+        self.assertEqual((journal.parent / 'index.before.bin').read_bytes(), original_index)
         self.assertEqual(queue.entries(root, 'origin'), [])
 
     def test_staged_asset_renames_commit_both_paths_and_metadata(self):
