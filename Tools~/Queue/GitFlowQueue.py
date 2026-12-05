@@ -1047,11 +1047,12 @@ def next_version(current, size):
 
 
 def stamp_version(workspace, policy, version, evidence_root, metadata_callback=None, base_main=None):
-    """Generic text-version adapter; native Unity synchronization requires its owning adapter."""
+    """Stamp the version and return the exact candidate HEAD."""
     path = plain(workspace / policy['version_file'])
     old = path.read_bytes()
     if old.decode('utf-8-sig').strip() == version:
-        return  # Same-ID continuation retains its already assigned unpublished version.
+        # Same-ID continuation retains its already assigned unpublished version.
+        return git(workspace, 'rev-parse', 'HEAD')
     if policy.get('native_version_command'):
         folder = plain(evidence_root / ('version_' + uuid.uuid4().hex))
         folder.mkdir(parents=True, exist_ok=False)
@@ -1078,7 +1079,7 @@ def stamp_version(workspace, policy, version, evidence_root, metadata_callback=N
         raise QueueError('Version adapter changed unowned source; preserve the candidate.')
     git(workspace, 'add', '--', *allowed)
     git(workspace, 'commit', '-m', 'Assign integration version ' + version)
-    clean(workspace)
+    return clean(workspace, return_head=True)
 
 
 def state_file(root):
@@ -1420,15 +1421,16 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             stage = 'version_assignment'
             main_version = git(root, 'show', main + ':' + policy['version_file']).strip()
             version = next_version(main_version, value['size'])
-            documentation_source = git(workspace, 'rev-parse', 'HEAD')
+            documentation_source = None
+            if policy.get('documentation_only', True):
+                documentation_source = git(workspace, 'rev-parse', 'HEAD')
             while True:
                 try:
-                    stamp_version(workspace, policy, version, evidence_root, metadata_recovered, base_main=main)
+                    candidate = stamp_version(workspace, policy, version, evidence_root, metadata_recovered, base_main=main)
                     break
                 except GateFailure as error:
                     documentation_source = None  # A repaired candidate requires normal full validation.
                     repair_failure(error)
-            candidate = git(workspace, 'rev-parse', 'HEAD')
             documentation = documentation_scope(workspace, main, documentation_source, candidate, policy, version) if documentation_source else None
             attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
             value['attempts'].append(attempt)

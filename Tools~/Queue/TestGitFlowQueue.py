@@ -1264,16 +1264,31 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(item[2]['state'], 'queued')
 
     def test_gate_and_publication_read_candidate_and_merge_marker_together(self):
-        submitted = self.source()
-        with mock.patch.object(queue, 'git', wraps=queue.git) as calls:
+        (self.repository / 'Docs').mkdir()
+        submitted = self.source('Docs/Example.md', '# Requires compilation under this policy\n')
+        config = queue.configuration(self.repository)
+        config['policy']['documentation_only'] = False
+        config['policy_hash'] = queue.digest(config['policy'])
+        with (mock.patch.object(queue, 'configuration', return_value=config),
+              mock.patch.object(queue, 'documentation_scope', side_effect=AssertionError('Exception is disabled')),
+              mock.patch.object(queue, 'git', wraps=queue.git) as calls):
             result = queue.process_once(self.repository)
+        commands = [call.args[1:] for call in calls.call_args_list]
         read = ('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD')
         batched = [call for call in calls.call_args_list if call.args[1:] == read]
-        self.assertEqual(len(batched), 2)
+        self.assertEqual(len(batched), 3)
         self.assertTrue(all(call.args[0] == self.workspace_root / 'Workspace' for call in batched))
+        assignment = commands.index(('show', self.base + ':version.txt'))
+        self.assertEqual(commands[assignment:commands.index(read, assignment) + 1], [
+            ('show', self.base + ':version.txt'), ('diff', '--name-only'), ('add', '--', 'version.txt'),
+            ('commit', '-m', 'Assign integration version 1.0.1'),
+            ('status', '--porcelain', '--untracked-files=all'), read,
+        ])
         self.assertEqual(result['id'], submitted['id'])
         self.assertEqual(result['state'], 'integrated')
-        self.assertEqual(result['receipt']['checks'][0]['candidate'], result['main_commit'])
+        check, = result['receipt']['checks']
+        self.assertEqual(check['candidate'], result['main_commit'])
+        self.assertEqual(queue.read_json(Path(check['folder']) / 'result.json')['warnings'], 0)
         self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), result['main_commit'])
 
     def test_passing_gate_cannot_move_the_clean_candidate_head(self):
