@@ -1,0 +1,8 @@
+test_idle_consumer_batches_refs_and_rechecks_before_updates (TestGitFlowQueue.QueueAcceptance.test_idle_consumer_batches_refs_and_rechecks_before_updates) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery (TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 285.956s
+
+OK
