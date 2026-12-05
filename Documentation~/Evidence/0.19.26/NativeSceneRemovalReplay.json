@@ -1,0 +1,12 @@
+{
+  "baseline_log_sha256": "2409f457ac55b166919dad057717b8d88f31b7d0644d714db3b01444ca58aa80",
+  "compiler_errors": 0,
+  "compiler_warnings": 0,
+  "helper_sha256": "3dcb4888d589a6fa8f54fdc7f8829229b12b113d188668ff08f5a7c8ee18f8a9",
+  "preservedEveryOtherSceneByte": true,
+  "recovery_log_sha256": "5d40a2d3582b0253c959dc97eed34d63a0fd7fb89efffb1d7ce4253562084fdc",
+  "removedObsoleteProperties": true,
+  "scene_sha256": "7e4affd607435b3de5b4018db9c6413dbaa2486f2450012dd0b494267c732562",
+  "testedSourceCommit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
+  "unity": "6000.6.10f1"
+}
