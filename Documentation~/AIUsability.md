@@ -98,7 +98,9 @@ Use the UI's Auto-fill fields and start processor button for combined confirmed 
 
 ### Agent setup for a new Unity project
 
-Begin in the intended Unity project root. If Forge is absent, follow the [Forge setup owner](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsForgeSetupTechnique.md#separate-readiness-and-ownership) for Compatibility, BigBang, God and Commandments. After the separately confirmed Commandments installation, read its `AGENTS.md` and use the released GitFlow pin in the catalogue. Resolve local prerequisites through their owners and verify Unity resolved GitFlow before using its runner. Obtain approval for installation and publisher startup within the selected project.
+Begin in the intended Unity project root. If Forge is absent, use the [published BigBang first-install guide](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/main/Documentation~/GettingStarted.md#install-bigbang) for the host preview and reviewed Compatibility and BigBang install. Use the [Forge setup owner](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsForgeSetupTechnique.md#separate-readiness-and-ownership) for approved vendor imports, Git source selection, God and Commandments. The host preview reports a fixed foundation pair. Read the selected God's minimum Compatibility version and use the catalogue's compatible published pin if an upgrade is required. Resolve licensed prerequisites locally through their owners.
+
+After the separately confirmed Commandments installation, read its `AGENTS.md` and use its catalogue's released GitFlow pin. Verify Unity resolved GitFlow before using its publisher runner, and obtain approval for publisher startup in the selected project.
 
 Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. Existing or legacy queues use their configured owner and recovery workflow.
 
@@ -136,7 +138,7 @@ The guard requires the corresponding GitFlow receipt and lease successor when a 
 
 Pass `--sync-checkout <absolute-project-root>` to the supervised `serve --operator --expected-configuration <identity>` command. Use a separate linked worktree as the controller, with the local game worktree on main. The target must belong to the same Git repository and lie outside the owned publisher workspace. Set this option only when the user authorized local synchronization.
 
-GitFlow checks the target at service startup, after successful publication and while idle. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. When following a new delivery, GitFlow reads remote main and the recent request ref together. If main has advanced, it locates the integrated receipt for the advertised tip. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work or an active Git operation. Each preservation scan uses the no-follow path check to classify regular files and records their exact byte hashes and index entries. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
+GitFlow checks the target at service startup, after successful publication and while idle. Each local HEAD check reads the exact ref, commit and Git directory together and rejects active Git operations. A fast-forward requires the exact remote main and an integrated request with verified receipt, artifact hashes and source ancestry. When following a new delivery, GitFlow reads remote main and the recent request ref together. If main has advanced, it locates the integrated receipt for the advertised tip. It preserves staged, unstaged, deleted and untracked entries and blocks on overlapping work. Each preservation scan uses the no-follow path check to classify regular files and records their exact byte hashes and index entries. Git refuses to overwrite ignored paths. A local conflict leaves the publisher available for other requests.
 
 If release of the lease fails after an integrated receipt is verified, the publisher attempts the same guarded local fast-forward for that delivery. It records the request and candidate in the stopped publisher diagnostic and stops shared writes for ownership reconciliation.
 
@@ -252,7 +254,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.7",
+  "packageVersion": "0.19.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
