@@ -904,6 +904,36 @@ class QueueAcceptance(unittest.TestCase):
             with self.assertRaisesRegex(queue.QueueError, 'Unexpected trailing control blob output'):
                 queue.verify_published_evidence(self.repository, identity, value)
 
+    def test_published_scene_proof_shares_gate_evidence_batch(self):
+        request_id = 'request_' + self.base
+        native_request, native_result = b'{"field":"_cursor"}', b'{"status":"saved_and_reopened"}'
+        proof = dict(source=self.base, request=request_id,
+                     request_sha256=queue.digest(native_request), result_sha256=queue.digest(native_result))
+        result = b'compiler gate evidence'
+        receipt = dict(source=self.base, main_commit=self.base, native_scene_recovery=proof,
+                       checks=[dict(candidate=self.base, artifacts={'result.json': queue.digest(result)})])
+        value = dict(id=request_id, source=self.base, main_commit=self.base, receipt=receipt, native_scene_recovery=proof)
+        files = {'receipt.json': queue.encoded(receipt).encode(), '0-result.json': result,
+                 'scene-recovery-native-request.json': native_request, 'scene-recovery-native-result.json': native_result}
+
+        def control(artifacts):
+            return queue.object_commit(self.repository, self.base, value, 'Scene receipt fixture', artifacts)
+
+        identity = control(files)
+        with mock.patch('GitFlowSceneRecovery.verify_scene'), mock.patch.object(queue, 'run', wraps=queue.run) as reads:
+            queue.verify_published_evidence(self.repository, identity, value)
+        self.assertEqual([call.args[0][1:] for call in reads.call_args_list],
+                         [['cat-file', '--batch-check'], ['cat-file', '--batch']])
+        self.assertEqual([item.split(':', 1)[1] for item in reads.call_args_list[0].kwargs['data'].decode().splitlines()],
+                         ['receipt.json', 'scene-recovery-native-request.json', 'scene-recovery-native-result.json', '0-result.json'])
+
+        with mock.patch('GitFlowSceneRecovery.verify_scene'):
+            with self.assertRaisesRegex(queue.QueueError, 'native scene recovery artifact changed'):
+                queue.verify_published_evidence(self.repository, control(files | {'scene-recovery-native-result.json': b'altered'}), value)
+        missing = {name: data for name, data in files.items() if name != 'scene-recovery-native-result.json'}
+        with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
+            queue.verify_published_evidence(self.repository, control(missing), value)
+
     def test_guarded_priority_runs_exact_waiting_request_then_restores_fifo(self):
         first = self.source('first.txt', 'first\n')
         queue.git(self.repository, 'switch', 'main')

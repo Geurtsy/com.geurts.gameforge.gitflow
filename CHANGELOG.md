@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.27 — 5 December 2026
+
+- Batch native recovery proof files with the portable receipt and gate evidence during published receipt verification.
+
 ## 0.19.26 — 5 December 2026
 
 - Recover removal of retired cursor fields through the owner Editor when the incoming scene deletes only the proven pair. Preserve adjacent published changes and require the unchanged gates.

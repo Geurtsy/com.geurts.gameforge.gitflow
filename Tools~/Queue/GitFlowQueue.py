@@ -1105,6 +1105,13 @@ def verify_published_evidence(root, identity, value):
             or receipt.get('main_commit') != value['main_commit'] or not receipt.get('checks')):
         raise QueueError('Published receipt is missing or differs from the exact delivery.')
     expressions = [identity + ':receipt.json']
+    native_names = ('native-request.json', 'native-result.json')
+    scene_proof = receipt.get('native_scene_recovery')
+    asset_proof = receipt.get('native_derived_asset')
+    if scene_proof:
+        expressions.extend(identity + ':scene-recovery-' + name for name in native_names)
+    if asset_proof:
+        expressions.extend(identity + ':derived-asset-' + name for name in native_names)
     gates = []
     for index, check in enumerate(receipt['checks']):
         if check.get('candidate') != value['main_commit'] or not check.get('artifacts'):
@@ -1121,20 +1128,23 @@ def verify_published_evidence(root, identity, value):
     contents = verified_blobs(root, expressions)
     if json.loads(next(contents)) != receipt:
         raise QueueError('Published receipt is missing or differs from the exact delivery.')
-    if receipt.get('native_scene_recovery'):
+
+    def native_files():
+        return dict(zip(native_names, islice(contents, len(native_names)), strict=True))
+
+    if scene_proof:
         from GitFlowSceneRecovery import proof_artifacts, verify_scene
-        proof = receipt['native_scene_recovery']
-        if proof != value.get('native_scene_recovery') or proof.get('source') != value['source'] or proof.get('request') != value['id']:
+        if (scene_proof != value.get('native_scene_recovery') or scene_proof.get('source') != value['source']
+                or scene_proof.get('request') != value['id']):
             raise QueueError('Published scene recovery proof is not bound to this request.')
-        verify_scene(sys.modules[__name__], root, proof, value['main_commit'])
-        proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git','show',identity+':scene-recovery-'+name],root))
-    if receipt.get('native_derived_asset') or value.get('native_derived_asset'):
+        verify_scene(sys.modules[__name__], root, scene_proof, value['main_commit'])
+        proof_artifacts(sys.modules[__name__], scene_proof, native_files().__getitem__)
+    if asset_proof or value.get('native_derived_asset'):
         from GitFlowDerivedAssets import proof_artifacts, verify_asset
-        proof = receipt.get('native_derived_asset')
-        if not proof or proof != value.get('native_derived_asset'):
+        if not asset_proof or asset_proof != value.get('native_derived_asset'):
             raise QueueError('Published derived asset proof differs from the exact request.')
-        verify_asset(sys.modules[__name__], root, proof, value['main_commit'], value['source'])
-        proof_artifacts(sys.modules[__name__], proof, lambda name: run(['git', 'show', identity + ':derived-asset-' + name], root))
+        verify_asset(sys.modules[__name__], root, asset_proof, value['main_commit'], value['source'])
+        proof_artifacts(sys.modules[__name__], asset_proof, native_files().__getitem__)
     for check, names, proof_files in gates:
         artifacts = check['artifacts']
         proof_contents = {}

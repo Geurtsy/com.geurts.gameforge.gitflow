@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.26",
+  "packageVersion": "0.19.27",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T10:17:20.250574+00:00",
-  "documentationAuthorityCommit": "94b12b3a31974be3755ee6f429346a93f5a32285",
+  "recordedUtc": "2026-12-05T10:33:42.604952+00:00",
+  "documentationAuthorityCommit": "13a4c46f2fc3d2ada2fc1a72ade811e05fd2ac2d",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
+  "testedSourceCommit": "16fb351e7f4c222e8687004e0613f782155c2f9a",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.26",
+      "version": "0.19.27",
       "source": "git",
-      "commit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8"
+      "commit": "16fb351e7f4c222e8687004e0613f782155c2f9a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#16fb351e7f4c222e8687004e0613f782155c2f9a"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,35 +148,35 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.26/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.27/Native.xml",
   "queueAcceptance": {
-    "passed": 7,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.26/QueueAcceptance.log",
-    "testedSourceCommit": "ccb8dec4672b4b54f0a7d759ff144ec6a4ed03a8",
-    "scope": "Verified retirement of the cursor field pair while retaining adjacent scene data, refusal of unsupported scene edits, native additive recovery regressions, and unchanged derived asset recovery and proof checks."
+    "report": "Documentation~/Evidence/0.19.27/QueueAcceptance.log",
+    "testedSourceCommit": "16fb351e7f4c222e8687004e0613f782155c2f9a",
+    "scope": "Verified that native recovery attachments share the bounded Git batch with receipt and gate evidence, that missing or altered proof data still fails, and that derived asset recovery and authoring-tree proof checks remain intact."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.26/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.27/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.26/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.27/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.26/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.27/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.25.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.26.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "nativeSceneRemovalReplay": {
+  "nativeReceiptBatch": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.26/NativeSceneRemovalReplay.json"
+    "report": "Documentation~/Evidence/0.19.27/PortableProofBatch.json"
   }
 }
