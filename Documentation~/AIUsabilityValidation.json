@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.19.9",
+  "packageVersion": "0.19.10",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T02:07:47.073864+00:00",
-  "documentationAuthorityCommit": "e44222f78e71e3379864aa5f9df84ba294d2ba3b",
+  "recordedUtc": "2026-12-05T02:41:09.175554+00:00",
+  "documentationAuthorityCommit": "13c36d019f352f77cb97b42556cdfb40acfc786a",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "b6c3918348c4af59896a8482de134ce1a072c824",
+  "testedSourceCommit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.19.9",
+      "version": "0.19.10",
       "source": "git",
-      "commit": "b6c3918348c4af59896a8482de134ce1a072c824",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#b6c3918348c4af59896a8482de134ce1a072c824"
+      "commit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#38490667e944e6ee8ecd7e9e713c71873bc6dca5"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,55 +148,55 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.19.9/Native.xml",
+  "testResult": "Documentation~/Evidence/0.19.10/Native.xml",
   "queueAcceptance": {
     "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.19.9/QueueAcceptance.log",
-    "testedSourceCommit": "b6c3918348c4af59896a8482de134ce1a072c824",
-    "scope": "Verified a 131-path checkout preserved staged, deleted, untracked and ignored work through three comparisons, with exact recorded bytes and refusal of overlap, missing receipts and checkout drift."
+    "report": "Documentation~/Evidence/0.19.10/QueueAcceptance.log",
+    "testedSourceCommit": "38490667e944e6ee8ecd7e9e713c71873bc6dca5",
+    "scope": "Verified worker selection boundaries for the installed qualifier and available CPU count, guarded local HEAD checks and the current publisher synchronization fast path."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.19.9/Compiler.json"
+    "report": "Documentation~/Evidence/0.19.10/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.9/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.19.10/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.19.9/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.19.10/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.8.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.19.9.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "checkoutBenchmark": {
-    "paths": 2211,
-    "index_entries": 2,
-    "exact": true,
-    "sample_milliseconds": {
-      "released": [
-        1681.5,
-        1873.0,
-        1646.9,
-        1608.9
+  "compilerWorkerBenchmark": {
+    "package": "6b6d66a786b30d803c4e1782e2a3ce201711695d",
+    "platform": "Windows",
+    "logical_cpus": 16,
+    "assemblies": 115,
+    "identical_inputs_and_compiler_commands": true,
+    "zero_diagnostics": true,
+    "process_priority": "BelowNormal",
+    "samples_seconds": {
+      "4": [
+        73.651,
+        120.113
       ],
-      "candidate": [
-        1204.5,
-        1994.0,
-        1027.3,
-        965.9
+      "8": [
+        60.754,
+        73.373
       ]
     },
-    "median_milliseconds": {
-      "released": 1664.2,
-      "candidate": 1115.9
+    "median_seconds": {
+      "4": 96.882,
+      "8": 67.064
     },
-    "scope": "Four alternating read-only captures of the complete status, file hashes and index records on the same Windows checkout. Host load varied. Duration covers one preservation snapshot."
+    "scope": "Four whole-closure replays on one 16-logical-CPU Windows host with background load, using a below-normal-priority disposable qualifier."
   }
 }

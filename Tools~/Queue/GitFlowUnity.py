@@ -1,6 +1,7 @@
 """Supported silent native Unity adapters; no live-project edits or player builds."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -12,6 +13,16 @@ from GitFlowQueue import QueueError, durable, plain, file_digest
 from GitFlowProcess import process_run
 import GitFlowQueue as queue
 from GitFlowFolderMetadata import begin_native, finish_native
+
+
+def qualifier_workers(compatibility_version, logical_cpus):
+    """Request eight workers where the installed stable qualifier supports the option."""
+    if (logical_cpus or 1) < 16:
+        return None
+    version = re.fullmatch(r'([0-9]+)\.([0-9]+)\.([0-9]+)', compatibility_version or '')
+    if version and tuple(map(int, version.groups())) >= (0, 5, 0):
+        return 8
+    return None
 
 
 def execute(arguments):
@@ -89,9 +100,15 @@ def execute(arguments):
             raise QueueError('Private compiler process evidence already exists; select a fresh invocation folder.')
         qualifier_before = qualifier.stat()
         qualification_started = time.monotonic()
+        available_cpus = getattr(os, 'process_cpu_count', os.cpu_count)()
+        workers = qualifier_workers(package['version'], available_cpus)
+        qualification_command = [sys.executable, str(qualifier), '--project', str(root), '--unity-editor', str(editor),
+                                 '--destination', str(private)]
+        if workers is not None:
+            qualification_command.extend(['--workers', str(workers)])
         with private_log.open('xb') as output:
-            qualified = process_run([sys.executable, str(qualifier), '--project', str(root), '--unity-editor', str(editor),
-                    '--destination', str(private)], cwd=root, stdout=output, stderr=output, timeout=max(1, deadline - time.monotonic()))
+            qualified = process_run(qualification_command, cwd=root, stdout=output, stderr=output,
+                                    timeout=max(1, deadline - time.monotonic()))
         qualification = json.loads((private / 'qualification.json').read_text(encoding='utf-8-sig'))
         assemblies = qualification.get('assemblies', [])
         qualifier_after = qualifier.stat()
@@ -101,6 +118,7 @@ def execute(arguments):
                 and qualification.get('diagnosticPolicyVersion') == 'native-default-diagnostics-v1'
                 and qualification.get('inputsUnchanged') is True and qualification.get('diagnosticPolicyCopiesUnchanged') is True
                 and qualification.get('nativeResponseCount', 0) > 0 and len(assemblies) == qualification['nativeResponseCount']
+                and (workers is None or qualification.get('parallelWorkers') == min(workers, len(assemblies)))
                 and all(item.get('exitCode') == 0 and item.get('diagnosticCount') == 0 for item in assemblies)
                 and qualifier_unchanged)
         durable(evidence / 'compiler-qualification.json', dict(run=arguments.run, candidate=arguments.candidate,

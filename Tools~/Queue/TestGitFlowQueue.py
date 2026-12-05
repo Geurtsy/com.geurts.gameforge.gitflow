@@ -19,6 +19,24 @@ from unittest import mock
 import GitFlowQueue as queue
 
 
+class UnityQualificationWorkerSelection(unittest.TestCase):
+    def test_worker_request_requires_supported_compatibility_and_available_cpus(self):
+        from GitFlowUnity import qualifier_workers
+
+        cases = (
+            ('0.5.0', 16, 8),
+            ('0.6.1', 16, 8),
+            ('0.6.1', 32, 8),
+            ('0.6.1', 12, None),
+            ('0.6.1', None, None),
+            ('0.4.9', 16, None),
+            ('0.6.1-preview', 16, None),
+        )
+        for version, available_cpus, expected in cases:
+            with self.subTest(version=version, available_cpus=available_cpus):
+                self.assertEqual(qualifier_workers(version, available_cpus), expected)
+
+
 class QueueAcceptance(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='gq_', dir='C:/' if os.name == 'nt' else None)
