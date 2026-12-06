@@ -48,8 +48,10 @@ def head(queue, target, *, expected_common=None):
     return fields[1]
 
 
-def snapshot(queue, target):
-    status = queue.git(target, 'status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all')
+def snapshot(queue, target, *, refresh_index=False):
+    # The real fast-forward needs Git's stat cache refreshed for restored, byte-identical files.
+    options = {'env': {'GIT_OPTIONAL_LOCKS': '1'}} if refresh_index else {}
+    status = queue.git(target, 'status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all', **options)
     names = []
     index = {}
     needs_index = set()
@@ -116,7 +118,7 @@ def fast_forward(queue, target, before, accepted, expected_common, journal, requ
     if not queue.ancestor(target, before, accepted):
         raise queue.QueueError('Local main diverged from the accepted delivery. Preserve its commits for review.')
     incoming = queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0')
-    initial = snapshot(queue, target)
+    initial = snapshot(queue, target, refresh_index=True)
     if conflict := overlap(initial[1], filter(None, incoming)):
         raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
     status, working, index = initial

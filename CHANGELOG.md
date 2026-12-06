@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.4 — 6 December 2026
+
+- Refresh Git's cached file metadata before local fast-forward preflight so byte-identical restored files can sync while genuine overlaps remain protected.
+
 ## 0.20.3 — 6 December 2026
 
 - Keep the publisher available when a push error leaves the exact initial claim on the remote or transient reads prevent confirmation. Fence the attempted owner and honor the full observation window with a fresh owner.
