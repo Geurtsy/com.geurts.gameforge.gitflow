@@ -32,6 +32,7 @@ LOCK = 'refs/heads/gameforge/integration-lease'
 REQUEST = 'request.json'
 PREFIX = 'refs/heads/gameforge/queue/'
 SUBMISSION_WAKE = 'submission-wake.json'
+FIRST_REMOTE_READ_RETRY_SECONDS = 15
 SCHEMA = 1
 MAXIMUM_BYTES = 1024 * 1024
 BLOB_BATCH_BYTES = 8 * 1024 * 1024
@@ -1764,6 +1765,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
         recovery = None
         recover_interrupted = os.name == 'nt' and expected_configuration is not None
         integrated = {}
+        remote_access_interrupted = False
         if consumer_checkout is not None:
             from GitFlowCheckoutSync import selected_worktree
             if expected_configuration is None:
@@ -1775,6 +1777,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             wake_before_poll = submission_wake(control) if recovery is None else None
             wake_while_idle = False
             observation_remaining = None
+            retry_remote_access_early = False
             try:
                 if recovery:
                     config = configuration(root)
@@ -1786,6 +1789,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                         raise QueueError('Original interrupted request disappeared; recovery refused.')
                     if original[2]['state'] == 'integrated':
                         recovery = None
+                        remote_access_interrupted = False
                         continue
                     if original[0] != recovery['control']:
                         raise QueueError('Interrupted request changed during recovery; preserve it for review.')
@@ -1800,6 +1804,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                                           recover_interrupted=recover_interrupted, service_common=common_dir)
                 if result['state'] not in {'integrated', 'idle'}:
                     return
+                remote_access_interrupted = False
                 if result['state'] == 'integrated':
                     if recovery:
                         durable(control / ('ownership_recovered_' + recovery['failed_owner'] + '.json'),
@@ -1836,11 +1841,15 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     cause = cause.__cause__
                 if cause is not None:
                     leases.OBSERVED.clear()
+                    retry_remote_access_early = not remote_access_interrupted
+                    remote_access_interrupted = True
                     update_state(root, state='waiting_for_access', detail=type(error).__name__ + ': ' + str(error))
                 else:
                     update_state(root, state='blocked', diagnostic=failure_diagnostic(error, 'processor'), detail=type(error).__name__ + ': ' + str(error))
                     return
             poll_seconds = leases.RECOVERY_BACKOFF if recovery else 60
+            if retry_remote_access_early and recovery is None:
+                poll_seconds = FIRST_REMOTE_READ_RETRY_SECONDS
             if observation_remaining is not None:
                 poll_seconds = min(poll_seconds, math.ceil(observation_remaining))
             for _ in range(poll_seconds):

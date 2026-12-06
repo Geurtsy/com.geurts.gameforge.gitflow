@@ -1,0 +1,9 @@
+test_service_retries_the_first_remote_read_failure_early (TestGitFlowLeaseTiming.TimingAcceptance.test_service_retries_the_first_remote_read_failure_early) ... ok
+test_service_rechecks_at_the_end_of_the_observation_window (TestGitFlowLeaseTiming.TimingAcceptance.test_service_rechecks_at_the_end_of_the_observation_window) ... ok
+test_old_record_duration_is_never_shortened_by_new_default (TestGitFlowLeaseTiming.TimingAcceptance.test_old_record_duration_is_never_shortened_by_new_default) ... ok
+test_verified_local_submission_wakes_an_idle_publisher (TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 45.705s
+
+OK

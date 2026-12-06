@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.16 — 6 December 2026
+
+- Retry the first failed publisher remote read after 15 seconds, then resume the normal 60-second wait while access remains unavailable.
+
 ## 0.20.15 — 6 December 2026
 
 - Defer local main synchronization when Windows already holds an incoming file open without delete sharing. Retry from the idle publisher after the handle closes.
