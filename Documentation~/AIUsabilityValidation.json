@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.3",
+  "packageVersion": "0.20.4",
   "publicationReady": true,
-  "recordedUtc": "2026-12-05T23:41:13.269110+00:00",
-  "documentationAuthorityCommit": "853adf408245a60ff2dfda1a68bacaf48c25d511",
+  "recordedUtc": "2026-12-06T00:28:01.500728+00:00",
+  "documentationAuthorityCommit": "e41c184f8b318096e6ec5d8a9e3ee07113c49d17",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "0e8415412544d509e0e59297d16531e155e50f16",
+  "testedSourceCommit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.3",
+      "version": "0.20.4",
       "source": "git",
-      "commit": "0e8415412544d509e0e59297d16531e155e50f16",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0e8415412544d509e0e59297d16531e155e50f16"
+      "commit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a4f3829b2657ee5fb03b6af6bf43dfbddad53431"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,42 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.3/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.4/Native.xml",
   "queueAcceptance": {
     "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.3/QueueAcceptance.log",
-    "testedSourceCommit": "0e8415412544d509e0e59297d16531e155e50f16",
-    "scope": "Verified fresh-owner acquisition after initial claim uncertainty and the full normal observation window, preserved original queue refs, verified unchanged-main rejection, and retained bounded slow-claim transport."
+    "report": "Documentation~/Evidence/0.20.4/QueueAcceptance.log",
+    "testedSourceCommit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
+    "scope": "Verified real-Git stale-stat recovery after restoring exact tracked bytes, preservation of unrelated local changes, refusal of overlaps and unreceipted main, checkout rebinding and interrupted-journal recovery."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.3/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.4/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.3/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.4/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.3/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.4/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.2.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.3.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "initialClaimRecovery": {
-    "tested_source": "0e8415412544d509e0e59297d16531e155e50f16",
-    "report": "Documentation~/Evidence/0.20.3/QueueAcceptance.log",
-    "coverage": [
-      "Push timed out after the claim landed",
-      "Push returned an error after the exact claim landed",
-      "Readback was unavailable after a push error",
-      "Both bounded reads failed after a successful push",
-      "Ref remained on the prior identity after a rejection"
-    ]
+  "checkoutStatRefresh": {
+    "tested_source": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
+    "report": "Documentation~/Evidence/0.20.4/QueueAcceptance.log",
+    "scope": "Git stat refresh occurs in the existing fast-forward status call. Real content overlaps and existing preservation checks remain enforced."
   }
 }
