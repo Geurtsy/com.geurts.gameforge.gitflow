@@ -1,0 +1,11 @@
+test_failed_native_version_restores_output_then_repairs_and_restamps (TestGitFlowFolderMetadata.FolderMetadataAcceptance.test_failed_native_version_restores_output_then_repairs_and_restamps) ... ok
+test_native_version_failure_commits_only_proven_sidecars_then_retains_failure (TestGitFlowFolderMetadata.FolderMetadataAcceptance.test_native_version_failure_commits_only_proven_sidecars_then_retains_failure) ... ok
+test_native_session_batches_keep_native_filters_unicode_and_raw_originals (TestGitFlowQueue.QueueAcceptance.test_native_session_batches_keep_native_filters_unicode_and_raw_originals) ... ok
+test_native_session_divergence_is_preserved_before_any_restoration (TestGitFlowQueue.QueueAcceptance.test_native_session_divergence_is_preserved_before_any_restoration) ... ok
+test_native_session_capture_race_preserves_the_new_bytes (TestGitFlowQueue.QueueAcceptance.test_native_session_capture_race_preserves_the_new_bytes) ... ok
+test_native_timeout_restores_only_declared_parent_owned_outputs (TestGitFlowQueue.QueueAcceptance.test_native_timeout_restores_only_declared_parent_owned_outputs) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 75.334s
+
+OK
