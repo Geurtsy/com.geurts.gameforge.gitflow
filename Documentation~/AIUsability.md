@@ -20,6 +20,8 @@ Named heartbeat continuations poll with 10-second bounded backoff; ordinary idle
 
 The Python publisher may be installed from an exact published Git checkout independently of a game's Unity package. With the local service/native descendants stopped and shared ownership released, run that checkout's complete `Tools~/Queue/GitFlowQueue.py` with `--repository <configured-controller> upgrade-runner --operator --expected-configuration <reviewed-identity>`. The existing API journals both configurations and copies the complete immutable family into the same publisher root. Preserve the original game candidate/index, model, clocks, scopes and checks. This tool-only action neither installs a Unity package nor clears a failed game check. Editor clients and other publishers need the matching supported package before operating the new timing cohort; consumer package changes retain their separate native UPM and game-queue workflow.
 
+An unsuppressed compiler qualification failure supplies exact compiler diagnostic lines to repair in the owner-local invocation’s compiler-qualification-diagnostics.json. The file records the run, candidate, qualifier report hash, assembly and log hash. An unverified log is marked unavailable. Private response files and compiler binaries remain in the qualifier’s private folder. Mandatory compilation still rejects diagnostics.
+
 ## Automatic Unity metadata recovery
 
 With automatic repair enabled, the controller can commit missing folder sidecars created by its owned Unity invocation before a code-repair model is called. When the policy names a Unity Editor, it discovers tracked Unity projects and missing sidecars for nonempty tracked folders under `Assets/_Project` and `Assets/_Generated`. Vendor/plugin/protected tool/cache roots, tracked metadata, ignored paths, empty/untracked folders and pre-existing untracked files are excluded. `repair.native_folder_metadata: false` opts out of folder recovery. Native C# sidecars are eligible when an ordinary script under those first-party roots was added between the exact current main and combined candidate. The script sidecar must be absent before the configured Unity invocation and match the native GUID and exact staged bytes. This deterministic path works when model repair is disabled. Set `repair.native_script_metadata: false` to opt out of script recovery.
@@ -308,7 +310,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.5",
+  "packageVersion": "0.20.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

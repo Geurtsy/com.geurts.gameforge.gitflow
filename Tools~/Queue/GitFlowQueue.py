@@ -149,7 +149,11 @@ def failure_diagnostic(error, stage, folder=None, check_name=None):
     if isinstance(error, json.JSONDecodeError):
         value.update(line=error.lineno, column=error.colno)
     if folder and re.fullmatch(r'[a-z]+(?:_[a-z]+)*_[0-9a-f]{32}', Path(folder).name):
-        value.update(evidence=[Path(folder).name + '/' + name for name in ('failure.json', 'invocation.json', 'output.log')],
+        names = ['failure.json', 'invocation.json', 'output.log']
+        qualification = 'compiler-qualification-diagnostics.json'
+        if (Path(folder) / qualification).is_file():
+            names.append(qualification)
+        value.update(evidence=[Path(folder).name + '/' + name for name in names],
                      evidence_scope='Relative to the configured workspace Evidence/request directory; local owner files, not independently verified remote artifacts.')
     return value
 

@@ -1,3 +1,5 @@
+# IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md
+# and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 """Supported silent native Unity adapters; no live-project edits or player builds."""
 import argparse
 import json
@@ -23,6 +25,34 @@ def qualifier_workers(compatibility_version, logical_cpus):
     if version and tuple(map(int, version.groups())) >= (0, 5, 0):
         return 12
     return None
+
+
+def retain_qualification_diagnostics(evidence, private, assemblies, run, candidate, report_sha256):
+    """Keep exact failing diagnostic lines in owner evidence without copying private compiler inputs."""
+    pattern = re.compile(r'\b(?:warning|error)\s+[A-Z]+\d+\s*:', re.I)
+    reported = []
+    for assembly in assemblies:
+        count = assembly.get('diagnosticCount')
+        if type(count) is not int or count < 1:
+            continue
+        record = dict(assembly=assembly.get('assembly', 'unknown'), expected=count, diagnostics=[], status='unavailable')
+        reported.append(record)
+        source = assembly.get('copiedResponse')
+        if not isinstance(source, str):
+            continue
+        response = Path(source)
+        if response.name != 'qualification.rsp' or response.parent.parent != private:
+            continue
+        try:
+            raw = plain(response.with_name('compiler.log')).read_bytes()
+        except (QueueError, OSError, ValueError):
+            continue
+        lines = [line for line in raw.decode('utf-8-sig', errors='replace').splitlines() if pattern.search(line)]
+        record.update(diagnostics=lines, compiler_log_sha256=queue.digest(raw),
+                      status='complete' if len(lines) == count else 'incomplete')
+    if reported:
+        durable(evidence / 'compiler-qualification-diagnostics.json',
+                dict(run=run, candidate=candidate, private_report_sha256=report_sha256, assemblies=reported))
 
 
 def execute(arguments):
@@ -109,7 +139,9 @@ def execute(arguments):
         with private_log.open('xb') as output:
             qualified = process_run(qualification_command, cwd=root, stdout=output, stderr=output,
                                     timeout=max(1, deadline - time.monotonic()))
-        qualification = json.loads((private / 'qualification.json').read_text(encoding='utf-8-sig'))
+        qualification_bytes = (private / 'qualification.json').read_bytes()
+        qualification = json.loads(qualification_bytes.decode('utf-8-sig'))
+        report_sha256 = queue.digest(qualification_bytes)
         assemblies = qualification.get('assemblies', [])
         qualifier_after = qualifier.stat()
         qualifier_unchanged = (qualifier_before.st_size, qualifier_before.st_mtime_ns) == (
@@ -127,11 +159,12 @@ def execute(arguments):
                 inputs_unchanged=qualification.get('inputsUnchanged'), policy_copies_unchanged=qualification.get('diagnosticPolicyCopiesUnchanged'),
                 qualifier_observation=dict(size=qualifier_before.st_size, modified_ns=qualifier_before.st_mtime_ns,
                                            unchanged=qualifier_unchanged),
-                qualifier_sha256=file_digest(qualifier), private_report_sha256=file_digest(private / 'qualification.json'),
+                qualifier_sha256=file_digest(qualifier), private_report_sha256=report_sha256,
                 duration_seconds=time.monotonic() - qualification_started,
                 parallel_workers=qualification.get('parallelWorkers', 1),
                 private_evidence_scope='Owner-local sibling folder; source/reference inventory and derived binaries are not portable artifacts.'))
         if not complete:
+            retain_qualification_diagnostics(evidence, private, assemblies, arguments.run, arguments.candidate, report_sha256)
             raise QueueError('Unsuppressed full compiler qualification failed; preserve the private owner evidence before retrying.')
         durable(evidence / 'result.json', dict(run=arguments.run, candidate=arguments.candidate, status='passed', warnings=0, errors=0, skipped=0,
                 full_script_rebuild=True, native_report_sha256=file_digest(evidence / 'compilation.json'), full_log_sha256=file_digest(log),

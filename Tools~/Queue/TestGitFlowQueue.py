@@ -39,6 +39,70 @@ class UnityQualificationWorkerSelection(unittest.TestCase):
                 self.assertEqual(qualifier_workers(version, available_cpus), expected)
 
 
+    def test_failed_qualification_supplies_exact_warning_without_copying_private_inputs(self):
+        from types import SimpleNamespace
+        import GitFlowUnity as unity
+
+        with tempfile.TemporaryDirectory(prefix='gq_diagnostics_') as temporary:
+            root = Path(temporary)
+            project, evidence = root / 'Project', root / ('compile_project_' + 'c' * 32)
+            project.mkdir()
+            editor = root / 'Unity.exe'
+            editor.touch()
+            package = root / 'Compatibility'
+            (package / 'Tools~').mkdir(parents=True)
+            (package / 'Tools~/qualify_compilers.py').touch()
+            queue.durable(package / 'package.json', dict(name='com.geurts.gameforge.compatibility', version='0.5.0'))
+            candidate, run = 'a' * 40, 'b' * 32
+            diagnostic = 'Assets/Probe.cs(1,1): error CS0168: variable probe is declared but never used.'
+
+            def process(command, **_options):
+                if command[0] == str(editor):
+                    (evidence / 'Unity.log').write_text('Native build completed.\n', encoding='utf-8')
+                    queue.durable(evidence / 'compilation.json', dict(
+                        full_script_rebuild_requested=True, pipeline_started=True, expected_assemblies=2,
+                        run=run, candidate=candidate, observed_warnings=0, observed_errors=0,
+                        compatibility_package_root=str(package), compatibility_version='0.5.0'))
+                    return SimpleNamespace(returncode=0)
+
+                private = Path(command[command.index('--destination') + 1])
+                failing, external = private / '0000-Assembly-CSharp', root / 'Outside'
+                failing.mkdir(parents=True)
+                external.mkdir()
+                (failing / 'compiler.log').write_text('Compiler banner\n' + diagnostic + '\n', encoding='utf-8')
+                (external / 'compiler.log').write_text('error CS9999: unrelated local content\n', encoding='utf-8')
+                for directory in (failing, external):
+                    (directory / 'qualification.rsp').write_text('Private compiler arguments\n', encoding='utf-8')
+                queue.durable(private / 'qualification.json', dict(
+                    passed=False, diagnosticPolicyVersion='native-default-diagnostics-v1',
+                    inputsUnchanged=True, diagnosticPolicyCopiesUnchanged=True,
+                    nativeResponseCount=2, parallelWorkers=2, assemblies=[
+                        dict(assembly='Assembly-CSharp', diagnosticCount=1, exitCode=1,
+                             copiedResponse=str(failing / 'qualification.rsp')),
+                        dict(assembly='External', diagnosticCount=1, exitCode=1,
+                             copiedResponse=str(external / 'qualification.rsp'))]))
+                return SimpleNamespace(returncode=1)
+
+            arguments = SimpleNamespace(action='compile-project', repository=str(project), unity=str(editor),
+                                        evidence=str(evidence), run=run, candidate=candidate)
+            with mock.patch.object(unity, 'process_run', side_effect=process), \
+                    mock.patch.object(unity, 'begin_native'), mock.patch.object(unity, 'finish_native'):
+                with self.assertRaisesRegex(queue.QueueError, 'Unsuppressed full compiler qualification failed'):
+                    unity.execute(arguments)
+            flat = evidence / 'compiler-qualification-diagnostics.json'
+            report = queue.read_json(flat)
+            self.assertEqual((report['run'], report['candidate']), (run, candidate))
+            self.assertEqual(report['assemblies'][0]['diagnostics'], [diagnostic])
+            self.assertEqual(report['assemblies'][0]['status'], 'complete')
+            self.assertEqual(report['assemblies'][1]['status'], 'unavailable')
+            self.assertNotIn('unrelated local content', flat.read_text(encoding='utf-8'))
+            self.assertNotIn('Private compiler arguments', flat.read_text(encoding='utf-8'))
+            self.assertFalse((evidence / 'result.json').exists())
+            status = queue.failure_diagnostic(queue.QueueError('Required gate compile_project failed with exit 1;'),
+                                              'required_check', evidence, 'compile_project')
+            self.assertIn(evidence.name + '/' + flat.name, status['evidence'])
+
+
 class QueueAcceptance(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='gq_', dir='C:/' if os.name == 'nt' else None)
