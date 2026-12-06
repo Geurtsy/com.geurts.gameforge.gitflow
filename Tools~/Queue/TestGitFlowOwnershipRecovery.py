@@ -340,15 +340,31 @@ class OwnershipAcceptance(unittest.TestCase):
     def test_changed_index_stops_automatic_continuation_and_preserves_source(self):
         self.service_case(tamper=True)
 
-    def interrupted_validation(self, *, stage_unrelated_edit=False):
+    def interrupted_validation(self, *, stage_unrelated_edit=False, before_push=False):
         request = self.source()
         lease_type = leases.Lease
+        publish = lease_type.publish
+
+        def interrupt_publication(lease, root, remote, refspecs):
+            child, reference = refspecs[0].split(':', 1)
+            if before_push and reference.startswith(q.PREFIX) and q.read_request(root, child)['state'] == 'validating':
+                raise SystemExit
+            return publish(lease, root, remote, refspecs)
+
         with mock.patch.object(lease_type, 'start'), mock.patch.object(lease_type, 'close'), \
+                mock.patch.object(lease_type, 'publish', interrupt_publication), \
                 mock.patch.object(q, 'execute_gate', side_effect=SystemExit):
             with self.assertRaises(SystemExit):
                 q.process_once(self.repository, recover_interrupted=True)
         identity, _, original = q.entries(self.repository, 'origin')[0]
         previous_lease, owner = leases.snapshot(q, self.repository, 'origin')
+        if before_push:
+            self.assertEqual(original['state'], 'preparing')
+            checkpoint = q.read_json(q.common(self.repository) / 'gameforge_queue' / 'validation-interruption.json')
+            self.assertEqual(checkpoint['parent'], identity)
+            proposed = checkpoint['control']
+            self.assertNotEqual(proposed, identity)
+            original = q.read_request(self.repository, proposed)
         self.assertEqual(original['state'], 'validating')
         workspace = self.workspace_root / 'Workspace'
         if stage_unrelated_edit:
@@ -375,6 +391,9 @@ class OwnershipAcceptance(unittest.TestCase):
         self.assertEqual(resumed['main_commit'], original['candidate'])
         self.assertEqual(resumed['version'], original['version'])
         self.assertEqual(len(resumed['attempts']), 1)
+        if before_push:
+            delivered, _, _ = q.entries(self.repository, 'origin')[0]
+            self.assertTrue(q.ancestor(self.repository, proposed, delivered))
         gate, = resumed['receipt']['checks']
         result = q.read_json(Path(gate['folder']) / 'result.json')
         self.assertEqual((result['warnings'], result['errors']), (0, 0))
@@ -384,6 +403,12 @@ class OwnershipAcceptance(unittest.TestCase):
 
     def test_replacement_preserves_staged_changes_during_interrupted_validation(self):
         self.interrupted_validation(stage_unrelated_edit=True)
+
+    def test_replacement_recovers_prepared_validation_commit_before_push(self):
+        self.interrupted_validation(before_push=True)
+
+    def test_prepared_validation_preserves_unrelated_staged_edits(self):
+        self.interrupted_validation(stage_unrelated_edit=True, before_push=True)
 
 
 if __name__ == '__main__':

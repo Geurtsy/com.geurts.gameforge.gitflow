@@ -1,0 +1,60 @@
+{
+  "candidate_sha": "ab2cb92f19a46177008148c618caf981564a8227",
+  "baseline": {
+    "candidate": "81891667d5315c4f47c6ca146cce0d025543a6c0",
+    "checked_utc": "2026-12-06T05:06:07.008784+00:00",
+    "existing_workspace_head": "81891667d5315c4f47c6ca146cce0d025543a6c0",
+    "fixture_remote_only": true,
+    "local_control": "cb6cd53cf6b69ca1a566950f331d401ee5cca3c6",
+    "local_state": "preparing",
+    "main": "3f8d5a2546c7e4dc640d3e808c896cef0a9a6162",
+    "remote_control": "5c09f9ee33e3530fa5c0d38dbaa5b567c12eb4bc",
+    "remote_state": "preparing",
+    "request": "request_8d32a54941bca66d73567bd31aec43b05b814a13",
+    "runner": "3e1e6819f00bef89c888f03af1ea0b04d3ef7934",
+    "terminated_pid": 136640,
+    "watchdog": "operator_review"
+  },
+  "recovery": {
+    "availability_sha256": "52ca06f73f1f88964fcaca88a4f083ec40b7cd3e81407d27067532ac295fd0ae",
+    "cases": [
+      {
+        "accelerated_fixture_clock": true,
+        "candidate": "55462ed96c55018e2efd7696068b05f7a6297ff3",
+        "delivered": "integrated",
+        "errors": 0,
+        "final_state": "integrated",
+        "lease_seconds": 600,
+        "previous_lease_observed": true,
+        "published": "376c9a93c78dd4b2192ed6d010b11bd3747b98ac",
+        "remote_preparing": "c6353ebb8855d785e0cb9c1bb5ee7d05274cc715",
+        "replacement_pid": 7388,
+        "request": "request_15b864249d971d7578832bdc1927defedba2033b",
+        "retained_control": "f06c74dab818a288433ac1e91a9b42fe93012d55",
+        "terminated_pid": 98864,
+        "warnings": 0,
+        "watchdog": "start_publisher"
+      },
+      {
+        "accelerated_fixture_clock": true,
+        "candidate": "af68fbbd2f0b996290027314f1593bf905aba833",
+        "delivered": "preparing",
+        "final_state": "blocked",
+        "lease_seconds": 600,
+        "previous_lease_observed": true,
+        "remote_main_preserved": true,
+        "remote_preparing": "de0040eba3e992d58fdbbc50254ea1bfbddc3259",
+        "replacement_pid": 84904,
+        "request": "request_52c6affd3cf3d48c147dd34324233c81eb4fee91",
+        "retained_control": "ef76ef0c509353d7d47f93ed33d66a469261ea1d",
+        "terminated_pid": 62392,
+        "unknown_edit_preserved": true,
+        "watchdog": "start_publisher"
+      }
+    ],
+    "checked_utc": "2026-12-06T05:14:01.930188+00:00",
+    "fixture_remote_only": true,
+    "tested_source": "ab2cb92f19a46177008148c618caf981564a8227"
+  },
+  "scope": "Disposable Windows Git repositories with abrupt publisher termination immediately before the checkpoint push. The replacement observed the prior lease before advancing the fixture clock and ran a synthetic required gate."
+}

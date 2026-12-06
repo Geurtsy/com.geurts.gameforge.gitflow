@@ -8,6 +8,9 @@ import uuid
 from GitFlowSession import Snapshot, validate
 
 
+COMMIT = re.compile(r'[0-9a-f]{40}\Z')
+
+
 def workspace_identity(q, workspace):
     index, merge, head = q.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path',
                                'index', '--git-path', 'MERGE_HEAD', 'HEAD').splitlines()
@@ -22,13 +25,15 @@ class Checkpoint:
         self.path = q.plain(control / 'validation-interruption.json')
         self.value = None
 
-    def arm(self, config, control_commit, request, attempt, workspace, owner):
+    def arm(self, config, control_commit, request, attempt, workspace, owner, *, parent=None):
         head, index = workspace_identity(self.q, workspace)
         if head != request['candidate'] or head != attempt['candidate']:
             raise self.q.QueueError('The exact candidate changed before writing the interruption checkpoint.')
         self.value = dict(schema=1, control=control_commit, request=request['id'], source=request['source'],
                           candidate=head, index=index, base_main=attempt['base_main'], version=attempt['version'],
                           configuration=self.q.digest(config), owner=owner, written_utc=self.q.utc())
+        if parent is not None:
+            self.value['parent'] = parent
         self.q.durable(self.path, self.value)
 
     def gate(self, folder, names):
@@ -39,11 +44,17 @@ class Checkpoint:
         self.path.unlink(missing_ok=True)
         self.value = None
 
-    def select(self, config, control_commit, request):
-        if request['state'] != 'validating' or not self.path.is_file():
+    def read(self):
+        if not self.path.is_file():
             return None
         record = self.q.read_json(self.path)
-        if not isinstance(record, dict) or record.get('schema') != 1:
+        return record if isinstance(record, dict) and record.get('schema') == 1 else None
+
+    def select(self, config, control_commit, request, record=None):
+        if request['state'] != 'validating':
+            return None
+        record = self.read() if record is None else record
+        if record is None:
             return None
         attempts = request.get('attempts', [])
         if not attempts or attempts[-1].get('finished_utc'):
@@ -52,6 +63,39 @@ class Checkpoint:
                      candidate=request['candidate'], version=request['version'], base_main=attempts[-1]['base_main'],
                      configuration=self.q.digest(config))
         return record if all(record.get(key) == value for key, value in exact.items()) else None
+
+    def select_prepared(self, root, config, parent, request):
+        """Verify the exact saved child of a preparing request before renewing its transition."""
+        if request['state'] != 'preparing':
+            return None
+        record = self.read()
+        if (record is None or record.get('parent') != parent or record.get('request') != request['id']
+                or record.get('configuration') != self.q.digest(config) or 'gate' in record or 'session_outputs' in record):
+            return None
+        for name in ('control', 'candidate', 'base_main'):
+            if not isinstance(record.get(name), str) or not COMMIT.fullmatch(record[name]):
+                return None
+        control = record['control']
+        exact = {'GIT_NO_REPLACE_OBJECTS': '1'}
+        parents = self.q.run(['git', 'rev-list', '--parents', '-n', '1', control], root, environment=exact).decode().split()
+        if parents != [control, parent]:
+            raise self.q.QueueError('Saved validation transition has a different parent.')
+        changed = self.q.run(['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', parent, control],
+                             root, environment=exact)
+        if changed != self.q.REQUEST.encode() + b'\0':
+            raise self.q.QueueError('Saved validation transition changes unexpected request artifacts.')
+        proposed, = self.q.read_requests(root, [control])
+        attempts = proposed.get('attempts') if isinstance(proposed, dict) else None
+        if not isinstance(attempts, list) or not attempts or not isinstance(attempts[-1], dict):
+            raise self.q.QueueError('Saved validation transition has no attempt to recover.')
+        attempt = dict(candidate=record['candidate'], base_main=record['base_main'], version=record.get('version'),
+                       policy=config['policy_hash'], started_utc=attempts[-1].get('started_utc'))
+        expected = dict(request, state='validating', candidate=attempt['candidate'], version=attempt['version'],
+                        attempts=[*request.get('attempts', []), attempt])
+        if (not isinstance(attempt['started_utc'], str) or proposed != expected
+                or self.select(config, control, proposed, record) is None):
+            raise self.q.QueueError('Saved validation transition changes the original request or attempt.')
+        return record, proposed
 
 
 def restore(q, record, workspace, evidence_root, lease):

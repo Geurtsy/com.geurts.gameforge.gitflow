@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.12 — 6 December 2026
+
+- Recover a saved Windows validation checkpoint whose exact parent is still advertised after the publisher exits before the checkpoint push.
+
 ## 0.20.11 — 6 December 2026
 
 - Read verified queue control blobs in groups of up to 128 while retaining the eight MiB group payload limit, reducing Git process launches when a publisher starts with a long history.

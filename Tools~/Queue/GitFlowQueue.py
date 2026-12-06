@@ -1376,12 +1376,14 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         else:
             update_state(root, control_dir=control, state='idle')
             return {'state': 'idle', 'observed_main': idle_main} if idle_main else {'state': 'idle'}
-        interruption = interrupted = None
+        interruption = interrupted = prepared = None
         if recover_interrupted:
             from GitFlowInterruptedValidation import Checkpoint
             interruption = Checkpoint(sys.modules[__name__], control)
             if not expected_request:
                 interrupted = interruption.select(config, previous, value)
+                if interrupted is None and (prepared := interruption.select_prepared(root, config, previous, value)):
+                    interrupted, _ = prepared
                 if interrupted:
                     expected_request, expected_candidate = previous, interrupted['candidate']
         if value['state'] not in {'queued', 'published'} and not expected_request:
@@ -1411,6 +1413,17 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     raise QueueError('Main or the original request changed after interrupted validation. Preserve the candidate.')
                 from GitFlowInterruptedValidation import restore
                 restore(sys.modules[__name__], interrupted, workspace, evidence_root, lease)
+                if prepared:
+                    proposed_control = interrupted['control']
+                    proposed = prepared[1]
+                    candidate = interrupted['candidate']
+                    base_version = git(root, 'show', main + ':' + policy['version_file']).strip()
+                    version = git(workspace, 'show', candidate + ':' + policy['version_file']).strip()
+                    if (version != proposed['version'] or version != next_version(base_version, value['size'])
+                            or not ancestor(workspace, main, candidate) or not ancestor(workspace, value['source'], candidate)):
+                        raise QueueError('Saved validation candidate has a different version or source ancestry.')
+                    lease.publish(root, remote, [proposed_control + ':' + reference])
+                    previous, value = proposed_control, proposed
             # Only our remote tracking main is updated; observation fetches leave FETCH_HEAD alone.
             git(root, 'update-ref', 'refs/remotes/' + remote + '/main', main)
         except Exception:
@@ -1464,14 +1477,14 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 value['state'] = 'preparing'
                 previous = publish_record(root, remote, lease, previous, reference, value)
                 update_state(root, control_dir=control, state='preparing', request=value['id'])
-            def mark_validation(control_commit):
-                interruption.arm(config, control_commit, value, attempt, workspace, lease.owner)
+            def mark_validation(control_commit, *, parent=None):
+                interruption.arm(config, control_commit, value, attempt, workspace, lease.owner, parent=parent)
 
             def checkpoint(evidence=None, *, validating=False):
                 nonlocal previous
                 if validating and interruption:
                     previous = publish_record(root, remote, lease, previous, reference, value, evidence,
-                                              before_publication=mark_validation)
+                                              before_publication=lambda control: mark_validation(control, parent=previous))
                 else:
                     previous = publish_record(root, remote, lease, previous, reference, value, evidence)
 
