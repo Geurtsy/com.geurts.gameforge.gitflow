@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.12",
+  "packageVersion": "0.20.13",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T05:15:14.715041+00:00",
-  "documentationAuthorityCommit": "c0b988e59d43a3729739a4bde87ffb56943389db",
+  "recordedUtc": "2026-12-06T05:47:17.340580+00:00",
+  "documentationAuthorityCommit": "e82405cfc95915f3b213d2797fe34b1e94eeef5e",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "ab2cb92f19a46177008148c618caf981564a8227",
+  "testedSourceCommit": "f2d4a37be7620dd6f54fbaedef68002137b77e31",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.12",
+      "version": "0.20.13",
       "source": "git",
-      "commit": "ab2cb92f19a46177008148c618caf981564a8227",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ab2cb92f19a46177008148c618caf981564a8227"
+      "commit": "f2d4a37be7620dd6f54fbaedef68002137b77e31",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f2d4a37be7620dd6f54fbaedef68002137b77e31"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.12/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.13/Native.xml",
   "queueAcceptance": {
-    "passed": 5,
+    "passed": 3,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.12/QueueAcceptance.log",
-    "testedSourceCommit": "ab2cb92f19a46177008148c618caf981564a8227",
-    "scope": "Verified exact interrupted recovery before and after checkpoint publication, preserved edits and gate failure fencing."
+    "report": "Documentation~/Evidence/0.20.13/QueueAcceptance.log",
+    "testedSourceCommit": "f2d4a37be7620dd6f54fbaedef68002137b77e31",
+    "scope": "Verified literal batched Unity metadata discovery, ignored companion refusal, and capture safety and idempotence."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.12/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.13/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.12/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.13/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.12/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.13/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.11.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.12.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "preparedValidationRecovery": {
-    "tested_source": "ab2cb92f19a46177008148c618caf981564a8227",
-    "report": "Documentation~/Evidence/0.20.12/PrePushRecovery.json",
-    "scope": "Recovered the exact checkpoint, candidate and version. Unknown workspace changes preserved remote main and the original request."
+  "scopedMetadataInventory": {
+    "tested_source": "f2d4a37be7620dd6f54fbaedef68002137b77e31",
+    "report": "Documentation~/Evidence/0.20.13/MetadataMeasurement.json",
+    "scope": "Identical saved-path and companion inventories with fewer Git processes. Ignored required metadata blocked capture."
   }
 }

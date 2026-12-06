@@ -1,0 +1,8 @@
+test_capture_batches_literal_unity_metadata_and_refuses_ignored_companions (TestGitFlowQueue.QueueAcceptance.test_capture_batches_literal_unity_metadata_and_refuses_ignored_companions) ... ok
+test_saved_inspector_capture_preserves_live_branch_index_and_unrelated_work (TestGitFlowQueue.QueueAcceptance.test_saved_inspector_capture_preserves_live_branch_index_and_unrelated_work) ... ok
+test_capture_exclusions_and_changed_bytes_stop_without_submission (TestGitFlowQueue.QueueAcceptance.test_capture_exclusions_and_changed_bytes_stop_without_submission) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 20.231s
+
+OK

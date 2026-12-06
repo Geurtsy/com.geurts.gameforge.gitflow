@@ -31,6 +31,7 @@ jobs:
           TestGitFlowQueue.QueueAcceptance.test_submission_reconciles_a_completed_push_without_sending_twice
           TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher
           TestGitFlowQueue.QueueAcceptance.test_local_wake_write_failure_preserves_verified_submission
+          TestGitFlowQueue.QueueAcceptance.test_capture_batches_literal_unity_metadata_and_refuses_ignored_companions
       - name: Validate first-time Unity publisher setup and main protection
         working-directory: Tools~/Queue
         shell: pwsh
