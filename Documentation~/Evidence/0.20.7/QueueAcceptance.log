@@ -1,0 +1,10 @@
+test_fresh_unity_publisher_requires_the_committed_version_seed (TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed) ... ok
+test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication (TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+test_verified_local_submission_wakes_an_idle_publisher (TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher) ... ok
+test_local_wake_write_failure_preserves_verified_submission (TestGitFlowQueue.QueueAcceptance.test_local_wake_write_failure_preserves_verified_submission) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 222.904s
+
+OK

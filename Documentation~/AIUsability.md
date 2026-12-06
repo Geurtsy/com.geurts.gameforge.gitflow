@@ -159,6 +159,7 @@ $guardJson = & $python $runner --repository $control --remote origin install-pus
 if ($LASTEXITCODE -ne 0) { throw 'Complete local push protection before starting the publisher.' }
 $guardJson | ConvertFrom-Json
 
+# Complete any required publisher dependency preparation before dispatching this task.
 $taskJson = & $python $runner --repository $control --remote origin install-windows-publisher-task --operator --expected-configuration $configurationIdentity --sync-checkout $project --start
 if ($LASTEXITCODE -ne 0) { throw 'The Windows publisher task could not be verified.' }
 $task = $taskJson | ConvertFrom-Json
@@ -166,7 +167,23 @@ $task
 & $python $runner --repository $control --remote origin inspect
 ```
 
-With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. Review the proposed workspace or choose a short, unused root. The `configure-unity` command reserves it using the Editor's native zero-warning compilation policy. Supply `--test-filter` when the project requires functional coverage. Every selected test must pass without skips. Automatic repair uses an explicitly selected Codex executable, model and effort.
+With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. Review the proposed workspace or choose a short, unused root. The `configure-unity` command reserves it using the Editor's native zero-warning compilation policy. Supply `--test-filter` when the project requires functional coverage. Every selected test must pass without skips. When the project authorizes automatic repair, add `--enable-repair --codex-executable <path> --model <model-id> --effort <effort>` to the reviewed configuration command.
+
+#### Prepare dependencies in the publisher worktree
+
+The publisher compiles from `<workspace-root>/Workspace`. A new checkout contains the committed project. Prepare any licensed vendor imports and other ignored local prerequisites through their owners before dispatching the first request. If every prerequisite resolves from the published manifest, GitFlow can create its workspace on first use.
+
+In a fresh reservation, create the detached worktree at the verified initial main before preparing its ignored dependencies.
+
+```powershell
+$publisher = Join-Path $settings.workspace_root 'Workspace'
+git -C $control worktree add --detach $publisher $initialMain
+if ($LASTEXITCODE -ne 0) { throw 'Publisher workspace could not be prepared.' }
+```
+
+After preparation, verify the publisher worktree is still detached at the reviewed commit in the same Git repository and `git -C $publisher status --porcelain --untracked-files=all` is empty. Keep licensed and prepared dependency sources out of Git. An existing workspace uses its configured owner and recovery flow.
+
+If Compatibility prepared local Unity package sources for a portable project manifest, select the [reviewed owner-local package profile](#prepared-unity-packages-outside-git) before dispatch. Use the returned `configuration_identity` for Windows task registration.
 
 #### Windows task lifecycle
 
@@ -174,7 +191,7 @@ The task starts at sign-in for the registering Windows user and runs with that u
 
 Omit `--start` to register for the next logon. The registration reports the exact task name and private log path. An identical registration is reused. If the task already exists with different settings, select the intended task in Task Scheduler and review its action before replacing it. For a runner change, request a graceful stop, wait for the task and owned process to exit and the shared lease to be released, then use the stopped-owner upgrade workflow. Remove the exact old registration after confirming its action and register the new runner and configuration identity. To restart an unchanged task after an intentional stop, use `resume-service` with the reviewed identity before dispatch.
 
-If the host already has an approved supervisor, use `serve --operator --expected-configuration` with the reviewed identity and `--sync-checkout` with the separate local main checkout. Use the independent `inspect` command to verify process health, queue coverage and state after starting. A dispatch only shows the host accepted the request. Submit first-party work once from its task worktree, and verify the integrated receipt and consumer sync after delivery.
+If the host already has an approved supervisor, use `serve --operator --expected-configuration` with the reviewed identity and `--sync-checkout` with the separate local main checkout. After dispatch, run `inspect` and verify `recorded_processor.process_health` is `running`. An idle publisher is ready when the queue is empty. Check the recorded queue state and coverage separately. Use [the scoped submission workflow](QueueLocalChanges.md) from the task worktree, then verify both the integrated receipt and local checkout sync.
 
 ### Protect main in the local repository
 
@@ -310,7 +327,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.6",
+  "packageVersion": "0.20.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

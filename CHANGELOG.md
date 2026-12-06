@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.7 — 6 December 2026
+
+- Document preparation of ignored dependencies in a fresh publisher worktree before dispatch and verify Windows publisher readiness after start.
+
 ## 0.20.6 — 6 December 2026
 
 - Give automatic repair the exact diagnostic lines from failed independent compiler qualification. Keep compiler response files and binaries in private evidence and retain the zero-warning gate.

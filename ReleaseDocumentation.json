@@ -1,6 +1,6 @@
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.6",
+  "packageVersion": "0.20.7",
   "currentDocuments": [
     "README.md",
     "Documentation~/AIUsability.md",
@@ -77,7 +77,8 @@
     "Documentation~/History/AIUsabilityValidation-0.20.2.json",
     "Documentation~/History/AIUsabilityValidation-0.20.3.json",
     "Documentation~/History/AIUsabilityValidation-0.20.4.json",
-    "Documentation~/History/AIUsabilityValidation-0.20.5.json"
+    "Documentation~/History/AIUsabilityValidation-0.20.5.json",
+    "Documentation~/History/AIUsabilityValidation-0.20.6.json"
   ],
   "examples": [
     {
