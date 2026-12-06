@@ -649,8 +649,8 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(fetch_head.read_bytes(), b'preserve previous fetch observation\n')
         self.assertEqual((local / 'draft.txt').read_bytes(), b'preserve uncommitted content\n')
 
-    def test_service_syncs_verified_delivery_after_lease_release_is_rejected(self):
-        from GitFlowCheckoutSync import snapshot
+    def unconfirmed_finalization(self, *, lands):
+        from GitFlowCheckoutSync import snapshot, sync
 
         queued = self.source()
         local = self.root / 'Local'
@@ -659,34 +659,66 @@ class QueueAcceptance(unittest.TestCase):
         before = snapshot(queue, local)
         config = queue.configuration(self.repository)
         control = queue.common(self.repository) / 'gameforge_queue'
-        advance = queue.leases.Lease.advance
+        real = queue.leases.transport
+        request_ref = queue.PREFIX + queued['id']
+        attempted = []
 
-        def reject_release(lease, state='owned', operation='heartbeat', updates=()):
-            if operation == 'release':
-                failure = queue.leases.LeaseError('The remote rejected the lease release.')
-                lease.failed(failure)
-                raise failure
-            return advance(lease, state, operation, updates)
+        def interrupt(api, root, *args, **options):
+            if args[:3] == ('push', '--atomic', 'origin'):
+                child, reference = args[3].split(':', 1)
+                self.assertEqual(reference, queue.LOCK)
+                proposed = queue.read_request(root, child)
+                if proposed['state'] == 'released':
+                    (terminal, target), = [spec.split(':', 1) for spec in args[4:]]
+                    self.assertEqual(target, request_ref)
+                    self.assertEqual(queue.read_request(root, terminal)['state'], 'integrated')
+                    attempted.append(terminal)
+                    if lands:
+                        real(api, root, *args, **options)
+                        raise subprocess.TimeoutExpired('fixture terminal push acknowledgement', options['timeout'])
+                    raise queue.leases.Rejected('Fixture remote rejected the atomic finalization.')
+            return real(api, root, *args, **options)
 
-        with mock.patch.object(queue.leases.Lease, 'advance', new=reject_release):
+        with mock.patch.object(queue.leases, 'transport', side_effect=interrupt):
             queue.serve(self.repository, queue.digest(config), local)
 
+        self.assertEqual(len(attempted), 1)
+        retained = queue.read_json(control / 'lease_failure.json')
+        self.assertEqual(retained['targets'], {request_ref: attempted[0]})
         identity, _, value = queue.entries(self.repository, 'origin')[0]
         self.assertEqual(value['id'], queued['id'])
-        self.assertEqual(value['state'], 'integrated')
+        self.assertEqual(value['state'], 'integrated' if lands else 'published')
+        self.assertEqual(identity == attempted[0], lands)
         queue.verify_published_evidence(self.repository, identity, value)
-        sync = queue.read_json(control / 'checkout_sync.json')
-        self.assertEqual(sync['state'], 'synchronized')
-        self.assertEqual(sync['request'], queued['id'])
-        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), value['main_commit'])
-        self.assertEqual(snapshot(queue, local), before)
         stopped = queue.read_json(control / 'state.json')
         self.assertEqual(stopped['state'], 'blocked')
         self.assertEqual(stopped['request'], queued['id'])
         self.assertEqual(stopped['candidate'], value['main_commit'])
         self.assertEqual(stopped['diagnostic']['cause_code'], 'ownership_uncertain')
-        _, still_owned = queue.leases.snapshot(queue, self.repository, 'origin')
-        self.assertEqual(still_owned['state'], 'owned')
+        lease_tip, lease = queue.leases.snapshot(queue, self.repository, 'origin')
+        self.assertEqual(lease['state'], 'released' if lands else 'owned')
+        if not lands:
+            self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+            self.assertEqual(snapshot(queue, local), before)
+            # The fixture's stopped owner can be reviewed and released by exact ref.
+            queue.leases.confirmed_release(queue, self.repository, 'origin', lease_tip)
+            with mock.patch.object(queue, 'execute_gate', side_effect=AssertionError('Published work must not compile again')):
+                recovered = queue.process_once(self.repository)
+            self.assertEqual(recovered['version'], value['version'])
+            self.assertEqual(recovered['main_commit'], value['main_commit'])
+            self.assertEqual(recovered['receipt'], value['receipt'])
+            self.assertEqual(sync(queue, self.repository, config, local, recovered)['state'], 'synchronized')
+        synced = queue.read_json(control / 'checkout_sync.json')
+        self.assertEqual(synced['state'], 'synchronized')
+        self.assertEqual(synced['request'], queued['id'])
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), value['main_commit'])
+        self.assertEqual(snapshot(queue, local), before)
+
+    def test_local_sync_recovers_verified_atomic_finalization_with_lost_reply(self):
+        self.unconfirmed_finalization(lands=True)
+
+    def test_rejected_atomic_finalization_resumes_existing_publication(self):
+        self.unconfirmed_finalization(lands=False)
 
 
     def test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication(self):

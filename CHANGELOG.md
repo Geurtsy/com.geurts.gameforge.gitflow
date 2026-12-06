@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.18 — 6 December 2026
+
+- Publish the final integrated request and release the publisher lease in one verified atomic Git push.
+
 ## 0.20.17 — 6 December 2026
 
 - Read the interrupted request's exact ref during publisher ownership recovery.
