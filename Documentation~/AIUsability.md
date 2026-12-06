@@ -16,6 +16,8 @@ The Windows task has a five-minute trigger alongside sign-in and error restart s
 
 For an interrupted Windows gate, the replacement can restore the committed originals of the declared existing outputs after checking the workspace HEAD, index, Git blob identities and exact invocation. It archives the interrupted bytes under the original request's local evidence before restoring them. Unknown changes, missing evidence, different HEAD/index and a recorded gate failure require review. A stopped publisher retains its intentional stop marker and follows the normal operator resume procedure.
 
+A reviewed Windows publisher can also recover a validating commit saved locally just before the checkpoint push. The remote request must still advertise that commit's exact preparing parent. The replacement checks the saved request transition, artifacts, source and base ancestry, version, and clean candidate before pushing the same checkpoint under a fresh lease and running all required gates.
+
 ### Shorter ownership timing and adoption
 
 New owners advertise a 600-second lease. A lease-only heartbeat is due 30 seconds after the last verified lease write, including an atomic publication that also renewed it. Routine ownership commands use a 20-second bound. The initial claim and lease-only heartbeat pushes may each use up to 75 seconds. A lease-only heartbeat starts earlier when needed to reserve time for lease commit preparation, transport and verification within the current lease. A delivery/object-transfer command retains its full 300-second allowance. Before a write the owner reserves both that command and verification under its current monotonic deadline. If a live owner needs more reserve, it first publishes and verifies a heartbeat before constructing the delivery child. Expired/fenced owners cannot renew. Object-transfer reserve is checked separately; deadline checks after preparation/transfer and verification remain mandatory.
@@ -335,7 +337,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.11",
+  "packageVersion": "0.20.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

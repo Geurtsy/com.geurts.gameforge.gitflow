@@ -92,6 +92,8 @@ jobs:
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_rejected_claim_with_no_landed_child_stays_blocked
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_preserves_staged_changes_during_interrupted_validation
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_recovers_prepared_validation_commit_before_push
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_prepared_validation_preserves_unrelated_staged_edits
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh
