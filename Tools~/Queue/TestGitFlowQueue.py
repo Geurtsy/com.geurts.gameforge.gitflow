@@ -180,6 +180,32 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertEqual(cache.read_bytes(), b'ignored bytes')
 
+    def test_local_sync_refreshes_restored_file_stat_before_fast_forward(self):
+        from GitFlowCheckoutSync import snapshot, sync
+
+        self.source()
+        local = self.root / 'Local with restored file'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        restored = local / 'feature.txt'
+        original = restored.read_bytes()
+        restored.write_bytes(b'local draft\n')
+        restored.write_bytes(original)
+        info = restored.stat()
+        os.utime(restored, ns=(info.st_atime_ns, info.st_mtime_ns - 30_000_000_000))
+        (local / 'draft.txt').write_bytes(b'unrelated local draft\n')
+        self.assertIn('feature.txt', queue.git(local, 'diff-files', '--name-only').splitlines())
+        before = snapshot(queue, local)
+        self.assertEqual(set(before[1]), {'draft.txt'})
+        config = queue.configuration(self.repository)
+        accepted = queue.process_once(self.repository)
+
+        result = sync(queue, self.repository, config, local, accepted)
+
+        self.assertEqual(result['state'], 'synchronized', result)
+        self.assertEqual(result['main'], accepted['main_commit'])
+        self.assertEqual(snapshot(queue, local), before)
+        self.assertNotEqual(restored.read_bytes(), original)
+
     def test_local_sync_retains_failed_preservation_until_exact_review(self):
         from GitFlowCheckoutSync import sync
 
