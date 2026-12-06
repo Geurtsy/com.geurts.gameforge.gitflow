@@ -27,17 +27,31 @@ class TimingAcceptance(unittest.TestCase):
                 child = q.object_commit(self.repository, parent, metadata, 'Compatible prior lease')
                 q.git(self.repository, 'push', 'origin', child + ':' + q.LOCK)
                 observer = leases.Lease(q, self.repository, 'origin', clock=lambda: clock[0])
-                self.assertRaises(leases.Contended, observer.acquire)
+                with self.assertRaises(leases.Contended) as pending:
+                    observer.acquire()
+                self.assertEqual(pending.exception.observation_remaining, duration)
                 clock[0] = min(leases.SECONDS, duration) - 0.01
                 self.assertRaises(leases.Contended, observer.acquire)
                 clock[0] = duration - 0.01
-                self.assertRaises(leases.Contended, observer.acquire)
+                with self.assertRaises(leases.Contended) as pending:
+                    observer.acquire()
+                self.assertAlmostEqual(pending.exception.observation_remaining, 0.01)
                 clock[0] = duration
                 observer.acquire()
                 record = q.read_request(self.repository, observer.oid)
                 self.assertEqual(record['lease_seconds'], 600)
                 observer.close()
                 parent = observer.oid
+
+    def test_service_rechecks_at_the_end_of_the_observation_window(self):
+        for remaining, expected in ((1.2, 2), (120, 60), (None, 60)):
+            with self.subTest(remaining=remaining):
+                pending = leases.Contended('Fixture owner is still active', observation_remaining=remaining)
+                with mock.patch.object(q, 'process_once', side_effect=[pending, {'state': 'blocked'}]) as process, \
+                        mock.patch.object(q.time, 'sleep') as sleep:
+                    q.serve(self.repository)
+                self.assertEqual(process.call_count, 2)
+                self.assertEqual(sleep.call_args_list, [mock.call(1)] * expected)
 
     def test_healthy_renewal_resets_short_takeover_window_and_old_owner_is_fenced(self):
         clock = [0.0]
