@@ -104,12 +104,13 @@
       "validation": [
         "Real-Git old-duration, healthy-renewal and stale-owner controls",
         "Large-publication reservation and late verification fencing",
-        "Same-service heartbeat-read recovery and changed-index preservation"
+        "Same-service heartbeat-read recovery and changed-index preservation",
+        "Exact Windows validation restart after the full lease interval, with unrelated work preserved"
       ]
     }
   ],
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.7",
+  "packageVersion": "0.20.8",
   "prerequisites": [
     {
       "required": true,

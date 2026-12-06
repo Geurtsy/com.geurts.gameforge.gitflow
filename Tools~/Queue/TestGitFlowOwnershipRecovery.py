@@ -340,6 +340,51 @@ class OwnershipAcceptance(unittest.TestCase):
     def test_changed_index_stops_automatic_continuation_and_preserves_source(self):
         self.service_case(tamper=True)
 
+    def interrupted_validation(self, *, stage_unrelated_edit=False):
+        request = self.source()
+        lease_type = leases.Lease
+        with mock.patch.object(lease_type, 'start'), mock.patch.object(lease_type, 'close'), \
+                mock.patch.object(q, 'execute_gate', side_effect=SystemExit):
+            with self.assertRaises(SystemExit):
+                q.process_once(self.repository, recover_interrupted=True)
+        identity, _, original = q.entries(self.repository, 'origin')[0]
+        previous_lease, owner = leases.snapshot(q, self.repository, 'origin')
+        self.assertEqual(original['state'], 'validating')
+        workspace = self.workspace_root / 'Workspace'
+        if stage_unrelated_edit:
+            (workspace / 'feature.txt').write_bytes(b'Unrelated local edit\n')
+            q.git(workspace, 'add', 'feature.txt')
+        clock = [0.0]
+        with mock.patch.object(leases, 'Lease', side_effect=lambda *args: lease_type(*args, clock=lambda: clock[0])):
+            with self.assertRaises(leases.Contended):
+                q.process_once(self.repository, recover_interrupted=True)
+            self.assertEqual(leases.snapshot(q, self.repository, 'origin')[0], previous_lease)
+            self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+            clock[0] += owner['lease_seconds']
+            if stage_unrelated_edit:
+                with self.assertRaisesRegex(q.QueueError, 'HEAD or index changed'):
+                    q.process_once(self.repository, recover_interrupted=True)
+                self.assertEqual(q.entries(self.repository, 'origin')[0][0], identity)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), self.base)
+                self.assertEqual(q.git(workspace, 'diff', '--staged', '--name-only'), 'feature.txt')
+                self.assertEqual((workspace / 'feature.txt').read_bytes(), b'Unrelated local edit\n')
+                return
+            resumed = q.process_once(self.repository, recover_interrupted=True)
+        self.assertEqual(resumed['id'], request['id'])
+        self.assertEqual(resumed['state'], 'integrated')
+        self.assertEqual(resumed['main_commit'], original['candidate'])
+        self.assertEqual(resumed['version'], original['version'])
+        self.assertEqual(len(resumed['attempts']), 1)
+        gate, = resumed['receipt']['checks']
+        result = q.read_json(Path(gate['folder']) / 'result.json')
+        self.assertEqual((result['warnings'], result['errors']), (0, 0))
+
+    def test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation(self):
+        self.interrupted_validation()
+
+    def test_replacement_preserves_staged_changes_during_interrupted_validation(self):
+        self.interrupted_validation(stage_unrelated_edit=True)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

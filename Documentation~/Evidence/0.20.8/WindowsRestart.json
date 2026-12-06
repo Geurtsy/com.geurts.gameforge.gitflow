@@ -1,0 +1,31 @@
+{
+  "candidate": "a40f98012a7bc43d5cc8e738c327b15929248ec3",
+  "scheduler": {
+    "candidate": "39d75e4440f4f932aa5473345837e4b3c5d88a2c",
+    "errors": 0,
+    "new_pid": 53400,
+    "previous_pid": 52172,
+    "request": "request_13c441fc09b1652ff19c4aed8e07a732da046606",
+    "required_lease_window": 600,
+    "source": "a40f98012a7bc43d5cc8e738c327b15929248ec3",
+    "state": "integrated",
+    "task": "GitFlow Publisher a1dc1f84967140d7",
+    "waited_after_replacement": 621.06,
+    "warnings": 0
+  },
+  "unrelated_change_preserved": {
+    "candidate": "f1a720062a54bb0844a1749d4ee3fdf9ff7a0d6b",
+    "elapsed_seconds": 17.07,
+    "lease_window": 600,
+    "mode": "unknown-edit",
+    "new_owner": "87d726ae3fb64166aa46b5033afff960",
+    "old_owner": "7b99b94a67684baab59256a802101278",
+    "owned_gate_exited": true,
+    "publisher_after": 119872,
+    "publisher_before": 82972,
+    "request": "request_1af73892c3d0f5b16ec791a1ea5291274539e157",
+    "requires_fresh_validation": true,
+    "source": "a40f98012a7bc43d5cc8e738c327b15929248ec3",
+    "state": "validating"
+  }
+}

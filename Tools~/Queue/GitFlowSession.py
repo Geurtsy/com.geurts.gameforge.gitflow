@@ -60,6 +60,33 @@ class Snapshot:
                 raise q.QueueError('Native session original changed during capture: ' + name)
         q.durable(folder / 'session-originals.json', dict(head=self.head, index=q.digest(self.index_before), files=records))
 
+    @classmethod
+    def reopen(cls, q, root, folder, names, head, index_digest):
+        """Verify durable originals against the committed candidate before crash recovery."""
+        record = q.read_json(folder / 'session-originals.json')
+        entries = record['files']
+        if record['head'] != head or record['index'] != index_digest or set(entries) != set(names):
+            raise q.QueueError('Interrupted native session originals do not match the candidate or declared outputs.')
+        snapshot = cls.__new__(cls)
+        snapshot.q, snapshot.root, snapshot.folder, snapshot.head = q, root, folder, head
+        snapshot.index = q.plain(q.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
+        snapshot.index_before = snapshot.index.read_bytes()
+        if q.digest(snapshot.index_before) != index_digest:
+            raise q.QueueError('The interrupted native session index changed.')
+        snapshot.files = {}
+        for number, name in enumerate(names):
+            item = entries[name]
+            artifact = 'session-original-' + str(number) + '.bin'
+            if item['artifact'] != artifact:
+                raise q.QueueError('The interrupted native session original path changed: ' + name)
+            data = q.plain(folder / artifact).read_bytes()
+            committed = q.git(root, 'rev-parse', head + ':' + name)
+            blob = q.run(['git', 'hash-object', '--path=' + name, '--stdin'], root, data=data).decode('ascii').strip()
+            if q.digest(data) != item['sha256'] or blob != item['blob'] or blob != committed:
+                raise q.QueueError('The interrupted native session original bytes changed: ' + name)
+            snapshot.files[name] = data
+        return snapshot
+
     def restore(self, *, retain_failed_outputs=False):
         """Restore verified originals and optionally archive the changed native bytes first."""
         q = self.q
