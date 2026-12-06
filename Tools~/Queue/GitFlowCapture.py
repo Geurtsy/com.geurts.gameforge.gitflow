@@ -1,3 +1,5 @@
+# IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md
+# and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 """Capture explicitly scoped saved work with a separate Git index, never changing the live checkout."""
 import os
 from pathlib import Path
