@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.6",
+  "packageVersion": "0.20.7",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T01:32:07.349385+00:00",
-  "documentationAuthorityCommit": "5be21cca6139f9488eff050a425c11f9db0bc3c6",
+  "recordedUtc": "2026-12-06T02:02:17.952311+00:00",
+  "documentationAuthorityCommit": "c9b4f19c2c2e0aa786894539b89beea1a9d6b59d",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "1581336cc9fdc98cb2d0369669122d1b88252abf",
+  "testedSourceCommit": "c5583d68328e6740bb047e0bfd9e3addc2054acc",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.6",
+      "version": "0.20.7",
       "source": "git",
-      "commit": "1581336cc9fdc98cb2d0369669122d1b88252abf",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1581336cc9fdc98cb2d0369669122d1b88252abf"
+      "commit": "c5583d68328e6740bb047e0bfd9e3addc2054acc",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#c5583d68328e6740bb047e0bfd9e3addc2054acc"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.6/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.7/Native.xml",
   "queueAcceptance": {
     "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.6/QueueAcceptance.log",
-    "testedSourceCommit": "1581336cc9fdc98cb2d0369669122d1b88252abf",
-    "scope": "Verified exact failed compiler diagnostic evidence, refusal of compiler log paths outside the private directory, unchanged worker selection, required-gate publication fencing and ordinary native diagnostic collection."
+    "report": "Documentation~/Evidence/0.20.7/QueueAcceptance.log",
+    "testedSourceCommit": "c5583d68328e6740bb047e0bfd9e3addc2054acc",
+    "scope": "Verified the initial version requirement, local push protection and hook preservation, exact submission with and without a wake notification, and preservation while synchronizing local main."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.6/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.7/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.6/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.7/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.6/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.7/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.5.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.6.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "qualificationFailureDiagnostics": {
-    "tested_source": "1581336cc9fdc98cb2d0369669122d1b88252abf",
-    "report": "Documentation~/Evidence/0.20.6/QueueAcceptance.log",
-    "scope": "A real qualifier failure supplies run- and candidate-bound diagnostic lines to the owner without copying private inputs or creating a passing gate receipt."
+  "freshPublisherSetup": {
+    "tested_source": "c5583d68328e6740bb047e0bfd9e3addc2054acc",
+    "report": "Documentation~/Evidence/0.20.7/QueueAcceptance.log",
+    "scope": "The documented Windows setup preserves bootstrap, guard and consumer-sync contracts through the existing native CLI."
   }
 }
