@@ -52,7 +52,14 @@ jobs:
       - name: Validate request header batching and bounded lease reads
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups TestGitFlowQueue.ReferenceReadAcceptance.test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_timed_out_ref_retry_can_use_more_of_the_original_budget TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_owner_during_read_retry_is_never_accepted TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_failed_read_cannot_extend_verification_budget
+        run: >-
+          python -m unittest -v
+          TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups
+          TestGitFlowQueue.ReferenceReadAcceptance.test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip
+          TestGitFlowQueue.QueueAcceptance.test_deployed_service_keeps_pid_and_explicit_stop_resume_guards
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_timed_out_ref_retry_can_use_more_of_the_original_budget
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_owner_during_read_retry_is_never_accepted
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_failed_read_cannot_extend_verification_budget
       - name: Validate paced heartbeats and uncertain write fencing
         working-directory: Tools~/Queue
         shell: pwsh

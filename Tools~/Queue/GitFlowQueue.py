@@ -34,6 +34,7 @@ SUBMISSION_WAKE = 'submission-wake.json'
 SCHEMA = 1
 MAXIMUM_BYTES = 1024 * 1024
 BLOB_BATCH_BYTES = 8 * 1024 * 1024
+BLOB_BATCH_OBJECTS = 128
 
 
 class QueueError(RuntimeError):
@@ -386,7 +387,7 @@ def verified_blobs(root, expressions):
     start, total = 0, 0
     for index, (_, size) in enumerate(sizes):
         # Large individual artifacts remain readable in their own group.
-        if index > start and (index - start == 16 or total + size > BLOB_BATCH_BYTES):
+        if index > start and (index - start == BLOB_BATCH_OBJECTS or total + size > BLOB_BATCH_BYTES):
             yield from read_blob_group(root, objects[start:index], sizes[start:index], exact)
             start, total = index, 0
         total += size

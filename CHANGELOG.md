@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.11 — 6 December 2026
+
+- Read verified queue control blobs in groups of up to 128 while retaining the eight MiB group payload limit, reducing Git process launches when a publisher starts with a long history.
+
 ## 0.20.10 — 6 December 2026
 
 - Catch up a separate local main checkout with one fresh advertisement of main and the matching queue receipts, and fetch missing objects together.

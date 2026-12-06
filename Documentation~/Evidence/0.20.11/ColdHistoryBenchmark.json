@@ -1,0 +1,29 @@
+{
+  "candidate_sha": "209e5973025195764ab0a32737e389f4fe72b62a",
+  "measurement": {
+    "request_count": 347,
+    "integrated_count": 347,
+    "pending_count": 0,
+    "results_match": true,
+    "local_objects_only": true,
+    "baseline": {
+      "source": "9c6da340e888133de4642fedb2b507d2b735e6e7",
+      "samples": 5,
+      "median_ms": 2360.395,
+      "commands": 24,
+      "payload_processes": 22,
+      "max_payload_records": 16,
+      "max_batch_bytes": 85919
+    },
+    "candidate": {
+      "source": "209e5973025195764ab0a32737e389f4fe72b62a",
+      "samples": 5,
+      "median_ms": 689.826,
+      "commands": 5,
+      "payload_processes": 3,
+      "max_payload_records": 128,
+      "max_batch_bytes": 659035
+    }
+  },
+  "scope": "Read-only processing of one freshly advertised ComeSwimWithMe queue history on Windows. Samples start with an empty publisher cache and existing local Git objects. Timings exclude the remote advertisement and service startup."
+}
