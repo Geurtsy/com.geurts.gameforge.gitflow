@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.16",
+  "packageVersion": "0.20.17",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T10:27:25.814391+00:00",
-  "documentationAuthorityCommit": "a7e1ed405db5fa1828c85828ed06ddecf559bd66",
+  "recordedUtc": "2026-12-06T11:27:42.617290+00:00",
+  "documentationAuthorityCommit": "5985eb4d31b8b71e2a94907e215aea5b98894d49",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "e8eb2eb29bec5adde38bb01059f5bb4ae96d898c",
+  "testedSourceCommit": "6bd5c21c471eaf6a5559696b273f2fb8bedcd8c2",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.16",
+      "version": "0.20.17",
       "source": "git",
-      "commit": "e8eb2eb29bec5adde38bb01059f5bb4ae96d898c",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#e8eb2eb29bec5adde38bb01059f5bb4ae96d898c"
+      "commit": "6bd5c21c471eaf6a5559696b273f2fb8bedcd8c2",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6bd5c21c471eaf6a5559696b273f2fb8bedcd8c2"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.16/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.17/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 2,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.16/QueueAcceptance.log",
-    "testedSourceCommit": "e8eb2eb29bec5adde38bb01059f5bb4ae96d898c",
-    "scope": "Verified bounded initial remote-access retries, normal recurring backoff, full compatible lease observations, and submission wake-up."
+    "report": "Documentation~/Evidence/0.20.17/QueueAcceptance.log",
+    "testedSourceCommit": "6bd5c21c471eaf6a5559696b273f2fb8bedcd8c2",
+    "scope": "Verified exact request reads during retained-candidate recovery, delivery through the original lease observation, and a changed-index block."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.16/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.17/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.16/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.17/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.16/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.17/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.15.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.16.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

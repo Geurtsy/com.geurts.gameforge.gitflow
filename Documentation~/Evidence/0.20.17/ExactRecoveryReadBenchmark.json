@@ -1,0 +1,37 @@
+{
+  "scope": "local Git subprocesses and reads with the same cached objects and one matching request",
+  "all_requests": 347,
+  "exact_requests": 1,
+  "matched_seconds": [
+    {
+      "exact": 0.71471,
+      "history": 1.111535
+    },
+    {
+      "exact": 0.507992,
+      "history": 1.16627
+    },
+    {
+      "exact": 0.561195,
+      "history": 1.164745
+    },
+    {
+      "exact": 0.688869,
+      "history": 1.109632
+    },
+    {
+      "exact": 0.618265,
+      "history": 1.145525
+    },
+    {
+      "exact": 0.688678,
+      "history": 1.110858
+    },
+    {
+      "exact": 0.60595,
+      "history": 1.211964
+    }
+  ],
+  "history_median_seconds": 1.145525,
+  "exact_median_seconds": 0.618265
+}

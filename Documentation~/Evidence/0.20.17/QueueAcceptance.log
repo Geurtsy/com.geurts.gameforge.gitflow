@@ -1,0 +1,7 @@
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+test_changed_index_stops_automatic_continuation_and_preserves_source (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_changed_index_stops_automatic_continuation_and_preserves_source) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 57.304s
+
+OK
