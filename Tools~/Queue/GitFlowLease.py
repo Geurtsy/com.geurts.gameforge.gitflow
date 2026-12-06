@@ -38,6 +38,10 @@ class LeaseError(RuntimeError):
 class Contended(LeaseError):
     """A healthy/unknown owner or its observation window still blocks acquisition."""
 
+    def __init__(self, message, *, observation_remaining=None):
+        super().__init__(message)
+        self.observation_remaining = observation_remaining
+
 
 class ClaimUnconfirmed(LeaseError):
     """A fenced initial claim may have landed before request processing began."""
@@ -343,9 +347,12 @@ class Lease:
                         prior = OBSERVED.get(self.identity)
                         if not prior or prior[0] != oid or now < prior[1]:
                             OBSERVED[self.identity] = (oid, now)
-                            raise Contended("Lease is owned; observing its unchanged object for automatic recovery")
-                        if now - prior[1] < value["lease_seconds"]:
-                            raise Contended("Lease observation window has not expired")
+                            raise Contended("Lease is owned; observing its unchanged object for automatic recovery",
+                                            observation_remaining=value["lease_seconds"])
+                        elapsed = now - prior[1]
+                        if elapsed < value["lease_seconds"]:
+                            raise Contended("Lease observation window has not expired",
+                                            observation_remaining=value["lease_seconds"] - elapsed)
                 if main:
                     self.q.commit_objects(self.repo, self.remote, [main])
                 parent = oid or main or self.q.git(self.repo, "rev-parse", self.remote + "/main")

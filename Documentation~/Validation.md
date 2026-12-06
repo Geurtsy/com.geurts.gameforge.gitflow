@@ -1,6 +1,10 @@
-# GitFlow 0.20.13 validation
+# GitFlow 0.20.14 validation
 
 See the current [exact validation record](AIUsabilityValidation.json) for release evidence.
+
+## GitFlow 0.20.13 validation
+
+See the [0.20.13 validation record](History/AIUsabilityValidation-0.20.13.json) for scoped Unity metadata capture.
 
 ## GitFlow 0.20.12 validation
 
@@ -322,7 +326,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.13",
+  "packageVersion": "0.20.14",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -24,7 +24,7 @@ New owners advertise a 600-second lease. A lease-only heartbeat is due 30 second
 
 GitFlow fences an unconfirmed initial claim and preserves its exact object, attempt and any verification evidence. This covers a push deadline, a push error followed by the exact attempted child, and an unavailable remote read during claim reconciliation or verification. The background service reobserves the remote with a fresh owner on its normal polling interval. A landed claim requires the full unchanged-object observation window. Request processing begins only after confirmed ownership. A push rejection with an unchanged prior ref remains an operator-visible failure.
 
-Named heartbeat continuations poll with 10-second bounded backoff; ordinary idle polling stays unchanged. The takeover observation duration comes from the actual unchanged record, never the new default or a wall-clock timestamp. Existing supported 180- and 1800-second records retain their full recorded windows. New 600-second records require GitFlow 0.12.0 or newer on every participating publisher; older readers refuse that unknown timing instead of guessing. Stopped-owner adoption can immediately use new durations after the preceding owner released. It never shortens a live older lease.
+Named heartbeat continuations poll with 10-second bounded backoff. When an unchanged lease has less time remaining than the next scheduled poll, the publisher rechecks at the end of that window, rounded up to a whole second. Ordinary idle polling is unchanged. Takeover still requires the exact unchanged remote object for its full recorded duration. GitFlow uses the local monotonic clock for that wait. Existing supported 180- and 1800-second records retain their full recorded windows. New 600-second records require GitFlow 0.12.0 or newer on every participating publisher; older readers refuse that unknown timing instead of guessing. Stopped-owner adoption can immediately use new durations after the preceding owner released. It never shortens a live older lease.
 
 The Python publisher may be installed from an exact published Git checkout independently of a game's Unity package. With the local service/native descendants stopped and shared ownership released, run that checkout's complete `Tools~/Queue/GitFlowQueue.py` with `--repository <configured-controller> upgrade-runner --operator --expected-configuration <reviewed-identity>`. The existing API journals both configurations and copies the complete immutable family into the same publisher root. Preserve the original game candidate/index, model, clocks, scopes and checks. This tool-only action neither installs a Unity package nor clears a failed game check. Editor clients and other publishers need the matching supported package before operating the new timing cohort; consumer package changes retain their separate native UPM and game-queue workflow.
 
@@ -337,7 +337,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.13",
+  "packageVersion": "0.20.14",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

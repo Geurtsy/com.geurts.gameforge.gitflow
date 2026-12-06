@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.14 — 6 December 2026
+
+- Recheck a contended lease at the end of its observed window when that falls before the next normal publisher poll.
+
 ## 0.20.13 — 6 December 2026
 
 - Group literal Git reads for shared Unity asset and folder metadata in scoped previews and saved-change capture.

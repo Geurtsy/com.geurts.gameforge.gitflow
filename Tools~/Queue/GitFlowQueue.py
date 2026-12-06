@@ -11,6 +11,7 @@ import datetime
 import hashlib
 from itertools import islice
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -1773,6 +1774,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
         while not (control / 'stop.json').exists():
             wake_before_poll = submission_wake(control) if recovery is None else None
             wake_while_idle = False
+            observation_remaining = None
             try:
                 if recovery:
                     config = configuration(root)
@@ -1816,7 +1818,8 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             except leases.ClaimUnconfirmed as error:
                 update_state(root, state='waiting_for_owner', detail=str(error) +
                              ' Reobserve the remote with a fresh owner and honor any recorded lease window.')
-            except leases.Contended:
+            except leases.Contended as error:
+                observation_remaining = error.observation_remaining
                 update_state(root, state='waiting_for_owner', detail='Another owner holds the renewable lease; observing with bounded backoff.')
             except LocalUnityProfileUnavailable as error:
                 update_state(root, state='waiting_for_local_unity_packages', request=error.request, detail=str(error))
@@ -1837,7 +1840,10 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                 else:
                     update_state(root, state='blocked', diagnostic=failure_diagnostic(error, 'processor'), detail=type(error).__name__ + ': ' + str(error))
                     return
-            for _ in range(leases.RECOVERY_BACKOFF if recovery else 60):
+            poll_seconds = leases.RECOVERY_BACKOFF if recovery else 60
+            if observation_remaining is not None:
+                poll_seconds = min(poll_seconds, math.ceil(observation_remaining))
+            for _ in range(poll_seconds):
                 if (control / 'stop.json').exists():
                     break
                 if wake_while_idle:
