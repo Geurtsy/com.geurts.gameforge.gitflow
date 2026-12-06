@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.6 — 6 December 2026
+
+- Give automatic repair the exact diagnostic lines from failed independent compiler qualification. Keep compiler response files and binaries in private evidence and retain the zero-warning gate.
+
 ## 0.20.5 — 6 December 2026
 
 - Preserve native version failure output and restore declared original tracked files before source repair. Retry versioning and every required gate after an approved correction.
