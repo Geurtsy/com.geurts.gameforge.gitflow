@@ -2149,13 +2149,19 @@ class ReferenceReadAcceptance(unittest.TestCase):
         self.writer = self.root / 'Writer'
         self.reader = self.root / 'Reader'
         self.addCleanup(self.temporary.cleanup)
-        # Some Windows sandboxes inherit Administrator-owned directories. Trust
-        # only these three disposable paths, through this test's environment.
-        environment = {'GIT_CONFIG_COUNT': '3'}
+        # Scope trust to these fixtures and the Git commands that access them.
+        # Mutating os.environ on Windows can leave native child settings behind.
+        fixture_environment = {'GIT_CONFIG_COUNT': '3'}
         for index, path in enumerate((self.writer, self.reader, self.remote)):
-            environment['GIT_CONFIG_KEY_' + str(index)] = 'safe.directory'
-            environment['GIT_CONFIG_VALUE_' + str(index)] = path.as_posix()
-        settings = mock.patch.dict(os.environ, environment)
+            fixture_environment['GIT_CONFIG_KEY_' + str(index)] = 'safe.directory'
+            fixture_environment['GIT_CONFIG_VALUE_' + str(index)] = path.as_posix()
+        run = queue.run
+
+        def fixture_git(arguments, root, *args, environment=None, **options):
+            return run(arguments, root, *args,
+                       environment={**(environment or {}), **fixture_environment}, **options)
+
+        settings = mock.patch.object(queue, 'run', new=fixture_git)
         settings.start()
         self.addCleanup(settings.stop)
         queue.git(self.root, 'init', '--bare', str(self.remote))
