@@ -270,6 +270,34 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertNotEqual(restored.read_bytes(), original)
 
+    @unittest.skipUnless(os.name == 'nt', 'Requires Windows file sharing')
+    def test_local_sync_retries_a_locked_incoming_file_without_partial_checkout(self):
+        from GitFlowCheckoutSync import snapshot, sync
+
+        self.source()
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        (local / 'draft.txt').write_bytes(b'unrelated local draft\n')
+        before = snapshot(queue, local)
+        config = queue.configuration(self.repository)
+        accepted = queue.process_once(self.repository)
+        control = queue.common(self.repository) / 'gameforge_queue'
+
+        with (local / 'feature.txt').open('rb') as held:
+            original = held.read()
+            blocked = sync(queue, self.repository, config, local, accepted)
+            self.assertEqual(blocked['state'], 'blocked', blocked)
+            self.assertIn('Windows delete sharing: feature.txt', blocked['detail'])
+            self.assertFalse((control / 'checkout_sync_pending.json').exists())
+            self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), self.base)
+            self.assertEqual(snapshot(queue, local), before)
+            self.assertEqual((local / 'feature.txt').read_bytes(), original)
+
+        result = sync(queue, self.repository, config, local, accepted)
+        self.assertEqual(result['state'], 'synchronized', result)
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), accepted['main_commit'])
+        self.assertEqual(snapshot(queue, local), before)
+
     def test_local_sync_retains_failed_preservation_until_exact_review(self):
         from GitFlowCheckoutSync import sync
 
