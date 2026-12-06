@@ -1,0 +1,51 @@
+{
+  "candidate_sha": "f2d4a37be7620dd6f54fbaedef68002137b77e31",
+  "measurement": {
+    "asset_changes": 49,
+    "candidate_capture_sha256": "f2ab09e5317abb78273cf30e2d175574d9b6627f260b4eead0ce4e477759d7c1",
+    "candidate_source": "18bb916f1d0f2c2f3f1499a3df370c8d86d5f914",
+    "checked_utc": "2026-12-06T05:41:53.817340+00:00",
+    "exact_inventory": true,
+    "head_and_index_preserved": true,
+    "ignored_meta_refused": true,
+    "paths": 112,
+    "released_source": "e999044c8f353b552f10a3063f20ce182a9dfd2c",
+    "results": {
+      "candidate": {
+        "median_ms": 347.176,
+        "samples": [
+          {
+            "git": 3,
+            "ms": 337.378
+          },
+          {
+            "git": 3,
+            "ms": 347.176
+          },
+          {
+            "git": 3,
+            "ms": 391.643
+          }
+        ]
+      },
+      "released": {
+        "median_ms": 45500.992,
+        "samples": [
+          {
+            "git": 494,
+            "ms": 43385.209
+          },
+          {
+            "git": 494,
+            "ms": 45500.992
+          },
+          {
+            "git": 494,
+            "ms": 49580.757
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Three alternating pairs of read-only scoped inventory samples over 49 changed assets in a disposable Windows Git repository. Includes Git invocation, path enumeration and metadata visibility checks. Excludes source commit, push and Unity processing. Verified the measured Python syntax tree against the final source after adding its required header."
+}
