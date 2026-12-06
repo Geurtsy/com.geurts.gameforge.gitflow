@@ -26,7 +26,7 @@ With automatic repair enabled, the controller can commit missing folder sidecars
 
 The controller records exact HEAD/index, subtree membership, configured Editor and absent-before paths in an invocation-bound plan. The paired native adapter records newly created sidecars only after its Unity child stops, even when compilation fails or times out. It retains exact native bytes/GUIDs and never generates GUIDs. The controller checks that plan/proof, raw bytes, ordinary paths, unique noncolliding GUIDs, tracked changes and complete untracked membership still match before staging only those sidecars. Unknown files, malformed/stale proofs, changed source/index, links and collisions remain actionable; they do not trigger paid repair for provenance problems. Unsupported native wrappers without this proof remain blocked.
 
-Metadata recovery is not compiler success. Native version failures retain their diagnostics and proceed to ordinary source repair against a clean candidate. A gate-time metadata commit invalidates the old candidate result and reruns every required gate on the new commit, without another version or a model call. Original request/source/history and the original repair clock remain intact. Native proofs and recovery counts are retained for inspection. The unchanged full zero-warning/zero-error checks remain required for code and assets.
+Metadata recovery is not compiler success. On native version failure, the publisher retains diagnostics and archives changed bytes from declared existing version outputs. It restores only those exact original tracked files before source repair. Safe restoration requires unchanged HEAD and index. An approved correction can then rerun native versioning and the same required gates. A gate-time metadata commit invalidates the old candidate result and reruns every required gate on the new commit, without another version or a model call. Original request/source/history and the original repair clock remain intact. Native proofs and recovery counts are retained for inspection. The unchanged full zero-warning/zero-error checks remain required for code and assets.
 
 Install the complete published runner/native family, then use the stopped-owner runner-adoption procedure. Older controllers invoking the newer native adapter without the plan environment keep their prior behavior; a new controller requires matching native provenance and never invents a fallback report. No managed documentation content update or unrelated project update is implied.
 
@@ -308,7 +308,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.4",
+  "packageVersion": "0.20.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

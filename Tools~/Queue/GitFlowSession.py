@@ -1,9 +1,11 @@
+# IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md
+# and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 """Parent-owned restoration of explicitly declared native session outputs.
 
 Only trusted operator policy declares these exact tracked paths. The parent
 survives cancellation of the native child job; unknown files remain untouched.
 """
-from pathlib import Path
+import os
 import re
 
 
@@ -21,8 +23,8 @@ class Snapshot:
     def __init__(self, q, root, folder, names):
         validate(q, names)
         self.q, self.root, self.folder = q, root, folder
-        self.head = q.git(root, 'rev-parse', 'HEAD')
-        self.index = Path(q.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
+        index, self.head = q.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'index', 'HEAD').splitlines()
+        self.index = q.plain(index)
         self.index_before = self.index.read_bytes()
         self.files = {}
         records = {}
@@ -58,7 +60,8 @@ class Snapshot:
                 raise q.QueueError('Native session original changed during capture: ' + name)
         q.durable(folder / 'session-originals.json', dict(head=self.head, index=q.digest(self.index_before), files=records))
 
-    def restore(self):
+    def restore(self, *, retain_failed_outputs=False):
+        """Restore verified originals and optionally archive the changed native bytes first."""
         q = self.q
         if q.git(self.root, 'rev-parse', 'HEAD') != self.head or self.index.read_bytes() != self.index_before:
             raise q.QueueError('Native gate changed HEAD/index; session originals retained without restoration.')
@@ -67,11 +70,29 @@ class Snapshot:
         for name in self.files:
             if not q.plain(self.root / name).is_file():
                 raise q.QueueError('Native session output was deleted; preserve all remaining work: ' + name)
-        restored = []
+        changed = {}
         for name, data in self.files.items():
-            path = q.plain(self.root / name)
-            if path.read_bytes() != data:
-                path.write_bytes(data)
-                restored.append(name)
-        q.durable(self.folder / 'session-restoration.json', dict(head=self.head, restored=restored,
-                  index_unchanged=self.index.read_bytes() == self.index_before, owner='parent controller'))
+            observed = q.plain(self.root / name).read_bytes()
+            if observed != data:
+                changed[name] = observed
+        failed_outputs = {}
+        if retain_failed_outputs:
+            for number, (name, data) in enumerate(changed.items()):
+                artifact = 'session-failed-' + str(number) + '.bin'
+                with (self.folder / artifact).open('xb') as output:
+                    output.write(data)
+                    output.flush()
+                    os.fsync(output.fileno())
+                failed_outputs[name] = dict(artifact=artifact, sha256=q.digest(data))
+            q.durable(self.folder / 'session-failed-outputs.json', dict(head=self.head, files=failed_outputs))
+            if q.git(self.root, 'rev-parse', 'HEAD') != self.head or self.index.read_bytes() != self.index_before:
+                raise q.QueueError('Native version recovery observed changed HEAD/index; failed outputs were retained.')
+        if any(q.plain(self.root / name).read_bytes() != observed for name, observed in changed.items()):
+            raise q.QueueError('Native session output changed during recovery; retained originals require review.')
+        for name in changed:
+            q.plain(self.root / name).write_bytes(self.files[name])
+        receipt = dict(head=self.head, restored=list(changed),
+                       index_unchanged=self.index.read_bytes() == self.index_before, owner='parent controller')
+        if retain_failed_outputs:
+            receipt['failed_outputs'] = failed_outputs
+        q.durable(self.folder / 'session-restoration.json', receipt)

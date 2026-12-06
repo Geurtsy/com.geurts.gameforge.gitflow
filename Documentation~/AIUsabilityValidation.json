@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.4",
+  "packageVersion": "0.20.5",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T00:28:01.500728+00:00",
-  "documentationAuthorityCommit": "e41c184f8b318096e6ec5d8a9e3ee07113c49d17",
+  "recordedUtc": "2026-12-06T01:05:39.319318+00:00",
+  "documentationAuthorityCommit": "ee1f50d6cd8dd316192b22855e0641f69bc56ac8",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
+  "testedSourceCommit": "f1619a208a5ca020e1731f439f29781d9af3714d",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.4",
+      "version": "0.20.5",
       "source": "git",
-      "commit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a4f3829b2657ee5fb03b6af6bf43dfbddad53431"
+      "commit": "f1619a208a5ca020e1731f439f29781d9af3714d",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f1619a208a5ca020e1731f439f29781d9af3714d"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.4/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.5/Native.xml",
   "queueAcceptance": {
     "passed": 6,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.4/QueueAcceptance.log",
-    "testedSourceCommit": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
-    "scope": "Verified real-Git stale-stat recovery after restoring exact tracked bytes, preservation of unrelated local changes, refusal of overlaps and unreceipted main, checkout rebinding and interrupted-journal recovery."
+    "report": "Documentation~/Evidence/0.20.5/QueueAcceptance.log",
+    "testedSourceCommit": "f1619a208a5ca020e1731f439f29781d9af3714d",
+    "scope": "Verified native-version failure restoration, archived exact failed bytes, reviewed source repair and restamping, legitimate native sidecars, filtered session originals and fail-closed handling of divergent state, capture races and child timeout."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.4/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.5/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.4/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.5/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.4/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.5/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.3.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.4.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "checkoutStatRefresh": {
-    "tested_source": "a4f3829b2657ee5fb03b6af6bf43dfbddad53431",
-    "report": "Documentation~/Evidence/0.20.4/QueueAcceptance.log",
-    "scope": "Git stat refresh occurs in the existing fast-forward status call. Real content overlaps and existing preservation checks remain enforced."
+  "nativeVersionFailureRestoration": {
+    "tested_source": "f1619a208a5ca020e1731f439f29781d9af3714d",
+    "report": "Documentation~/Evidence/0.20.5/QueueAcceptance.log",
+    "scope": "Restores explicitly declared existing tracked output bytes for failed native versioning under exact HEAD and index, keeps raw failure evidence, and proves reviewed repair and a later successful version stamp."
   }
 }
