@@ -672,12 +672,10 @@ def publisher_base(root, remote, version_file):
 
 def configure(root, remote, workspace_root, policy, *, push_guard_required=False):
     """Operator setup reserves a single new root; an existing reservation is never overwritten."""
-    root, workspace_root = plain(root), plain(workspace_root)
+    from GitFlowPublisher import validate_workspace
+    root = plain(root)
     validate_policy(policy)
-    if len(str(workspace_root)) + 220 > 259:
-        raise QueueError('Choose a shorter processor root; 220 characters are reserved for Unity descendants.')
-    if workspace_root.exists():
-        raise QueueError('Choose a new empty processor root; existing content will not be adopted or overwritten.')
+    workspace_root = validate_workspace(sys.modules[__name__], root, workspace_root)
     control = common(root) / 'gameforge_queue'
     with exclusive(control / 'configuration.lock'):
         if (control / 'configuration.json').exists():

@@ -1,0 +1,6 @@
+test_fresh_unity_publisher_requires_the_committed_version_seed (TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 15.925s
+
+OK

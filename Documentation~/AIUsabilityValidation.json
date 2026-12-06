@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.18",
+  "packageVersion": "0.20.19",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T13:14:30.797765+00:00",
-  "documentationAuthorityCommit": "4ef05fedbd191a1c7aebdb511788b343c7dfd482",
+  "recordedUtc": "2026-12-06T14:39:08.597545+00:00",
+  "documentationAuthorityCommit": "ba516a84a1b0a8dae48ad70abea0d631e585fdbc",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "fe7ac1f75007b153690267ff6a2e6204739255c1",
+  "testedSourceCommit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.18",
+      "version": "0.20.19",
       "source": "git",
-      "commit": "fe7ac1f75007b153690267ff6a2e6204739255c1",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#fe7ac1f75007b153690267ff6a2e6204739255c1"
+      "commit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6f669c055467565f1af3af6f5251c999ebe5f36e"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.18/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.19/Native.xml",
   "queueAcceptance": {
-    "passed": 4,
+    "passed": 1,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.18/QueueAcceptance.log",
-    "testedSourceCommit": "fe7ac1f75007b153690267ff6a2e6204739255c1",
-    "scope": "Verified successor lease ancestry and exact request readback, acknowledged and lost-reply checkout sync, and same-version recovery after transaction rejection."
+    "report": "Documentation~/Evidence/0.20.19/QueueAcceptance.log",
+    "testedSourceCommit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
+    "scope": "Checked the initial main version seed, specific diagnostics and safe suggestions for unusable workspace paths, mandatory compilation and confirmed guard before first service start."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.18/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.19/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.18/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.19/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.18/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.19/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.17.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.18.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

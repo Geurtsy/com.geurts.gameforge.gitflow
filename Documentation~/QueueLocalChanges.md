@@ -33,7 +33,7 @@ FIRST-TIME SETUP
 For a new Forge project, complete the normal BigBang and God setup, then install and enable GitFlow via God. In Queue host and local Codex, choose installed Python, the project's Git repository and its existing remote. Choose a first-party Capture Scope and save preferences. Ordinary queue use requires no model.
 Use Create initial project version record in the active project's GitFlow window. Commit that file with the reviewed initial project source and publish the initial main using the repository's setup procedure. The processor preflight verifies that exact remote version record before offering new publisher setup. It does not create another Git repository, overwrite a version, or change hosting protections.
 
-Your queue operator configures the background program once using Operator - Configure and start publisher. It needs a short new workspace location and the installed Unity Editor. Model discovery is only needed for model features. The queue does not migrate an existing older queue automatically. A start request needs a subsequent status check before it is considered ready.
+Your queue operator configures the background program once using Operator - Configure and start publisher. Use a new processor workspace path of at most 39 characters and the installed Unity Editor. If setup rejects that path, review the suggested available root in the diagnostic or choose another unused path. Model discovery is only needed for model features. The queue does not migrate an existing older queue automatically. A start request needs a subsequent status check before it is considered ready.
 
 QUICK START AND QUEUE PANEL
 In Operator - Configure and start publisher, click Auto-fill fields and start processor. Review the detected workspace, Unity executable and checks, then confirm. Every new publisher requires zero-warning compilation. If the project calls for Edit Mode tests, enter the relevant filter before starting setup. A supplied filter becomes a required gate. Existing publishers retain their policy. The initial queue version record must already be committed on main.
@@ -67,7 +67,7 @@ An ordinary Git push does not add work to the queue automatically. Direct pushes
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.18",
+  "packageVersion": "0.20.19",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
