@@ -1342,14 +1342,20 @@ def process_priority(root, control_commit, expected_configuration, expected_requ
 
 
 def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None, integrated=None,
-                 observe_idle_main=False, recover_interrupted=False):
+                 observe_idle_main=False, recover_interrupted=False, service_common=None):
     """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
-    common_dir = common(root)
+    common_dir = common(root) if service_common is None else service_common
     control = common_dir / 'gameforge_queue'
     with exclusive(control / 'processor.lock'):
+        hooks_path = None
+        if service_common is not None:
+            locations = git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--git-path', 'hooks').splitlines()
+            if len(locations) != 2 or plain(locations[0]) != common_dir:
+                raise QueueError('The controller Git directory changed while the service was running.')
+            hooks_path = locations[1]
         config = configuration(root, common_dir=common_dir)
-        require_push_guard(sys.modules[__name__], root, config, common_dir=common_dir)
+        require_push_guard(sys.modules[__name__], root, config, common_dir=common_dir, hooks_path=hooks_path)
         remote = config['remote']
         advertised = None
         idle_main = None
@@ -1729,7 +1735,8 @@ def refresh_consumer(root, config, path, recent=None, *, idle_main=None):
 def serve(root, expected_configuration=None, consumer_checkout=None):
     """One background owner; narrowly proven heartbeat interruptions retain a continuation."""
     configuration(root)
-    control = common(root) / 'gameforge_queue'
+    common_dir = common(root)
+    control = common_dir / 'gameforge_queue'
     with exclusive(control / 'service.lock'):
         config = configuration(root)
         if expected_configuration is not None and digest(config) != expected_configuration:
@@ -1770,10 +1777,10 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     if file_digest(index) != recovery['index'] or git(workspace, 'rev-parse', 'HEAD') != recovery['candidate']:
                         raise QueueError('Candidate/index changed during ownership recovery; originals retained.')
                     result = process_once(root, recovery['control'], recovery['candidate'], integrated=integrated,
-                                          recover_interrupted=recover_interrupted)
+                                          recover_interrupted=recover_interrupted, service_common=common_dir)
                 else:
                     result = process_once(root, integrated=integrated, observe_idle_main=consumer_checkout is not None,
-                                          recover_interrupted=recover_interrupted)
+                                          recover_interrupted=recover_interrupted, service_common=common_dir)
                 if result['state'] not in {'integrated', 'idle'}:
                     return
                 if result['state'] == 'integrated':

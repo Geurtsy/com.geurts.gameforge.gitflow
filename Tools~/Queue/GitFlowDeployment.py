@@ -18,7 +18,8 @@ def deploy(q, workspace):
     files = {path.name: q.plain(path).read_bytes() for path in source.parent.glob('GitFlow*.py')}
     if not REQUIRED <= files.keys():
         raise q.QueueError('The installed publisher is incomplete; repair/native modules must exist before adoption.')
-    identity = q.digest({name: q.digest(raw) for name, raw in files.items()})
+    hashes = {name: q.digest(raw) for name, raw in files.items()}
+    identity = q.digest(hashes)
     destination = q.plain(Path(workspace) / 'Runner' / uuid.uuid4().hex)
     for name in files:
         q.plain(destination / name)
@@ -27,17 +28,16 @@ def deploy(q, workspace):
         with q.plain(destination / name).open('xb') as output:
             output.write(raw)
     q.durable(destination / 'deployment.json', dict(schema=1, source_runner=str(source),
-        runner_hash=identity, files={name: q.digest(raw) for name, raw in files.items()}))
+        runner_hash=identity, files=hashes))
     return dict(runner=str(destination / 'GitFlowQueue.py'), runner_source=str(source), runner_hash=identity)
 
 
 def current(q, config):
     """Accept legacy exact-path owners or a complete bound deployment, without acquiring/upgrading anything."""
     actual = str(Path(q.__file__).resolve())
-    if config.get('runner_hash') != q.runner_hash():
-        return False
+    expected = config.get('runner_hash')
     if not config.get('runner_source'):
-        return config.get('runner') == actual
+        return config.get('runner') == actual and expected == q.runner_hash()
     runner = q.plain(config['runner'])
     workspace = q.plain(config['workspace_root'])
     if (runner.name != 'GitFlowQueue.py' or runner.parent.parent != workspace / 'Runner'
@@ -47,14 +47,17 @@ def current(q, config):
     manifest = q.read_json(runner.parent / 'deployment.json')
     files = manifest.get('files')
     if (manifest.get('schema') != 1 or manifest.get('source_runner') != config['runner_source']
-            or manifest.get('runner_hash') != config['runner_hash'] or not isinstance(files, dict)
+            or manifest.get('runner_hash') != expected or not isinstance(files, dict)
             or not REQUIRED <= files.keys()):
         return False
     paths = {path.name: q.plain(path) for path in runner.parent.glob('GitFlow*.py')}
     if set(paths) != set(files):
         return False
     observed = {name: q.digest(path.read_bytes()) for name, path in paths.items()}
-    return observed == files and q.digest(observed) == config['runner_hash']
+    if observed != files or q.digest(observed) != expected:
+        return False
+    # When the installed copy is already executing, its verified bytes cover both identities.
+    return actual == config['runner'] or q.runner_hash() == expected
 
 
 def bind_native(policy, old_folders, new_folder):

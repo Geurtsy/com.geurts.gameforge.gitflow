@@ -34,7 +34,13 @@ jobs:
       - name: Validate first-time Unity publisher setup and main protection
         working-directory: Tools~/Queue
         shell: pwsh
-        run: python -m unittest -v TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication TestGitFlowQueue.QueueAcceptance.test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard TestGitFlowQueue.QueueAcceptance.test_changed_controller_directory_fences_the_gate_passed_candidate
+        run: >-
+          python -m unittest -v
+          TestGitFlowQueue.QueueAcceptance.test_fresh_unity_publisher_requires_the_committed_version_seed
+          TestGitFlowQueue.QueueAcceptance.test_portable_push_guard_rejects_direct_main_and_keeps_existing_hook_for_queue_publication
+          TestGitFlowQueue.QueueAcceptance.test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard
+          TestGitFlowQueue.QueueAcceptance.test_changed_controller_directory_fences_the_gate_passed_candidate
+          TestGitFlowQueue.QueueAcceptance.test_deployed_configuration_validates_one_copy_and_refuses_tampering
       - name: Validate local checkout synchronization and portable evidence
         working-directory: Tools~/Queue
         shell: pwsh

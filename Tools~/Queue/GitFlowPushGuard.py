@@ -152,8 +152,10 @@ def replace_file(path, content, mode):
     os.replace(temp, path)
 
 
-def hook_locations(q, root, common):
-    hooks = q.plain(q.git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
+def hook_locations(q, root, common, *, hooks_path=None):
+    if hooks_path is None:
+        hooks_path = q.git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks")
+    hooks = q.plain(hooks_path)
     if not hooks.is_relative_to(common) or hooks == common:
         raise q.QueueError("Select a repository-owned hooks directory for the push guard: " + str(hooks))
     return hooks, q.plain(hooks / "pre-push"), q.plain(hooks / "pre-push.gitflow-previous"), q.plain(hooks / "gitflow-pre-push.py")
@@ -194,7 +196,7 @@ def check_installed(q, hook, prior, helper, plan):
         raise protection_error(q, "The installed push guard differs from its journal or its Python is missing.")
 
 
-def require_installed(q, root, configuration, *, common_dir=None):
+def require_installed(q, root, configuration, *, common_dir=None, hooks_path=None):
     """Check the effective local guard without installing or changing files."""
     if not configuration.get("push_guard_required"):
         return
@@ -203,7 +205,7 @@ def require_installed(q, root, configuration, *, common_dir=None):
     if not record.is_file():
         raise protection_error(q, "This publisher requires local main protection.", finish_install=True)
     plan = q.read_json(record)
-    hooks, hook, prior, helper = hook_locations(q, root, common)
+    hooks, hook, prior, helper = hook_locations(q, root, common, hooks_path=hooks_path)
     planned_wrapper(q, hooks, plan)
     if plan["state"] != "installed":
         raise protection_error(q, "The local push guard installation is incomplete.", finish_install=True)
