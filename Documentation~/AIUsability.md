@@ -217,6 +217,8 @@ GitFlow checks the target at service startup, after successful publication and w
 
 If release of the lease fails after an integrated receipt is verified, the publisher attempts the same guarded local fast-forward for that delivery. It records the request and candidate in the stopped publisher diagnostic and stops shared writes for ownership reconciliation.
 
+On Windows, GitFlow checks whether any incoming path is open without delete sharing before writing the preservation journal or fast-forwarding. It records the blocking path and retries through the normal idle loop. The preservation journal still protects the checkout if a conflicting handle appears after the check.
+
 To try one guarded fast-forward without starting a publisher, use `sync-checkout --operator --expected-configuration <identity> --worktree <absolute-project-root>`. Run it with the configured controller as `--repository`. Read `gameforge_queue/checkout_sync.json` in the common Git directory for the local outcome. The shared integration receipt and its gates stay governed by the normal publisher workflow.
 
 Before the fast-forward, GitFlow records the expected local worktree and index in `gameforge_queue/checkout_sync_pending.json`. On restart or after an interruption, it rechecks the exact main commit and preservation snapshot. A match completes verification. If an edit changed or restoration cannot be proven, the pending record stays active and holds further local fast-forwards while the shared publisher remains available.
@@ -337,7 +339,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.14",
+  "packageVersion": "0.20.15",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

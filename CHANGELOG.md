@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.15 — 6 December 2026
+
+- Defer local main synchronization when Windows already holds an incoming file open without delete sharing. Retry from the idle publisher after the handle closes.
+
 ## 0.20.14 — 6 December 2026
 
 - Recheck a contended lease at the end of its observed window when that falls before the next normal publisher poll.

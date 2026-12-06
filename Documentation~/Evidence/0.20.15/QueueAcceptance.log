@@ -1,0 +1,9 @@
+test_local_sync_retries_a_locked_incoming_file_without_partial_checkout (TestGitFlowQueue.QueueAcceptance.test_local_sync_retries_a_locked_incoming_file_without_partial_checkout) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+test_local_sync_retains_failed_preservation_until_exact_review (TestGitFlowQueue.QueueAcceptance.test_local_sync_retains_failed_preservation_until_exact_review) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 207.403s
+
+OK

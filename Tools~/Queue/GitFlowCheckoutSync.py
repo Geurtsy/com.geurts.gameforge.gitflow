@@ -114,13 +114,49 @@ def overlap(local, incoming):
     return sorted((local & incoming) | (local & incoming_parents) | (incoming & local_parents))
 
 
+def require_windows_checkout_sharing(queue, target, incoming):
+    """Detect existing handles that prevent Git from replacing incoming paths."""
+    if os.name != 'nt':
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    open_path, close = kernel.CreateFileW, kernel.CloseHandle
+    open_path.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                          wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    open_path.restype = wintypes.HANDLE
+    close.argtypes = (wintypes.HANDLE,)
+    close.restype = wintypes.BOOL
+    invalid_handle = wintypes.HANDLE(-1).value
+    delete_access = 0x00010000
+    share_read_write_delete = 0x00000007
+    open_existing = 3
+    open_reparse_point_or_directory = 0x00200000 | 0x02000000
+    missing_path = {2, 3, 267}  # File missing, path missing, or a parent is a file.
+    sharing_violation = 32
+    for name in incoming:
+        handle = open_path(str(target / name), delete_access, share_read_write_delete, None,
+                           open_existing, open_reparse_point_or_directory, None)
+        if handle != invalid_handle:
+            if not close(handle):
+                raise ctypes.WinError(ctypes.get_last_error())
+            continue
+        error = ctypes.get_last_error()
+        if error == sharing_violation:
+            raise queue.QueueError('An incoming file is open without Windows delete sharing: ' + name)
+        if error not in missing_path:
+            raise queue.QueueError(f'Could not check Windows file sharing for {name}: {ctypes.WinError(error)}')
+
+
 def fast_forward(queue, target, before, accepted, expected_common, journal, request):
     if not queue.ancestor(target, before, accepted):
         raise queue.QueueError('Local main diverged from the accepted delivery. Preserve its commits for review.')
-    incoming = queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0')
+    incoming = [name for name in queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0') if name]
     initial = snapshot(queue, target, refresh_index=True)
-    if conflict := overlap(initial[1], filter(None, incoming)):
+    if conflict := overlap(initial[1], incoming):
         raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
+    require_windows_checkout_sharing(queue, target, incoming)
     status, working, index = initial
     queue.durable(journal, dict(schema=queue.SCHEMA, checkout=str(target), before=before, main=accepted,
                                 request=request, snapshot=queue.digest(initial), status_digest=queue.digest(status),
