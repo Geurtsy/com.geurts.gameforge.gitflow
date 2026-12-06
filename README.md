@@ -9,6 +9,7 @@ One shared Git store and one reusable publisher workspace avoid per-request Unit
 Forge package and documentation updates remain manual. Opening, refreshing and queue activity never install or update Forge. Dreadvault migration and the live game queue are outside this package change.
 
 - [Human guide, rendered inside Unity](Documentation~/QueueLocalChanges.md)
+- [Start GitFlow in a new Unity project](Documentation~/AIUsability.md#agent-setup-for-a-new-unity-project)
 - [Supported AI and automation usage](Documentation~/AIUsability.md)
 - [Keep a separate local main worktree current](Documentation~/AIUsability.md#keep-a-separate-local-main-worktree-current)
 - [Actual validation and remaining blockers](Documentation~/Validation.md)
@@ -19,7 +20,7 @@ Install from the authoritative released catalogue. During project setup, agents 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.6",
+  "packageVersion": "0.20.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
