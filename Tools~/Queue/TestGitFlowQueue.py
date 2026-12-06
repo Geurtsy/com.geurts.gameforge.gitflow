@@ -507,7 +507,7 @@ class QueueAcceptance(unittest.TestCase):
         queue.resume_service(self.repository, queue.digest(config))
         advertisements.clear()
         synchronized = run_service(True)
-        self.assertEqual(advertisements, [combined, ('refs/heads/main',), (queue.PREFIX + '*',)])
+        self.assertEqual(advertisements, [combined, combined])
         self.assertEqual(synchronized['state'], 'synchronized')
         self.assertEqual(synchronized['request'], request['id'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), synchronized['main'])
@@ -560,7 +560,7 @@ class QueueAcceptance(unittest.TestCase):
 
         with mock.patch.object(queue, 'git', side_effect=record_refs):
             synced = sync(queue, self.repository, configuration, local, first)
-        self.assertEqual(observations, [('refs/heads/main', first_ref)])
+        self.assertEqual(observations, [(first_ref, 'refs/heads/main')])
         self.assertEqual(synced['state'], 'synchronized')
         self.assertEqual(synced['request'], first['id'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), first['main_commit'])
@@ -571,12 +571,18 @@ class QueueAcceptance(unittest.TestCase):
         observations.clear()
         with mock.patch.object(queue, 'git', side_effect=record_refs):
             synced = sync(queue, self.repository, configuration, local, first)
-        self.assertEqual(observations, [('refs/heads/main', first_ref), (queue.PREFIX + '*',)])
+        self.assertEqual(observations, [(first_ref, 'refs/heads/main'), (queue.PREFIX + '*', 'refs/heads/main')])
         self.assertEqual(synced['state'], 'synchronized')
         self.assertEqual(synced['request'], second['id'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), second['main_commit'])
 
     def test_recent_consumer_sync_fetches_missing_main_and_receipt_together(self):
+        self.consumer_sync_fetches_missing_objects(recent_delivery=True)
+
+    def test_idle_consumer_sync_fetches_missing_main_and_receipt_together(self):
+        self.consumer_sync_fetches_missing_objects(recent_delivery=False)
+
+    def consumer_sync_fetches_missing_objects(self, *, recent_delivery):
         from GitFlowCheckoutSync import sync
 
         receiver = self.root / 'Receiver'
@@ -595,8 +601,16 @@ class QueueAcceptance(unittest.TestCase):
                 queue.git(receiver, 'cat-file', '-e', identity)
         fetch_head = Path(queue.git(receiver, 'rev-parse', '--path-format=absolute', '--git-path', 'FETCH_HEAD'))
         fetch_head.write_bytes(b'preserve previous fetch observation\n')
+        (local / 'draft.txt').write_bytes(b'preserve uncommitted content\n')
         with mock.patch.object(queue, 'run', wraps=queue.run) as calls:
-            result = sync(queue, receiver, configuration, local, recent)
+            if recent_delivery:
+                result = sync(queue, receiver, configuration, local, recent)
+                patterns = [queue.PREFIX + recent['id'], 'refs/heads/main']
+            else:
+                result = sync(queue, receiver, configuration, local, idle_main=('origin', main))
+                patterns = [queue.PREFIX + '*', 'refs/heads/main']
+        self.assertEqual([call.args[0] for call in calls.call_args_list if call.args[0][:2] == ['git', 'ls-remote']],
+                         [['git', 'ls-remote', '--refs', 'origin', *patterns]])
         fetches = [call for call in calls.call_args_list if call.args[0][:2] == ['git', 'fetch']]
         self.assertEqual(len(fetches), 1)
         self.assertEqual(fetches[0].args[0], ['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--stdin', 'origin'])
@@ -605,6 +619,7 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(result['request'], recent['id'])
         self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), main)
         self.assertEqual(fetch_head.read_bytes(), b'preserve previous fetch observation\n')
+        self.assertEqual((local / 'draft.txt').read_bytes(), b'preserve uncommitted content\n')
 
     def test_service_syncs_verified_delivery_after_lease_release_is_rejected(self):
         from GitFlowCheckoutSync import snapshot

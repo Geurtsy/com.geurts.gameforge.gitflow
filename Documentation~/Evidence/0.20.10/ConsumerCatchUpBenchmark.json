@@ -1,0 +1,42 @@
+{
+  "candidate_sha": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
+  "baseline": {
+    "source": "6c0bba70cd1d51a280a5c92943b904aadbd9dfa2",
+    "samples": 5,
+    "median_ms": 3273.189,
+    "advertisements": 2,
+    "fetch_count": 2,
+    "fetch_batches": [
+      [
+        "82177ee2f37cb7f8a1f9da7fba942e68344a9cf2"
+      ],
+      [
+        "fe2130dc965a80b1ace49d15586022c4a7038ebe"
+      ]
+    ],
+    "candidate": "82177ee2f37cb7f8a1f9da7fba942e68344a9cf2",
+    "receipt": "fe2130dc965a80b1ace49d15586022c4a7038ebe",
+    "exact_receipt": true,
+    "uncommitted_draft_preserved": true,
+    "fetch_head_preserved": true
+  },
+  "candidate": {
+    "source": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
+    "samples": 5,
+    "median_ms": 2425.173,
+    "advertisements": 1,
+    "fetch_count": 1,
+    "fetch_batches": [
+      [
+        "db4581ac30d819556a5915e42c3adff9c7420cd9",
+        "2517977ce807307fcddb01ffc873ed78a8eacebc"
+      ]
+    ],
+    "candidate": "db4581ac30d819556a5915e42c3adff9c7420cd9",
+    "receipt": "2517977ce807307fcddb01ffc873ed78a8eacebc",
+    "exact_receipt": true,
+    "uncommitted_draft_preserved": true,
+    "fetch_head_preserved": true
+  },
+  "scope": "Sequential Windows runs with disposable stale receiver clones and a local bare remote. Timings describe this fixture."
+}

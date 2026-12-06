@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.9",
+  "packageVersion": "0.20.10",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T03:30:14.033153+00:00",
-  "documentationAuthorityCommit": "646f5263bd92fe60cda0b21c5f92ef4c00d44fce",
+  "recordedUtc": "2026-12-06T03:59:22.965623+00:00",
+  "documentationAuthorityCommit": "f5d253df6b7ed5e224e723c8cea016804c316473",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
+  "testedSourceCommit": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.9",
+      "version": "0.20.10",
       "source": "git",
-      "commit": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#30d52e7c11d99a4d41f5c9c9935b807412e7d1c0"
+      "commit": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0def0b69c2488c670ce55d64a9ea7c175fc969ec"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.9/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.10/Native.xml",
   "queueAcceptance": {
     "passed": 8,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.9/QueueAcceptance.log",
-    "testedSourceCommit": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
-    "scope": "Verified installed and source runner identity, effective push guard, controller drift fencing, stop and resume, local submission wake, checkout synchronization, and interrupted ownership recovery."
+    "report": "Documentation~/Evidence/0.20.10/QueueAcceptance.log",
+    "testedSourceCommit": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
+    "scope": "Verified receipt and main batching, missing object fetch, independent catch-up, refusal without a receipt, and preservation of local changes while synchronizing."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.9/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.10/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.9/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.10/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.9/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.10/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.8.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.9.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "guardedIdlePolling": {
-    "tested_source": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
-    "report": "Documentation~/Evidence/0.20.9/IdlePollBenchmark.json",
-    "scope": "Counted fresh hashes and Git commands during installed and source verification and guarded idle polling. Remote observation and required guards remained active."
+  "consumerCatchUp": {
+    "tested_source": "0def0b69c2488c670ce55d64a9ea7c175fc969ec",
+    "report": "Documentation~/Evidence/0.20.10/ConsumerCatchUpBenchmark.json",
+    "scope": "One fresh ref advertisement and one exact-object fetch for main and its integrated receipt after an idle poll."
   }
 }

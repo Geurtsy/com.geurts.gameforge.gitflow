@@ -462,8 +462,9 @@ def request_refs(root, remote, request_ids=None, *, include_main=False):
         if len(fields) != 2:
             raise QueueError('Malformed or duplicate advertised queue reference.')
         identity, reference = fields
-        allowed_main = include_main and reference == main_ref and re.fullmatch(r'[0-9a-f]{40}', identity)
-        if (reference in references or not (reference.startswith(PREFIX) or allowed_main)
+        allowed_main = include_main and reference == main_ref
+        if (not re.fullmatch(r'[0-9a-f]{40}', identity) or reference in references
+                or not (reference.startswith(PREFIX) or allowed_main)
                 or request_ids is not None and reference not in patterns):
             raise QueueError('Malformed or duplicate advertised queue reference.')
         references.add(reference)
