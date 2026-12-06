@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.10 — 6 December 2026
+
+- Catch up a separate local main checkout with one fresh advertisement of main and the matching queue receipts, and fetch missing objects together.
+
 ## 0.20.9 — 6 December 2026
 
 - Verify the executing installed runner with one file pass, and resolve the controller Git directory and effective push hook location together during service polls.

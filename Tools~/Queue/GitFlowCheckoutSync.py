@@ -143,28 +143,34 @@ def sync(queue, root, config, target, recent=None, *, idle_main=None, acknowledg
                            idle_main, acknowledge=acknowledge)
 
 
-def observe_remote_main(queue, root, remote, recent):
-    """Read fresh main and optionally advertise the recent control ref for a combined object check."""
-    main_ref = 'refs/heads/main'
-    if not recent:
-        return queue.remote_ref(root, remote, main_ref), None
+def checkout_refs(queue, root, remote, request_ids=None):
+    """Bind the proposed main and receipt refs to one fresh remote advertisement."""
+    main = None
+    receipts = []
+    for identity, reference in queue.request_refs(root, remote, request_ids, include_main=True):
+        if reference == 'refs/heads/main':
+            main = identity
+        else:
+            receipts.append((identity, reference))
+    return main, receipts
 
-    identifier = recent['id']
-    if not isinstance(identifier, str) or not re.fullmatch(r'request_[0-9a-f]{40}', identifier):
-        raise queue.QueueError('Checkout synchronization requires an exact recent request identity.')
-    request_ref = queue.PREFIX + identifier
-    observed = {}
-    for row in queue.git(root, 'ls-remote', '--refs', remote, main_ref, request_ref).splitlines():
-        fields = row.split()
-        if len(fields) != 2:
-            raise queue.QueueError('Malformed advertised checkout synchronization ref.')
-        identity, reference = fields
-        if reference not in (main_ref, request_ref) or reference in observed or not re.fullmatch(r'[0-9a-f]{40}', identity):
-            raise queue.QueueError('Unexpected or duplicate advertised checkout synchronization ref.')
-        observed[reference] = identity
-    main = observed.get(main_ref)
-    advertised = [(observed[request_ref], request_ref)] if request_ref in observed else []
-    return main, advertised
+
+def observe_checkout(queue, root, remote, before, recent, idle_main):
+    if idle_main == (remote, before):
+        return before, []
+    if recent:
+        identifier = recent['id']
+        if not isinstance(identifier, str) or not re.fullmatch(r'request_[0-9a-f]{40}', identifier):
+            raise queue.QueueError('Checkout synchronization requires an exact recent request identity.')
+        main, receipts = checkout_refs(queue, root, remote, (identifier,))
+        if main in (None, before, recent.get('main_commit')):
+            return main, receipts
+    elif idle_main is None or idle_main[0] != remote:
+        # Startup and manual sync can establish equality without listing queue history.
+        main, receipts = checkout_refs(queue, root, remote, ())
+        if main in (None, before):
+            return main, receipts
+    return checkout_refs(queue, root, remote)
 
 
 def save_result(queue, record, previous, result):
@@ -234,27 +240,17 @@ def sync_locked(queue, root, config, target, recent, record, expected_common, id
         elif acknowledge is not None:
             return dict(result, detail='There is no pending local preservation journal to acknowledge.')
         remote = config['remote']
-        # The idle observation confirms an already-current checkout. An update uses fresh remote reads.
-        if idle_main == (remote, before):
-            main, advertised = before, None
-        else:
-            main, advertised = observe_remote_main(queue, root, remote, recent)
+        main, advertised = observe_checkout(queue, root, remote, before, recent, idle_main)
         result['main'] = main
         if not main:
             raise queue.QueueError('The configured remote did not advertise main.')
-        use_recent = bool(recent and before != main and recent.get('main_commit') == main)
-        if advertised is not None and not use_recent:
-            queue.commit_objects(root, remote, [main])
         if before == main:
             if (isinstance(previous, dict) and previous.get('checkout') == str(target)
                     and previous.get('main') == main and previous.get('state') == 'synchronized'):
                 return previous
             result['state'] = 'current'
         else:
-            if use_recent:
-                rows = queue.read_entries(root, remote, advertised, required_commits=(main,))
-            else:
-                rows = queue.entries(root, remote)
+            rows = queue.read_entries(root, remote, advertised, required_commits=(main,))
             matches = [(identity, value) for identity, _, value in rows
                        if value['state'] == 'integrated' and value.get('main_commit') == main]
             if len(matches) != 1:
