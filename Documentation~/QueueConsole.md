@@ -39,7 +39,7 @@ The lower legacy viewer and GitFlowBrick.Service retain their separate 45-second
 
 ## Bounds and truthful evidence
 
-Publisher queue reads advertise the request refs once, verify cached commit identities/types, fetch all absent exact commits in one transport check all control headers in one Git invocation, and read complete control blobs in batches of sixteen. Each payload header must match its preflight result. Publisher control records and portable gate evidence have no application-imposed size ceiling; the viewer display bounds below remain separate. Ref names and request identities still must agree; malformed or unavailable records remain blockers. Individual sensitive ref and lease observations query the remote freshly. Lease verification checks the exact advertised commit type and metadata locally when available and fetches it by identity when needed. This reuses immutable objects, never cached ref values, and leaves FETCH_HEAD, local refs, HEAD, index and working edits unchanged. It does not change a live configured runner: stopped-owner adoption remains explicit. Modern viewer reads already batch their page fetch into an isolated temporary store; this publisher improvement neither adopts nor accelerates an existing legacy processor automatically.
+Publisher queue reads advertise the request refs once, verify cached commit identities and types, and fetch all missing exact commits in one transport. Git checks all control headers in one invocation. The publisher then reads up to 128 control blobs or eight MiB of payload per group, with a larger individual artifact read in its own group. Each payload header must match its preflight result. Publisher control records and portable gate evidence have no application-imposed size ceiling; the viewer display bounds below remain separate. Ref names and request identities still must agree; malformed or unavailable records remain blockers. Individual sensitive ref and lease observations query the remote freshly. Lease verification checks the exact advertised commit type and metadata locally when available and fetches it by identity when needed. This reuses immutable objects, never cached ref values, and leaves FETCH_HEAD, local refs, HEAD, index and working edits unchanged. It does not change a live configured runner: stopped-owner adoption remains explicit. Modern viewer reads already batch their page fetch into an isolated temporary store; this publisher improvement neither adopts nor accelerates an existing legacy processor automatically.
 
 Modern inspect defaults to 16 requests; the direct CLI accepts --offset and --limit 1 through 64. Coverage reports advertised modern refs, returned records, failed records, records outside this page and a next offset. A nonzero omission, unsupported record or independent finding produces Partial. An interrupted remote read produces Unavailable, retaining independent setup findings. Empty readable results are not proof that an unsupported/failed queue is empty.
 
@@ -67,7 +67,7 @@ Focused disposable regressions cover a 140-request queue, page navigation, repea
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.10",
+  "packageVersion": "0.20.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

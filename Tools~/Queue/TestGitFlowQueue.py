@@ -2190,11 +2190,12 @@ class ReferenceReadAcceptance(unittest.TestCase):
         second = dict(message='two')
         first_commit = queue.object_commit(self.writer, self.base, first, 'First')
         second_commit = queue.object_commit(self.writer, first_commit, second, 'Second')
-        requests = [first_commit, second_commit] * 17
+        requests = [first_commit, second_commit] * 70
         with mock.patch.object(queue, 'run', wraps=queue.run) as commands:
-            self.assertEqual(queue.read_requests(self.writer, requests), [first, second] * 17)
+            self.assertEqual(queue.read_requests(self.writer, requests), [first, second] * 70)
         self.assertEqual([call.args[0][-1] for call in commands.call_args_list],
-                         ['--batch-check', '--batch', '--batch', '--batch'])
+                         ['--batch-check', '--batch', '--batch'])
+        self.assertEqual([len(call.kwargs['data'].splitlines()) for call in commands.call_args_list], [140, 128, 12])
         with mock.patch.object(queue, 'run', wraps=queue.run) as commands:
             with self.assertRaisesRegex(queue.QueueError, 'Missing or malformed control blob'):
                 queue.read_requests(self.writer, [*requests, '0' * 40])
@@ -2233,7 +2234,7 @@ class ReferenceReadAcceptance(unittest.TestCase):
         self.assertEqual(integrated, {})
 
     def test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs(self):
-        records = self.records(18)  # Cross a native blob-batch boundary.
+        records = self.records(18)
         (self.reader / 'tracked.txt').write_bytes(b'staged\r\n')
         queue.git(self.reader, 'add', 'tracked.txt')
         (self.reader / 'tracked.txt').write_bytes(b'working\r\n')
@@ -2246,7 +2247,7 @@ class ReferenceReadAcceptance(unittest.TestCase):
         commands = [call.args[0] for call in calls.call_args_list]
         self.assertEqual(sum(command[1] == 'fetch' for command in commands), 1)
         self.assertEqual(sum(command[1] == 'ls-remote' for command in commands), 1)
-        self.assertEqual(sum(command[1:] == ['cat-file', '--batch'] for command in commands), 2)
+        self.assertEqual(sum(command[1:] == ['cat-file', '--batch'] for command in commands), 1)
         self.assertEqual([row[2]['submitted_utc'] for row in values], sorted(value['submitted_utc'] for _, value in records))
         with mock.patch.object(queue, 'run', wraps=queue.run) as calls:
             self.assertEqual(queue.entries(self.reader, 'origin'), values)
