@@ -1,0 +1,10 @@
+test_failed_qualification_supplies_exact_warning_without_copying_private_inputs (TestGitFlowQueue.UnityQualificationWorkerSelection.test_failed_qualification_supplies_exact_warning_without_copying_private_inputs) ... ok
+test_worker_request_requires_supported_compatibility_and_available_cpus (TestGitFlowQueue.UnityQualificationWorkerSelection.test_worker_request_requires_supported_compatibility_and_available_cpus) ... ok
+test_failure_blocks_following_work_and_never_changes_main (TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main) ... ok
+test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache (TestGitFlowQueue.QueueAcceptance.test_mandatory_gate_delivers_with_an_unread_legacy_evidence_cache) ... ok
+test_native_diagnostics_require_actionable_messages_without_a_size_ceiling (TestGitFlowQueue.QueueAcceptance.test_native_diagnostics_require_actionable_messages_without_a_size_ceiling) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 116.836s
+
+OK
