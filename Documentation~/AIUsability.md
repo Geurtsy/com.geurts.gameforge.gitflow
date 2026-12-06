@@ -128,6 +128,8 @@ If commit succeeds but queue access fails, the local commit remains. An unchange
 
 After verifying a new remote request, GitFlow can prompt an idle publisher that shares the submission's local Git directory and configured remote. The publisher performs its normal remote poll, ownership checks and validation. Submissions from separate clones, unavailable local notifications and older clients use normal polling. Ownership recovery and remote access backoff keep their existing cadence.
 
+Each background poll resolves the common Git directory and effective hook directory together under the processor lock. GitFlow freshly verifies every installed runner module and the guard before observing remote refs. When the service runs from the installed copy, the same file hashes verify both the deployment and executing runner. Calls from a separate source checkout still verify both copies.
+
 For explicit snapshot-only use, `queue-local-changes --snapshot-only --scope Assets/MyGame` and `queue_local_changes(..., snapshot_only=True)` retain the previous detached checkpoint behavior, preserving live HEAD/index. The low-level `GitFlowCapture.capture` remains that explicit snapshot primitive. Normal `queue_local_changes` uses `commit_local` and advances the current branch.
 
 ## Publisher defaults and complete queue display
@@ -333,7 +335,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.8",
+  "packageVersion": "0.20.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

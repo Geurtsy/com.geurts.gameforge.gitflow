@@ -1,0 +1,13 @@
+test_deployed_configuration_validates_one_copy_and_refuses_tampering (TestGitFlowQueue.QueueAcceptance.test_deployed_configuration_validates_one_copy_and_refuses_tampering) ... ok
+test_incomplete_or_changed_deployment_is_refused_before_claim (TestGitFlowQueue.QueueAcceptance.test_incomplete_or_changed_deployment_is_refused_before_claim) ... ok
+test_deployed_service_keeps_pid_and_explicit_stop_resume_guards (TestGitFlowQueue.QueueAcceptance.test_deployed_service_keeps_pid_and_explicit_stop_resume_guards) ... ok
+test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard (TestGitFlowQueue.QueueAcceptance.test_idle_pass_uses_locked_git_directory_and_checks_the_effective_push_guard) ... ok
+test_changed_controller_directory_fences_the_gate_passed_candidate (TestGitFlowQueue.QueueAcceptance.test_changed_controller_directory_fences_the_gate_passed_candidate) ... ok
+test_verified_local_submission_wakes_an_idle_publisher (TestGitFlowQueue.QueueAcceptance.test_verified_local_submission_wakes_an_idle_publisher) ... ok
+test_idle_consumer_batches_refs_and_rechecks_before_updates (TestGitFlowQueue.QueueAcceptance.test_idle_consumer_batches_refs_and_rechecks_before_updates) ... ok
+test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_survives_failed_heartbeat_reads_and_access_loss_then_delivers_original) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 199.328s
+
+OK

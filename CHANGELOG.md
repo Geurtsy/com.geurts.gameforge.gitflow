@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.9 — 6 December 2026
+
+- Verify the executing installed runner with one file pass, and resolve the controller Git directory and effective push hook location together during service polls.
+
 ## 0.20.8 — 6 December 2026
 
 - Resume exact interrupted Windows validations after a fresh lease, archive and restore verified native session outputs, and rerun every required gate.

@@ -705,18 +705,26 @@ class QueueAcceptance(unittest.TestCase):
                 self.fail('The processor must hold the lock before reading its configuration')
             return real_configuration(root, **options)
 
-        with mock.patch.object(queue, 'configuration', side_effect=check_lock), \
+        with queue.exclusive(repository / 'gameforge_queue/service.lock'), \
+                mock.patch.object(queue, 'configuration', side_effect=check_lock), \
                 mock.patch.object(queue, 'git', wraps=queue.git) as calls:
-            self.assertEqual(queue.process_once(guarded)['state'], 'idle')
-        self.assertEqual(sum(call.args[1:] == ('rev-parse', '--git-common-dir') for call in calls.call_args_list), 1)
-        self.assertTrue(any(call.args[1:][-2:] == ('--git-path', 'hooks') for call in calls.call_args_list))
+            self.assertEqual(queue.process_once(guarded, service_common=repository)['state'], 'idle')
+        self.assertEqual([call.args[1:] for call in calls.call_args_list if call.args[1] == 'rev-parse'],
+                         [('rev-parse', '--path-format=absolute', '--git-common-dir', '--git-path', 'hooks')])
         self.assertEqual(queue.read_json(repository / 'gameforge_queue/state.json')['state'], 'idle')
+
+        different = queue.common(self.repository)
+        with queue.exclusive(different / 'gameforge_queue/service.lock'), \
+                mock.patch.object(queue, 'configuration', side_effect=AssertionError('The service common directory changed')):
+            with self.assertRaisesRegex(queue.QueueError, 'controller Git directory changed'):
+                queue.process_once(guarded, service_common=different)
 
         hook = repository / 'hooks/pre-push'
         hook.write_bytes(hook.read_bytes() + b'\n# Modified fixture hook.\n')
-        with mock.patch.object(queue, 'request_refs', side_effect=AssertionError('An invalid guard must stop the poll')):
+        with queue.exclusive(repository / 'gameforge_queue/service.lock'), \
+                mock.patch.object(queue, 'request_refs', side_effect=AssertionError('An invalid guard must stop the poll')):
             with self.assertRaisesRegex(queue.QueueError, 'differs from its journal'):
-                queue.process_once(guarded)
+                queue.process_once(guarded, service_common=repository)
 
     def test_changed_controller_directory_fences_the_gate_passed_candidate(self):
         request = self.source()
@@ -1756,6 +1764,20 @@ class QueueAcceptance(unittest.TestCase):
         self.assertRaisesRegex(queue.QueueError, 'Configured runner differs', queue.process_once, self.repository)
         self.assertEqual(queue.remote_ref(self.repository, 'origin', 'refs/heads/main'), before)
         self.assertEqual(queue.inspect_owner(self.repository, 'origin')['state'], 'not_configured')
+
+    def test_deployed_configuration_validates_one_copy_and_refuses_tampering(self):
+        config = queue.configuration(self.repository)
+        runner = Path(config['runner'])
+        with mock.patch.object(queue, 'runner_hash', return_value='0' * 64):
+            with self.assertRaisesRegex(queue.QueueError, 'Configured runner differs'):
+                queue.configuration(self.repository)
+        with mock.patch.object(queue, '__file__', str(runner)), \
+                mock.patch.object(queue, 'runner_hash', side_effect=AssertionError('Repeated installed hash')):
+            self.assertEqual(queue.configuration(self.repository), config)
+            module = runner.with_name('GitFlowRepair.py')
+            module.write_bytes(module.read_bytes() + b'\n# changed after adoption\n')
+            with self.assertRaisesRegex(queue.QueueError, 'Configured runner differs'):
+                queue.configuration(self.repository)
 
     def test_deployed_service_keeps_pid_and_explicit_stop_resume_guards(self):
         import time
