@@ -1,0 +1,13 @@
+test_idle_consumer_batches_refs_and_rechecks_before_updates (TestGitFlowQueue.QueueAcceptance.test_idle_consumer_batches_refs_and_rechecks_before_updates) ... ok
+test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery (TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_batches_refs_and_tracks_a_later_delivery) ... ok
+test_idle_consumer_sync_fetches_missing_main_and_receipt_together (TestGitFlowQueue.QueueAcceptance.test_idle_consumer_sync_fetches_missing_main_and_receipt_together) ... ok
+test_recent_consumer_sync_fetches_missing_main_and_receipt_together (TestGitFlowQueue.QueueAcceptance.test_recent_consumer_sync_fetches_missing_main_and_receipt_together) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge (TestGitFlowQueue.QueueAcceptance.test_local_sync_binds_checkout_identity_in_one_read_and_rechecks_before_merge) ... ok
+test_failure_blocks_following_work_and_never_changes_main (TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 285.673s
+
+OK
