@@ -8,6 +8,8 @@ Transient failures of the remote `ls-remote`/exact-object `fetch` reads restart 
 
 If both reads fail during a heartbeat, the old owner is permanently fenced and its native child tree is stopped/restored through existing containment. `serve` may retain an automatic continuation only after the heartbeat has stopped, the candidate is clean and its HEAD/index match the recorded validating request. It journals the original request/control/source/candidate, configuration and failed owner. The same service remains alive with bounded backoff; a new lease must observe the unchanged remote record for its normal recorded duration before takeover (600 seconds for new owners, or the supported older record's full 180/1800 seconds). Access failures reset observations and show `waiting_for_access`; healthy owners reset takeover observations. No remote timestamp, missing PID or exception grants early takeover.
 
+An ordinary publisher pass retries the first remote-read failure after 15 seconds. Repeated failures wait 60 seconds until an idle pass or completed delivery restores normal polling. Ownership recovery keeps its own timing and applies the same lease observation and write fencing.
+
 After fresh ownership is acquired, the original candidate runs the unchanged required gates and retains its version, source, attempts and original repair budget. Successful integration returns the service to all-request processing. This is deterministic publisher recovery and invokes no repair model. Configuration, source/index drift, changed request controls, malformed or unknown owners and uncertain delivery writes remain actionable blocks.
 
 ### Validation after an unexpected Windows publisher exit
@@ -339,7 +341,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.15",
+  "packageVersion": "0.20.16",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

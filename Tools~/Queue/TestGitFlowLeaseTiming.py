@@ -53,6 +53,27 @@ class TimingAcceptance(unittest.TestCase):
                 self.assertEqual(process.call_count, 2)
                 self.assertEqual(sleep.call_args_list, [mock.call(1)] * expected)
 
+    def test_service_retries_the_first_remote_read_failure_early(self):
+        transient = q.QueueError('Fixture remote is unavailable')
+        transient.remote_read = True
+        outcomes = [transient, transient, {'state': 'idle'}, transient, {'state': 'blocked'}]
+        attempted_at = []
+
+        with mock.patch.object(q.time, 'sleep') as sleep:
+            def process(*args, **kwargs):
+                attempted_at.append(sleep.call_count)
+                result = outcomes[len(attempted_at) - 1]
+                if isinstance(result, q.QueueError):
+                    raise result
+                return result
+
+            with mock.patch.object(q, 'process_once', side_effect=process), \
+                    mock.patch.object(q, 'update_state', wraps=q.update_state) as state:
+                q.serve(self.repository)
+            self.assertEqual(attempted_at, [0, 15, 75, 135, 150])
+            self.assertEqual(sleep.call_args_list, [mock.call(1)] * 150)
+            self.assertEqual([call.kwargs['state'] for call in state.call_args_list], ['waiting_for_access'] * 3)
+
     def test_healthy_renewal_resets_short_takeover_window_and_old_owner_is_fenced(self):
         clock = [0.0]
         owner = self.owner(clock)
