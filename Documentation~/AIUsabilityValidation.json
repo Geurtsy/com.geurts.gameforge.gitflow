@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.11",
+  "packageVersion": "0.20.12",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T04:32:16.546803+00:00",
-  "documentationAuthorityCommit": "475c1446ed1a4c7ca74bce9844f94f3757e4b6ef",
+  "recordedUtc": "2026-12-06T05:15:14.715041+00:00",
+  "documentationAuthorityCommit": "c0b988e59d43a3729739a4bde87ffb56943389db",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "209e5973025195764ab0a32737e389f4fe72b62a",
+  "testedSourceCommit": "ab2cb92f19a46177008148c618caf981564a8227",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.11",
+      "version": "0.20.12",
       "source": "git",
-      "commit": "209e5973025195764ab0a32737e389f4fe72b62a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#209e5973025195764ab0a32737e389f4fe72b62a"
+      "commit": "ab2cb92f19a46177008148c618caf981564a8227",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ab2cb92f19a46177008148c618caf981564a8227"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,36 +148,36 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.11/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.12/Native.xml",
   "queueAcceptance": {
-    "passed": 7,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.11/QueueAcceptance.log",
-    "testedSourceCommit": "209e5973025195764ab0a32737e389f4fe72b62a",
-    "scope": "Verified bounded request payload groups, malformed-ref refusal, fresh observations, publisher start/stop, exact evidence and gate failure fencing."
+    "report": "Documentation~/Evidence/0.20.12/QueueAcceptance.log",
+    "testedSourceCommit": "ab2cb92f19a46177008148c618caf981564a8227",
+    "scope": "Verified exact interrupted recovery before and after checkpoint publication, preserved edits and gate failure fencing."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.11/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.12/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.11/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.12/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.11/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.12/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.10.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.11.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
   ],
-  "coldRequestHistory": {
-    "tested_source": "209e5973025195764ab0a32737e389f4fe72b62a",
-    "report": "Documentation~/Evidence/0.20.11/ColdHistoryBenchmark.json",
-    "scope": "Verified identical request classification with fewer Git payload processes and the existing payload-byte limit."
+  "preparedValidationRecovery": {
+    "tested_source": "ab2cb92f19a46177008148c618caf981564a8227",
+    "report": "Documentation~/Evidence/0.20.12/PrePushRecovery.json",
+    "scope": "Recovered the exact checkpoint, candidate and version. Unknown workspace changes preserved remote main and the original request."
   }
 }

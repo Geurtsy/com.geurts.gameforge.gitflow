@@ -1,0 +1,10 @@
+test_replacement_recovers_prepared_validation_commit_before_push (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_recovers_prepared_validation_commit_before_push) ... ok
+test_prepared_validation_preserves_unrelated_staged_edits (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_prepared_validation_preserves_unrelated_staged_edits) ... ok
+test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation) ... ok
+test_replacement_preserves_staged_changes_during_interrupted_validation (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_preserves_staged_changes_during_interrupted_validation) ... ok
+test_failure_blocks_following_work_and_never_changes_main (TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 202.294s
+
+OK
