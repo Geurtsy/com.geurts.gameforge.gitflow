@@ -1438,6 +1438,39 @@ class QueueAcceptance(unittest.TestCase):
         self.assertNotIn('Assets/Plugins/vendor.dll', plan['paths'])
         self.assertIn('Assets/Plugins/vendor.dll', plan['excluded'])
 
+    def test_capture_batches_literal_unity_metadata_and_refuses_ignored_companions(self):
+        import GitFlowCapture as capture
+        assets = self.repository / 'Assets' / 'Game'
+        assets.mkdir(parents=True)
+        tracked = assets / 'Prop [1].asset'
+        tracked.write_text('before\n')
+        tracked.with_suffix('.asset.meta').write_text('guid: tracked\n')
+        (assets.parent / 'Game.meta').write_text('folderAsset: yes\n')
+        queue.git(self.repository, 'add', 'Assets')
+        queue.git(self.repository, 'commit', '-m', 'Existing Unity asset and companions')
+        tracked.write_text('after\n')
+        new = assets / 'Prop [2].asset'
+        new.write_text('new\n')
+        new.with_suffix('.asset.meta').write_text('guid: untracked\n')
+        with mock.patch.object(queue, 'run', wraps=queue.run) as calls:
+            plan = capture.inventory(queue, self.repository, ['Assets/Game'])
+        self.assertEqual(plan['paths'], ['Assets/Game.meta', 'Assets/Game/Prop [1].asset',
+                                        'Assets/Game/Prop [1].asset.meta', 'Assets/Game/Prop [2].asset',
+                                        'Assets/Game/Prop [2].asset.meta'])
+        self.assertEqual(len(calls.call_args_list), 3)
+        self.assertIn('--literal-pathspecs', calls.call_args_list[-1].args[0])
+
+        with (self.repository / '.gitignore').open('a') as ignore:
+            ignore.write('Assets/Game/Prop \\[2\\].asset.meta\n')
+        with self.assertRaisesRegex(queue.QueueError, r'Required Unity metadata is ignored.*Prop \[2\]'):
+            capture.inventory(queue, self.repository, ['Assets/Game'])
+
+        names = [f'Assets/Game/{i:03d}-' + 'a' * 120 + '.asset.meta' for i in range(80)]
+        batches = list(capture.metadata_groups(names))
+        self.assertGreater(len(batches), 1)
+        self.assertEqual([name for batch in batches for name in batch], names)
+        self.assertTrue(all(sum(len(name.encode('utf-16-le')) + 4 for name in batch) <= 16_384 for batch in batches))
+
     def test_current_publisher_workspace_is_reused_without_ancestry_or_merge(self):
         config = queue.configuration(self.repository)
         workspace = queue.workspace_for(self.repository, config, self.base)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.13 — 6 December 2026
+
+- Group literal Git reads for shared Unity asset and folder metadata in scoped previews and saved-change capture.
+
 ## 0.20.12 — 6 December 2026
 
 - Recover a saved Windows validation checkpoint whose exact parent is still advertised after the publisher exits before the checkpoint push.

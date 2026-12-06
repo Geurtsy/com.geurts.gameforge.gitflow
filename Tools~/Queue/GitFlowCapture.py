@@ -11,6 +11,41 @@ EXCLUDED_PARTS = {'library', 'temp', 'obj', 'logs', 'build', 'builds', 'usersett
                   '.git', '.github', '.codex', 'tools', 'tools~', 'tests', 'tests~', 'test', 'testing'}
 
 
+def metadata_groups(names):
+    group = []
+    size = 0
+    for name in names:
+        # Leave ample space for the executable and quoting within Windows' command line limit.
+        length = len(name.encode('utf-16-le')) + 4
+        if group and size + length > 16_384:
+            yield group
+            group, size = [], 0
+        group.append(name)
+        size += length
+    if group:
+        yield group
+
+
+def unity_metadata(q, root, paths):
+    candidates = set()
+    for relative in paths:
+        if not relative.startswith('Assets/'):
+            continue
+        target = Path(relative[:-5] if relative.endswith('.meta') else relative)
+        for item in (target, *target.parents):
+            if str(item) in {'.', 'Assets'}:
+                break
+            candidates.add(item.as_posix() + '.meta')
+    existing = {name for name in sorted(candidates) if q.plain(root / name).is_file()}
+    prefix = ['git', '--literal-pathspecs', 'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--']
+    visible = set()
+    for group in metadata_groups(sorted(existing)):
+        visible.update(q.run([*prefix, *group], root).decode('utf-8').split('\0'))
+    if missing := existing - visible:
+        raise q.QueueError('Required Unity metadata is ignored; review repository rules before capture: ' + min(missing))
+    return existing
+
+
 def inventory(q, root, scopes):
     """List saved changed files and companions in approved roots, respecting ordinary Git ignores."""
     if scopes is None:
@@ -34,24 +69,7 @@ def inventory(q, root, scopes):
             excluded.append(path)
     paths.difference_update(excluded)
     # Unity asset and folder identities travel with the selected first-party changes.
-    companions = set()
-    for relative in paths:
-        if not relative.startswith('Assets/'):
-            continue
-        target = relative[:-5] if relative.endswith('.meta') else relative
-        for item in [Path(target), *Path(target).parents]:
-            if str(item) in {'.', 'Assets'}:
-                break
-            meta = item.as_posix() + '.meta'
-            if q.plain(root / meta).is_file():
-                # git check-ignore returns one for an eligible path; use ls-files for a read-only check.
-                tracked = q.git(root, 'ls-files', '--', meta)
-                untracked = q.git(root, 'ls-files', '--others', '--exclude-standard', '--', meta)
-                if tracked or untracked:
-                    companions.add(meta)
-                else:
-                    raise q.QueueError('Required Unity metadata is ignored; review repository rules before capture: ' + meta)
-    paths.update(companions)
+    paths.update(unity_metadata(q, root, paths))
     return dict(paths=sorted(paths), excluded=excluded, scopes=scopes)
 
 
