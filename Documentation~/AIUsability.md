@@ -12,6 +12,8 @@ An ordinary publisher pass retries the first remote-read failure after 15 second
 
 While continuing an interrupted request, the publisher reads that exact request ref to reconcile its state before resuming the guarded processor pass.
 
+The final integrated request and released lease publish in one atomic Git push. A new owner may already hold the lease by readback. The publisher verifies the release in that owner's ancestry and verifies the exact request ref before reporting confirmation. After an uncertain finalization the old owner stops writing. The consumer checkout still requires the exact integrated receipt and unchanged required gate evidence.
+
 After fresh ownership is acquired, the original candidate runs the unchanged required gates and retains its version, source, attempts and original repair budget. Successful integration returns the service to all-request processing. This is deterministic publisher recovery and invokes no repair model. Configuration, source/index drift, changed request controls, malformed or unknown owners and uncertain delivery writes remain actionable blocks.
 
 ### Validation after an unexpected Windows publisher exit
@@ -343,7 +345,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.17",
+  "packageVersion": "0.20.18",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

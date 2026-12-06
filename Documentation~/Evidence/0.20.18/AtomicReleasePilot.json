@@ -1,0 +1,17 @@
+{
+  "scope": "Disposable Git remotes and synthetic control records",
+  "result": {
+    "combined": {
+      "atomic_pushes": 1,
+      "final_ref_verified": true,
+      "lease_released": true,
+      "readback_advertisements": 1
+    },
+    "separate": {
+      "atomic_pushes": 2,
+      "final_ref_verified": true,
+      "lease_released": true,
+      "readback_advertisements": 2
+    }
+  }
+}

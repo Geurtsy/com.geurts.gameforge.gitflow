@@ -43,6 +43,30 @@ class OwnershipAcceptance(unittest.TestCase):
         self.assertEqual(record['owner'], owner.owner)
         owner.close()
 
+    def test_released_descendant_proves_exact_final_request_ref(self):
+        owner = self.owner()
+        request = self.source()
+        previous, reference, _ = q.entries(self.repository, 'origin', [request['id']])[0]
+        final = q.object_commit(self.repository, previous, dict(request, state='integrated'), 'Fixture terminal request')
+        owner.close(final_updates=(final + ':' + reference,))
+        released = owner.oid
+        self.assertEqual(q.remote_ref(self.repository, 'origin', reference), final)
+        owner.close()
+        self.assertEqual(q.remote_ref(self.repository, 'origin', q.LOCK), released)
+        self.assertRaises(leases.LeaseError, owner.close, final_updates=(final + ':' + reference,))
+
+        successor = self.owner()
+        try:
+            check = dict(released=True, expected_owner=owner.owner, expected_targets={reference: final})
+            proof = leases.verify_child(q, self.repository, 'origin', released, **check)
+            self.assertEqual(proof['matched'], 'released_descendant')
+            next_control = q.object_commit(self.repository, final, dict(request, state='integrated'), 'Fixture changed control')
+            successor.publish(self.repository, 'origin', [next_control + ':' + reference])
+            with self.assertRaisesRegex(leases.LeaseError, 'Published targets differ'):
+                leases.verify_child(q, self.repository, 'origin', released, **check)
+        finally:
+            successor.close()
+
     def test_missing_exact_commit_fetch_recovers_read_only(self):
         owner = self.owner()
         observer = self.root / 'Observer'

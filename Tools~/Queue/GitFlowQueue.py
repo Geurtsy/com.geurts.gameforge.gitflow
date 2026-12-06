@@ -57,8 +57,8 @@ class OwnershipRecovery(QueueError):
         self.continuation = continuation
 
 
-class IntegratedLeaseCloseError(leases.LeaseError):
-    """An integrated request remains delivered when its owner fails to release the lease."""
+class FinalizationUnconfirmed(leases.LeaseError):
+    """The final push fenced the owner; local sync still requires an exact integrated receipt."""
     def __init__(self, value, error):
         super().__init__(str(error))
         self.delivery = {'id': value['id'], 'main_commit': value['main_commit']}
@@ -1153,7 +1153,8 @@ def update_state(root, *, control_dir=None, **value):
     durable(record, dict(updated_utc=utc(), pid=os.getpid(), **value))
 
 
-def publish_record(root, remote, lease, previous, reference, value, artifacts=None, targets=(), *, before_publication=None):
+def publish_record(root, remote, lease, previous, reference, value, artifacts=None, targets=(), *,
+                   before_publication=None, release=False):
     # Keep portable evidence in every later state, including a post-push pull failure or restart.
     inherited = {}
     for row in git(root, 'ls-tree', previous).splitlines():
@@ -1164,7 +1165,13 @@ def publish_record(root, remote, lease, previous, reference, value, artifacts=No
     child = object_commit(root, previous, value, 'Queue ' + value['state'] + ' ' + value['id'], artifacts, inherited)
     if before_publication is not None:
         before_publication(child)
-    lease.publish(root, remote, [child + ':' + reference, *targets])
+    refspec = child + ':' + reference
+    if release:
+        if targets or value['state'] != 'integrated':
+            raise QueueError('Lease release can accompany only the final integrated request record.')
+        lease.close(final_updates=(refspec,))
+    else:
+        lease.publish(root, remote, [refspec, *targets])
     return child
 
 
@@ -1441,7 +1448,6 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 raise
         ownership_token = leases.ACTIVE.set(lease)
         artifacts = {}
-        delivered = False
         stage = 'dependencies'
         try:
             if value['state'] == 'published':
@@ -1453,9 +1459,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 if isinstance(value.get('diagnostic'), dict):
                     value['diagnostic'] = dict(value['diagnostic'], state='resolved')
                 stage = 'receipt_publication'
-                publish_record(root, remote, lease, previous, reference, value)
+                publish_record(root, remote, lease, previous, reference, value, release=True)
                 update_state(root, control_dir=control, state='integrated', request=value['id'])
-                delivered = True
                 return value
             all_rows = {row[2]['id']: row[2] for row in entries(root, remote, value['dependencies'])} if value['dependencies'] else {}
             for dependency in value['dependencies']:
@@ -1647,9 +1652,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 value['diagnostic'] = dict(value['diagnostic'], state='resolved')
             stage = 'receipt_publication'
             # The verified published commit already owns these evidence blobs.
-            publish_record(root, remote, lease, previous, reference, value)
+            publish_record(root, remote, lease, previous, reference, value, release=True)
             update_state(root, control_dir=control, state='integrated', request=value['id'])
-            delivered = True
             return value
         except Exception as error:
             detail = type(error).__name__ + ': ' + (str(error) or 'No error details supplied')
@@ -1682,6 +1686,12 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 diagnostic.update(state='uncertain', cause_code='ownership_uncertain',
                                   cause='Ownership or publication verification is uncertain; the current owner is fenced from further writes.')
             durable(evidence_root / 'diagnostic.json', dict(request=value['id'], source=value['source'], candidate=value.get('candidate'), diagnostic=diagnostic))
+            if stage == 'receipt_publication' and lease.closed and lease.failure:
+                update_state(root, control_dir=control, state='blocked', request=value['id'], candidate=value['main_commit'],
+                             diagnostic=diagnostic, detail=detail)
+                unconfirmed = FinalizationUnconfirmed(value, detail)
+                unconfirmed.diagnostic = diagnostic
+                raise unconfirmed from error
             update_state(root, control_dir=control, state='blocked', request=value['id'], diagnostic=diagnostic, detail=detail)
             failure = QueueError(detail)
             failure.diagnostic = diagnostic
@@ -1689,14 +1699,13 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         finally:
             if lease.failure:
                 durable(control / 'lease_failure.json', dict(owner=lease.owner, held=lease.oid,
-                        attempted=lease.attempted_oid, verification=lease.verification, error=lease.failure, utc=utc()))
+                        attempted=lease.attempted_oid, targets=lease.attempted_targets,
+                        verification=lease.verification, error=lease.failure, utc=utc()))
             try:
                 lease.close()
             except leases.LeaseError as close_error:
                 # This exception is raised only after the gate's child containment and
                 # native session restoration have unwound. Never revive the old lease.
-                if delivered:
-                    raise IntegratedLeaseCloseError(value, close_error) from close_error
                 verification = lease.verification or {}
                 if (lease.closed and (not lease.thread or not lease.thread.is_alive())
                         and lease.last_operation == 'heartbeat' and verification.get('outcome') == 'failed'
@@ -1828,10 +1837,10 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                 update_state(root, state='waiting_for_owner', detail='Another owner holds the renewable lease; observing with bounded backoff.')
             except LocalUnityProfileUnavailable as error:
                 update_state(root, state='waiting_for_local_unity_packages', request=error.request, detail=str(error))
-            except IntegratedLeaseCloseError as error:
+            except FinalizationUnconfirmed as error:
                 delivery = error.delivery
-                update_state(root, state='blocked', request=delivery['id'], candidate=delivery['main_commit'],
-                             diagnostic=failure_diagnostic(error, 'processor'), detail=str(error))
+                # The blocked state is already recorded. Read back the exact request
+                # through the ordinary checkout verifier without reviving this owner.
                 if consumer_checkout is not None:
                     refresh_consumer(root, consumer_config, consumer_checkout, delivery)
                 return

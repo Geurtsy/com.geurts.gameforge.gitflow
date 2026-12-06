@@ -225,6 +225,7 @@ def verify_child(q, repo, remote, child, released=False, expected_owner=None, *,
             require_commit(read, remote, current)
             metadata(current)
             if read("merge-base", child, current) == child:
+                exact_targets(refs)
                 evidence.update(phase="complete", matched="released_descendant")
                 return evidence
         raise LeaseError("Observed ref differs from the exact published lease child")
@@ -281,6 +282,7 @@ class Lease:
         self.base_main = None
         self.next_heartbeat = 0
         self.attempted_oid, self.verification = None, None
+        self.attempted_targets = {}
         self.last_operation = None
         self.mutex, self.stop = threading.RLock(), threading.Event()
         self.thread = None
@@ -419,6 +421,7 @@ class Lease:
                 self.advance()
             self.last_operation = operation
             self.attempted_oid, self.verification = None, None
+            self.attempted_targets = {}
             dispatch = self.clock()
             receipt = None
             try:
@@ -428,6 +431,7 @@ class Lease:
                 # The lease ref and every delivery/control target change together.
                 # A successor of our held OID makes our child a rejected sibling.
                 self.attempted_oid = child
+                self.attempted_targets = expected_targets
                 try:
                     transport(self.q, self.repo, "push", "--atomic", self.remote,
                               child + ":" + self.q.LOCK, *updates, timeout=timeout)
@@ -524,7 +528,12 @@ class Lease:
         self.thread = threading.Thread(target=beat, name="integration-lease-heartbeat", daemon=True)
         self.thread.start()
 
-    def close(self):
+    def close(self, *, final_updates=()):
+        """Stop heartbeats and release ownership with any final request update."""
+        if self.closed:
+            if final_updates:
+                raise LeaseError("A closed lease cannot publish a final request update")
+            return
         self.stop.set()
         if self.thread:
             # An owned heartbeat can push, inspect and fetch its exact child.
@@ -534,7 +543,7 @@ class Lease:
         try:
             if self.failure:
                 raise LeaseError("Lease owner fenced: " + self.failure)
-            self.advance(state="released", operation="release")
+            self.advance(state="released", operation="release", updates=final_updates)
         finally:
             self.closed = True
 
