@@ -1,0 +1,60 @@
+{
+  "candidate_sha": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
+  "baseline": {
+    "source": "ab352ad430b336a2bc32d1afbfbd4e3f24db497d",
+    "module_count": 21,
+    "source_checks": {
+      "iterations": 40,
+      "median_ms": 16.785,
+      "module_reads": 42.0,
+      "module_bytes": 795638.0,
+      "git_commands": 0.0,
+      "remote_ads": 0.0
+    },
+    "deployed_checks": {
+      "iterations": 75,
+      "median_ms": 17.532,
+      "module_reads": 42.0,
+      "module_bytes": 795638.0,
+      "git_commands": 0.0,
+      "remote_ads": 0.0
+    },
+    "guarded_idle": {
+      "iterations": 12,
+      "median_ms": 665.013,
+      "module_reads": 42.0,
+      "module_bytes": 795638.0,
+      "git_commands": 6.0,
+      "remote_ads": 1.0
+    }
+  },
+  "candidate": {
+    "source": "30d52e7c11d99a4d41f5c9c9935b807412e7d1c0",
+    "module_count": 21,
+    "source_checks": {
+      "iterations": 40,
+      "median_ms": 18.404,
+      "module_reads": 42.0,
+      "module_bytes": 797316.0,
+      "git_commands": 0.0,
+      "remote_ads": 0.0
+    },
+    "deployed_checks": {
+      "iterations": 75,
+      "median_ms": 14.627,
+      "module_reads": 21.0,
+      "module_bytes": 398658.0,
+      "git_commands": 0.0,
+      "remote_ads": 0.0
+    },
+    "guarded_idle": {
+      "iterations": 12,
+      "median_ms": 591.718,
+      "module_reads": 21.0,
+      "module_bytes": 398658.0,
+      "git_commands": 5.0,
+      "remote_ads": 1.0
+    }
+  },
+  "scope": "Sequential Windows runs on guarded disposable worktrees with a local bare remote. Wall times describe this fixture."
+}
