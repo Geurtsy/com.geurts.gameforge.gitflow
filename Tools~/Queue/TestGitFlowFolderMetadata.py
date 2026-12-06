@@ -107,6 +107,59 @@ class FolderMetadataAcceptance(unittest.TestCase):
         self.assertEqual(len(callbacks),1);self.assertEqual(callbacks[0]['native_returncode'],1);q.clean(self.root)
         self.assertEqual((self.root/'version.txt').read_text(),'1.0.0\n')
 
+    def test_failed_native_version_restores_output_then_repairs_and_restamps(self):
+        from GitFlowRepair import repair
+
+        native_output = 'Game/ProjectSettings/ProjectSettings.asset'
+        settings = self.root / native_output
+        original = b'bundleVersion: 1.0.0\r\n'
+        native_bytes = b'bundleVersion: 1.0.1\r\n'
+        settings.write_bytes(original)
+        (self.root / 'warning.txt').write_bytes(b'warning\n')
+        q.git(self.root, 'add', '--', native_output, 'warning.txt')
+        q.git(self.root, 'commit', '-m', 'Set up a repairable version invocation')
+        helper = self.base / 'VersionFixture.py'
+        helper.write_text(
+            'from pathlib import Path\n'
+            f'Path({native_output!r}).write_bytes({native_bytes!r})\n'
+            "if Path('warning.txt').read_bytes().strip() == b'warning':\n"
+            "    raise SystemExit('retained compiler warning')\n",
+            encoding='utf-8',
+        )
+        policy = dict(self.policy, native_version_outputs=[native_output],
+                      native_version_command=[sys.executable, str(helper)],
+                      repair=dict(enabled=True, executable='fixture', model='fixture', effort='high'))
+        evidence = self.base / 'Publisher/Evidence/request_fixture'
+        evidence.mkdir(parents=True)
+
+        with self.assertRaises(q.GateFailure) as native:
+            q.stamp_version(self.root, policy, '1.0.1', evidence)
+
+        def transport(_settings, context, cwd, _folder, _budget, *, review):
+            self.assertIn('retained compiler warning', context['failure'])
+            if review:
+                return dict(proposal={'approved': True}, model_invoked=False)
+            (cwd / 'warning.txt').write_bytes(b'corrected\n')
+            return dict(proposal={'status': 'proposed'}, model_invoked=False)
+
+        value = dict(id='request_fixture', source=q.git(self.root, 'rev-parse', 'HEAD'))
+        repaired = repair(q, self.root, value, policy, native.exception, evidence, mock.Mock(), mock.Mock(),
+                          transport=transport)
+        self.assertEqual(q.clean(self.root, return_head=True), repaired)
+        self.assertEqual(settings.read_bytes(), original)
+        self.assertEqual((self.root / 'version.txt').read_text(), '1.0.0\n')
+        native_folder = Path(native.exception.folder)
+        receipt = q.read_json(native_folder / 'session-restoration.json')
+        saved = receipt['failed_outputs'][native_output]
+        self.assertEqual((native_folder / saved['artifact']).read_bytes(), native_bytes)
+        self.assertEqual(saved['sha256'], q.digest(native_bytes))
+        self.assertTrue(receipt['index_unchanged'])
+
+        accepted = q.stamp_version(self.root, policy, '1.0.1', evidence)
+        self.assertEqual(q.clean(self.root, return_head=True), accepted)
+        self.assertEqual(settings.read_bytes(), native_bytes)
+        self.assertEqual((self.root / 'version.txt').read_text(), '1.0.1\n')
+
     def test_new_csharp_sidecar_recovery_does_not_require_model_repair(self):
         base = self.head
         included = self.root / 'Game/Assets/_Generated/Terrain/NewHud.cs'

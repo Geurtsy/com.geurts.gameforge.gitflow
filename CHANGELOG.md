@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.5 — 6 December 2026
+
+- Preserve native version failure output and restore declared original tracked files before source repair. Retry versioning and every required gate after an approved correction.
+
 ## 0.20.4 — 6 December 2026
 
 - Refresh Git's cached file metadata before local fast-forward preflight so byte-identical restored files can sync while genuine overlaps remain protected.

@@ -1101,13 +1101,20 @@ def stamp_version(workspace, policy, version, evidence_root, metadata_callback=N
         command = [arg.replace('{repository}', str(workspace)).replace('{version}', version).replace('{evidence}', str(folder)) for arg in policy['native_version_command']]
         from GitFlowFolderMetadata import prepare, environment, harvest
         from GitFlowLocalUnityPackages import inputs
-        plan = prepare(sys.modules[__name__], workspace, folder, policy, policy.get('native_version_outputs', []), base_main)
+        outputs = policy.get('native_version_outputs', [])
+        plan = prepare(sys.modules[__name__], workspace, folder, policy, outputs, base_main)
+        from GitFlowSession import Snapshot, validate
+        validate(sys.modules[__name__], outputs)
+        existing_outputs = [name for name in outputs if plain(workspace / name).is_file()]
+        session = Snapshot(sys.modules[__name__], workspace, folder, existing_outputs) if existing_outputs else None
         native_failure = None
         try:
             with inputs(sys.modules[__name__], workspace, folder, policy, command) as verify_resolution:
                 run(command, workspace, timeout=7200, environment=environment(folder, plan))
                 verify_resolution()
         except QueueError as error:
+            if session:
+                session.restore(retain_failed_outputs=True)
             native_failure = error
         recovered = harvest(sys.modules[__name__], workspace, folder, plan)
         if recovered and metadata_callback:
