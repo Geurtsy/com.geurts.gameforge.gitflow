@@ -1,0 +1,9 @@
+test_local_sync_recovers_verified_atomic_finalization_with_lost_reply (TestGitFlowQueue.QueueAcceptance.test_local_sync_recovers_verified_atomic_finalization_with_lost_reply) ... ok
+test_rejected_atomic_finalization_resumes_existing_publication (TestGitFlowQueue.QueueAcceptance.test_rejected_atomic_finalization_resumes_existing_publication) ... ok
+test_released_descendant_proves_exact_final_request_ref (TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_released_descendant_proves_exact_final_request_ref) ... ok
+test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree (TestGitFlowQueue.QueueAcceptance.test_service_sync_preserves_unrelated_changes_in_the_selected_main_worktree) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 179.964s
+
+OK
