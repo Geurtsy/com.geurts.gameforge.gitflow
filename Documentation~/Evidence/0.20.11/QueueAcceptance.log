@@ -1,0 +1,12 @@
+test_request_headers_are_verified_once_before_reading_multiple_payload_groups (TestGitFlowQueue.ReferenceReadAcceptance.test_request_headers_are_verified_once_before_reading_multiple_payload_groups) ... ok
+test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip (TestGitFlowQueue.ReferenceReadAcceptance.test_publisher_poll_reuses_integrated_refs_and_observes_every_changed_tip) ... ok
+test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs (TestGitFlowQueue.ReferenceReadAcceptance.test_batch_reuses_objects_preserves_checkout_and_observes_changed_refs) ... ok
+test_batch_refuses_invalid_objects_without_a_control_blob_size_ceiling (TestGitFlowQueue.ReferenceReadAcceptance.test_batch_refuses_invalid_objects_without_a_control_blob_size_ceiling) ... ok
+test_published_evidence_batches_binary_blobs_and_rejects_changes (TestGitFlowQueue.QueueAcceptance.test_published_evidence_batches_binary_blobs_and_rejects_changes) ... ok
+test_deployed_service_keeps_pid_and_explicit_stop_resume_guards (TestGitFlowQueue.QueueAcceptance.test_deployed_service_keeps_pid_and_explicit_stop_resume_guards) ... ok
+test_failure_blocks_following_work_and_never_changes_main (TestGitFlowQueue.QueueAcceptance.test_failure_blocks_following_work_and_never_changes_main) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 145.974s
+
+OK
