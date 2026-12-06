@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.8 — 6 December 2026
+
+- Resume exact interrupted Windows validations after a fresh lease, archive and restore verified native session outputs, and rerun every required gate.
+
 ## 0.20.7 — 6 December 2026
 
 - Document preparation of ignored dependencies in a fresh publisher worktree before dispatch and verify Windows publisher readiness after start.

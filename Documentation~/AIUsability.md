@@ -8,7 +8,13 @@ Transient failures of the remote `ls-remote`/exact-object `fetch` reads restart 
 
 If both reads fail during a heartbeat, the old owner is permanently fenced and its native child tree is stopped/restored through existing containment. `serve` may retain an automatic continuation only after the heartbeat has stopped, the candidate is clean and its HEAD/index match the recorded validating request. It journals the original request/control/source/candidate, configuration and failed owner. The same service remains alive with bounded backoff; a new lease must observe the unchanged remote record for its normal recorded duration before takeover (600 seconds for new owners, or the supported older record's full 180/1800 seconds). Access failures reset observations and show `waiting_for_access`; healthy owners reset takeover observations. No remote timestamp, missing PID or exception grants early takeover.
 
-After fresh ownership is acquired, the original candidate runs the unchanged required gates and retains its version, source, attempts and original repair budget. Successful integration returns the service to all-request processing. This is deterministic publisher recovery and invokes no repair model. Configuration, source/index drift, changed request controls, malformed/unknown owners and uncertain delivery writes remain actionable blocks. No automatic whole-process resurrection, host-reboot restart, generic source-check retry, package update or lease deletion is introduced. A service restart does not adopt an old local continuation automatically.
+After fresh ownership is acquired, the original candidate runs the unchanged required gates and retains its version, source, attempts and original repair budget. Successful integration returns the service to all-request processing. This is deterministic publisher recovery and invokes no repair model. Configuration, source/index drift, changed request controls, malformed or unknown owners and uncertain delivery writes remain actionable blocks.
+
+### Validation after an unexpected Windows publisher exit
+
+Windows Task Scheduler can launch a replacement after the publisher exits with an error. An operator-reviewed Windows `serve` writes a local checkpoint for an exact validating request and records each gate's declared session outputs before its contained process starts. After the replacement takes the local ownership locks, it waits for the complete unchanged remote lease interval and rechecks the original control and base main under the new lease. The replacement reruns the required gates against the exact candidate and assigned version. The interruption itself makes no repair-model call.
+
+For an interrupted Windows gate, the replacement can restore the committed originals of the declared existing outputs after checking the workspace HEAD, index, Git blob identities and exact invocation. It archives the interrupted bytes under the original request's local evidence before restoring them. Unknown changes, missing evidence, different HEAD/index and a recorded gate failure require review. A stopped publisher retains its intentional stop marker and follows the normal operator resume procedure.
 
 ### Shorter ownership timing and adoption
 
@@ -327,7 +333,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.7",
+  "packageVersion": "0.20.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

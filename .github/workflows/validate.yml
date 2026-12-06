@@ -77,6 +77,8 @@ jobs:
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_when_claim_readback_after_a_push_error_is_unavailable
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_service_recovers_when_a_successful_claim_cannot_be_verified
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_rejected_claim_with_no_landed_child_stays_blocked
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_replacement_preserves_staged_changes_during_interrupted_validation
       - name: Validate local Unity package isolation
         working-directory: Tools~/Queue
         shell: pwsh

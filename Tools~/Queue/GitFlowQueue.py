@@ -1014,7 +1014,8 @@ def input_key(workspace, check, policy_hash, environment):
     return digest(dict(objects=objects, check=check, policy=policy_hash, environment=environment))
 
 
-def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache, policy=None, base_main=None):
+def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache, policy=None, base_main=None,
+                 interruption_checkpoint=None):
     """Mandatory final gates always run. Specialist reuse requires existing matching bytes."""
     environment = dict(python=sys.version, platform=sys.platform, host=socket.gethostname(),
                        git=git(workspace, '--version'), declared=check.get('environment', {}),
@@ -1042,7 +1043,8 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
     try:
         active = leases.ACTIVE.get()
         from GitFlowLocalUnityPackages import inputs
-        with inputs(sys.modules[__name__], workspace, folder, policy, arguments, check.get('session_outputs', [])) as verify_resolution:
+        with inputs(sys.modules[__name__], workspace, folder, policy, arguments, check.get('session_outputs', []),
+                    checkpoint=interruption_checkpoint) as verify_resolution:
             with (folder / 'output.log').open('wb') as output:
                 result_process = process_run(arguments, cwd=workspace, stdout=output, stderr=output,
                     timeout=check['timeout_seconds'], cancelled=active.stop if active else None,
@@ -1147,7 +1149,7 @@ def update_state(root, *, control_dir=None, **value):
     durable(record, dict(updated_utc=utc(), pid=os.getpid(), **value))
 
 
-def publish_record(root, remote, lease, previous, reference, value, artifacts=None, targets=()):
+def publish_record(root, remote, lease, previous, reference, value, artifacts=None, targets=(), *, before_publication=None):
     # Keep portable evidence in every later state, including a post-push pull failure or restart.
     inherited = {}
     for row in git(root, 'ls-tree', previous).splitlines():
@@ -1156,6 +1158,8 @@ def publish_record(root, remote, lease, previous, reference, value, artifacts=No
             raise QueueError('Malformed queue control artifact tree.')
         inherited[name] = header.split()[2]
     child = object_commit(root, previous, value, 'Queue ' + value['state'] + ' ' + value['id'], artifacts, inherited)
+    if before_publication is not None:
+        before_publication(child)
     lease.publish(root, remote, [child + ':' + reference, *targets])
     return child
 
@@ -1338,7 +1342,7 @@ def process_priority(root, control_commit, expected_configuration, expected_requ
 
 
 def process_once(root, expected_request=None, expected_candidate=None, *, priority_control=None, integrated=None,
-                 observe_idle_main=False):
+                 observe_idle_main=False, recover_interrupted=False):
     """Drain the oldest request by default, or one guarded priority selection."""
     root = plain(root)
     common_dir = common(root)
@@ -1364,6 +1368,14 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
         else:
             update_state(root, control_dir=control, state='idle')
             return {'state': 'idle', 'observed_main': idle_main} if idle_main else {'state': 'idle'}
+        interruption = interrupted = None
+        if recover_interrupted:
+            from GitFlowInterruptedValidation import Checkpoint
+            interruption = Checkpoint(sys.modules[__name__], control)
+            if not expected_request:
+                interrupted = interruption.select(config, previous, value)
+                if interrupted:
+                    expected_request, expected_candidate = previous, interrupted['candidate']
         if value['state'] not in {'queued', 'published'} and not expected_request:
             update_state(root, control_dir=control, state='blocked', request=value['id'],
                          detail='Explicit same-request continuation required; no automatic retry.')
@@ -1380,15 +1392,22 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
             except (OSError, ValueError, QueueError) as error:
                 raise LocalUnityProfileUnavailable(value['id'], error) from error
         lease = leases.Lease(sys.modules[__name__], root, remote)
+        workspace = plain(Path(config['workspace_root']) / 'Workspace')
+        evidence_root = plain(Path(config['workspace_root']) / 'Evidence' / value['id'])
         lease.acquire(observe_main=True)
         main = lease.base_main
+        lease.start()
         try:
+            if interrupted:
+                if main != interrupted['base_main'] or remote_ref(root, remote, reference) != previous:
+                    raise QueueError('Main or the original request changed after interrupted validation. Preserve the candidate.')
+                from GitFlowInterruptedValidation import restore
+                restore(sys.modules[__name__], interrupted, workspace, evidence_root, lease)
             # Only our remote tracking main is updated; observation fetches leave FETCH_HEAD alone.
             git(root, 'update-ref', 'refs/remotes/' + remote + '/main', main)
         except Exception:
             lease.close()
             raise
-        lease.start()
         if priority_control is not None:
             try:
                 reviewed_priority(pending_requests(root, remote), priority_control, expected_request)
@@ -1398,8 +1417,6 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 lease.close()
                 raise
         ownership_token = leases.ACTIVE.set(lease)
-        workspace = plain(Path(config['workspace_root']) / 'Workspace')
-        evidence_root = plain(Path(config['workspace_root']) / 'Evidence' / value['id'])
         artifacts = {}
         delivered = False
         stage = 'dependencies'
@@ -1435,12 +1452,20 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     raise QueueError('Unchanged failed inputs are not retried. Supply a reviewed source correction.')
             else:
                 workspace = workspace_for(root, config, main, common_dir=common_dir)
-            value['state'] = 'preparing'
-            previous = publish_record(root, remote, lease, previous, reference, value)
-            update_state(root, control_dir=control, state='preparing', request=value['id'])
-            def checkpoint(evidence=None):
+            if not interrupted:
+                value['state'] = 'preparing'
+                previous = publish_record(root, remote, lease, previous, reference, value)
+                update_state(root, control_dir=control, state='preparing', request=value['id'])
+            def mark_validation(control_commit):
+                interruption.arm(config, control_commit, value, attempt, workspace, lease.owner)
+
+            def checkpoint(evidence=None, *, validating=False):
                 nonlocal previous
-                previous = publish_record(root, remote, lease, previous, reference, value, evidence)
+                if validating and interruption:
+                    previous = publish_record(root, remote, lease, previous, reference, value, evidence,
+                                              before_publication=mark_validation)
+                else:
+                    previous = publish_record(root, remote, lease, previous, reference, value, evidence)
 
             def metadata_recovered(proof):
                 lease.guard()
@@ -1480,26 +1505,36 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                         else:
                             repair_failure(error, native_asset)
             stage = 'version_assignment'
-            main_version = git(root, 'show', main + ':' + policy['version_file']).strip()
-            version = next_version(main_version, value['size'])
-            documentation_source = None
-            if policy.get('documentation_only', True):
-                documentation_source = git(workspace, 'rev-parse', 'HEAD')
-            while True:
-                try:
-                    candidate = stamp_version(workspace, policy, version, evidence_root, metadata_recovered, base_main=main)
-                    break
-                except GateFailure as error:
-                    documentation_source = None  # A repaired candidate requires normal full validation.
-                    repair_failure(error)
-            documentation = documentation_scope(workspace, main, documentation_source, candidate, policy, version) if documentation_source else None
-            attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
-            value['attempts'].append(attempt)
-            value.update(state='validating', candidate=candidate, version=version)
-            previous = publish_record(root, remote, lease, previous, reference, value)
-            update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
+            if interrupted:
+                candidate, version = interrupted['candidate'], interrupted['version']
+                attempt = value['attempts'][-1]
+                documentation = None
+                mark_validation(previous)
+            else:
+                main_version = git(root, 'show', main + ':' + policy['version_file']).strip()
+                version = next_version(main_version, value['size'])
+                documentation_source = git(workspace, 'rev-parse', 'HEAD') if policy.get('documentation_only', True) else None
+                while True:
+                    try:
+                        candidate = stamp_version(workspace, policy, version, evidence_root, metadata_recovered, base_main=main)
+                        break
+                    except GateFailure as error:
+                        documentation_source = None  # A repaired candidate requires normal full validation.
+                        repair_failure(error)
+                documentation = (documentation_scope(workspace, main, documentation_source, candidate, policy, version)
+                                 if documentation_source else None)
+                attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
+                value['attempts'].append(attempt)
+                value.update(state='validating', candidate=candidate, version=version)
+                checkpoint(validating=True)
+
+            def validating():
+                update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
+
+            validating()
             cache_path = Path(config['workspace_root']) / 'evidence_cache.json'
             cache = None
+            gate_options = {'interruption_checkpoint': interruption.gate} if interruption else {}
             from GitFlowFolderMetadata import Recovered
             while True:
                 checks = []
@@ -1513,13 +1548,16 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                             specialist = check['kind'] == 'specialist'
                             if specialist and cache is None:
                                 cache = read_json(cache_path) if cache_path.exists() else {}
-                            result = execute_gate(workspace, evidence_root, check, candidate, config['policy_hash'], cache, policy, base_main=main)
+                            result = execute_gate(workspace, evidence_root, check, candidate, config['policy_hash'], cache, policy,
+                                                  base_main=main, **gate_options)
                             if specialist and not result['reused']:
                                 durable(cache_path, cache)
                         checks.append(result)
                     break
                 except Recovered as recovered:
                     # These native outputs are source progress, never a compiler pass or a paid repair.
+                    if interruption:
+                        interruption.disarm()
                     documentation = None
                     attempt.update(outcome='native_metadata_recovered_requires_validation', finished_utc=utc())
                     candidate = recovered.proof['candidate']
@@ -1527,9 +1565,11 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     metadata_recovered(recovered.proof)
                     attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
                     value['attempts'].append(attempt)
-                    checkpoint()
-                    update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
+                    checkpoint(validating=True)
+                    validating()
                 except QueueError as error:
+                    if interruption:
+                        interruption.disarm()
                     documentation = None
                     diagnostic = failure_diagnostic(error, 'required_check')
                     attempt.update(failure=diagnostic['cause_code'] + ': ' + diagnostic['cause'], diagnostic=diagnostic, finished_utc=utc())
@@ -1538,8 +1578,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                     value['candidate'] = candidate
                     attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
                     value['attempts'].append(attempt)
-                    checkpoint()
-                    update_state(root, control_dir=control, state='validating', request=value['id'], candidate=candidate)
+                    checkpoint(validating=True)
+                    validating()
             stage = 'prepublication_verification'
             if clean(workspace, return_head=True) != candidate:
                 raise QueueError('Candidate changed while validation was running.')
@@ -1699,6 +1739,7 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
             return
         require_push_guard(sys.modules[__name__], root, config)
         recovery = None
+        recover_interrupted = os.name == 'nt' and expected_configuration is not None
         integrated = {}
         if consumer_checkout is not None:
             from GitFlowCheckoutSync import selected_worktree
@@ -1728,9 +1769,11 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     index = Path(git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'index'))
                     if file_digest(index) != recovery['index'] or git(workspace, 'rev-parse', 'HEAD') != recovery['candidate']:
                         raise QueueError('Candidate/index changed during ownership recovery; originals retained.')
-                    result = process_once(root, recovery['control'], recovery['candidate'], integrated=integrated)
+                    result = process_once(root, recovery['control'], recovery['candidate'], integrated=integrated,
+                                          recover_interrupted=recover_interrupted)
                 else:
-                    result = process_once(root, integrated=integrated, observe_idle_main=consumer_checkout is not None)
+                    result = process_once(root, integrated=integrated, observe_idle_main=consumer_checkout is not None,
+                                          recover_interrupted=recover_interrupted)
                 if result['state'] not in {'integrated', 'idle'}:
                     return
                 if result['state'] == 'integrated':

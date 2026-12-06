@@ -105,7 +105,7 @@ def require_available(q, selection):
 
 
 @contextmanager
-def inputs(q, workspace, evidence, policy, command, session_outputs=()):
+def inputs(q, workspace, evidence, policy, command, session_outputs=(), checkpoint=None):
     """Restore publishable project bytes with the parent-owned session after Unity stops."""
     from GitFlowSession import Snapshot
     selected = (policy or {}).get('local_unity_packages') if any(
@@ -113,6 +113,8 @@ def inputs(q, workspace, evidence, policy, command, session_outputs=()):
     names = list(dict.fromkeys([*session_outputs, *([MANIFEST, LOCK] if selected else [])]))
     snapshot = Snapshot(q, workspace, evidence, names) if names else None
     try:
+        if checkpoint is not None:
+            checkpoint(evidence, names)
         if not selected:
             yield lambda: None
             return

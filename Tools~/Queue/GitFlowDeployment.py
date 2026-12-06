@@ -9,7 +9,7 @@ REQUIRED = {'GitFlowQueue.py', 'GitFlowLease.py', 'GitFlowRepair.py', 'GitFlowMo
             'GitFlowUnity.py', 'GitFlowProcess.py', 'GitFlowStorage.py', 'GitFlowCapture.py',
             'GitFlowObserve.py', 'GitFlowPublisher.py', 'GitFlowDeployment.py', 'GitFlowRepairWorkspace.py', 'GitFlowSession.py', 'GitFlowFolderMetadata.py',
             'GitFlowSceneRecovery.py', 'GitFlowDerivedAssets.py', 'GitFlowCheckoutSync.py', 'GitFlowPushGuard.py',
-            'GitFlowWindowsTask.py'}
+            'GitFlowWindowsTask.py', 'GitFlowInterruptedValidation.py'}
 
 
 def deploy(q, workspace):
