@@ -307,8 +307,11 @@ class OwnershipAcceptance(unittest.TestCase):
             return result
         with mock.patch.object(leases, 'Lease', side_effect=factory), mock.patch.object(real_lease, 'start'), \
                 mock.patch.object(q, 'execute_gate', side_effect=gate), mock.patch.object(q, 'process_once', side_effect=process), \
-                mock.patch.object(q.time, 'sleep', side_effect=wait):
+                mock.patch.object(q.time, 'sleep', side_effect=wait), mock.patch.object(q, 'entries', wraps=q.entries) as reads:
             q.serve(self.repository)
+        self.assertTrue(reads.call_args_list)
+        expected_read = mock.call(self.repository, 'origin', [value['id']])
+        self.assertTrue(all(call == expected_read for call in reads.call_args_list))
         integrated = q.entries(self.repository, 'origin')[0][2]
         self.assertEqual(integrated['id'], value['id'])
         if tamper:

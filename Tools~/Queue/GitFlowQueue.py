@@ -1783,10 +1783,10 @@ def serve(root, expected_configuration=None, consumer_checkout=None):
                     config = configuration(root)
                     if digest(config) != recovery['configuration']:
                         raise QueueError('Configuration changed during ownership recovery; preserve the candidate.')
-                    rows = entries(root, config['remote'])
-                    original = next((row for row in rows if row[2]['id'] == recovery['request']), None)
-                    if not original:
+                    rows = entries(root, config['remote'], [recovery['request']])
+                    if not rows:
                         raise QueueError('Original interrupted request disappeared; recovery refused.')
+                    original, = rows
                     if original[2]['state'] == 'integrated':
                         recovery = None
                         remote_access_interrupted = False

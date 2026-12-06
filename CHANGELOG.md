@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.17 — 6 December 2026
+
+- Read the interrupted request's exact ref during publisher ownership recovery.
+
 ## 0.20.16 — 6 December 2026
 
 - Retry the first failed publisher remote read after 15 seconds, then resume the normal 60-second wait while access remains unavailable.
