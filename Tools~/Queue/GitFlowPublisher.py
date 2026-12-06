@@ -8,10 +8,48 @@ import re
 import sys
 
 
+MAX_WORKSPACE_ROOT_LENGTH = 259 - 220
+
+
+def suggested_workspace(root, common):
+    identity = hashlib.sha256(str(common).casefold().encode()).hexdigest()[:10]
+    return Path(root.anchor) / ('gfq' + identity)
+
+
+def validate_workspace(queue, root, path, *, common=None):
+    """Check the Unity path budget before creating any owner directories."""
+    path = Path(os.path.abspath(path))
+    if len(str(path)) > MAX_WORKSPACE_ROOT_LENGTH:
+        code = 'publisher_workspace_too_long'
+        cause = (f'The processor root must be at most {MAX_WORKSPACE_ROOT_LENGTH} characters. '
+                 'Unity requires the remaining path space.')
+    else:
+        path = queue.plain(path)
+        if not path.exists():
+            return path
+        code = 'publisher_workspace_occupied'
+        cause = 'The processor root already exists. GitFlow requires a new path.'
+
+    error = queue.QueueError(cause)
+    diagnostic = queue.failure_diagnostic(error, 'command')
+    diagnostic.update(cause_code=code, cause=cause,
+                      next_action=f'Choose a new processor root of at most {MAX_WORKSPACE_ROOT_LENGTH} characters.')
+    try:
+        recommended = queue.plain(suggested_workspace(root, common or queue.common(root)))
+        if len(str(recommended)) <= MAX_WORKSPACE_ROOT_LENGTH and not recommended.exists():
+            diagnostic['workspace_root'] = str(recommended)
+            diagnostic['next_action'] = f'Review the available processor root {recommended} and retry setup.'
+    except (queue.QueueError, OSError):
+        pass
+    error.diagnostic = diagnostic
+    raise error
+
+
 def settings(queue, root, remote, active_unity):
     """Reuse exact existing policy or propose a deterministic short root and exact Editor for a new publisher."""
     root = queue.plain(root)
-    control = queue.common(root) / 'gameforge_queue/configuration.json'
+    common = queue.common(root)
+    control = common / 'gameforge_queue/configuration.json'
     if control.exists():
         config = queue.configuration(root)
         if config['remote'] != remote:
@@ -42,10 +80,7 @@ def settings(queue, root, remote, active_unity):
     unity = next((path for path in candidates if path.is_file() and path.parent.parent.name == version), None)
     if unity is None:
         raise queue.QueueError('Install Unity ' + version + ' or select its executable manually in the publisher fields.')
-    identity = hashlib.sha256(str(queue.common(root)).casefold().encode()).hexdigest()[:10]
-    workspace = queue.plain(Path(root.anchor) / ('gfq' + identity))
-    if len(str(workspace)) + 220 > 259 or workspace.exists():
-        raise queue.QueueError('The suggested short workspace is unavailable: ' + str(workspace) + '. Choose a new root manually; existing content is preserved.')
+    workspace = validate_workspace(queue, root, suggested_workspace(root, common), common=common)
     initial_version = queue.publisher_base(root, remote, 'ProjectSettings/GeurtsGameForgeQueueVersion.txt')
     return dict(state='new_publisher', workspace_root=str(workspace), unity=str(unity), test_filter='',
                 initial_version=initial_version, automatic_repair=False,

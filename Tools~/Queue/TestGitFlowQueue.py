@@ -861,7 +861,7 @@ class QueueAcceptance(unittest.TestCase):
         self.assertFalse(control.exists())
         self.assertFalse(Path(ready['workspace_root']).exists())
 
-        from GitFlowPublisher import unity_policy
+        from GitFlowPublisher import MAX_WORKSPACE_ROOT_LENGTH, unity_policy, validate_workspace
         from GitFlowProcess import child_process
         import time
 
@@ -882,6 +882,34 @@ class QueueAcceptance(unittest.TestCase):
         rejected = json.loads(configure_with('--operator', '--enable-repair', expected_code=1))
         self.assertEqual(rejected['state'], 'blocked')
         self.assertFalse(workspace.exists())
+        unusable = self.root / ('do-not-echo-this-workspace-' + 'a' * MAX_WORKSPACE_ROOT_LENGTH)
+        invalid_setup = list(setup)
+        invalid_setup[invalid_setup.index('--workspace-root') + 1] = str(unusable)
+        failed = subprocess.run([*invalid_setup, '--operator'], cwd=self.root, capture_output=True, timeout=45)
+        self.assertEqual(failed.returncode, 1, (failed.stdout, failed.stderr))
+        diagnostic = json.loads(failed.stdout)['diagnostic']
+        self.assertEqual(diagnostic['cause_code'], 'publisher_workspace_too_long')
+        self.assertIn(str(MAX_WORKSPACE_ROOT_LENGTH), diagnostic['cause'])
+        self.assertEqual(diagnostic['workspace_root'], ready['workspace_root'])
+        self.assertNotIn(b'do-not-echo-this-workspace', failed.stdout + failed.stderr)
+        self.assertFalse(unusable.exists())
+        self.assertFalse(control.exists())
+
+        reserved = self.root / 'Reserved'
+        reserved.mkdir()
+        keepsake = reserved / 'keep.txt'
+        keepsake.write_bytes(b'existing workspace content')
+        with mock.patch('GitFlowPublisher.suggested_workspace', return_value=reserved):
+            with self.assertRaises(queue.QueueError) as occupied:
+                settings(queue, fresh, 'origin', str(editor))
+        self.assertEqual(occupied.exception.diagnostic['cause_code'], 'publisher_workspace_occupied')
+        self.assertNotIn('workspace_root', occupied.exception.diagnostic)
+        with self.assertRaises(queue.QueueError) as manual:
+            validate_workspace(queue, fresh, reserved)
+        self.assertEqual(manual.exception.diagnostic['workspace_root'], ready['workspace_root'])
+        self.assertEqual(keepsake.read_bytes(), b'existing workspace content')
+        self.assertFalse(control.exists())
+
         config_reply = json.loads(configure_with('--operator', expected_code=0))
         configured = queue.configuration(fresh)
         identity = queue.digest(configured)

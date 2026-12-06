@@ -183,6 +183,8 @@ $task
 & $python $runner --repository $control --remote origin inspect
 ```
 
+The processor root must be a new path of at most 39 characters. A long or occupied root returns `publisher_workspace_too_long` or `publisher_workspace_occupied`. Review the returned diagnostic's `workspace_root` when it offers an available alternative. If that field is absent, choose another unused short path. Setup leaves the selected directory and ownership records untouched when it rejects the path.
+
 With a manually located Editor, supply the project's exact executable to `publisher-settings --unity` before setup. Review the proposed workspace or choose a short, unused root. The `configure-unity` command reserves it using the Editor's native zero-warning compilation policy. Supply `--test-filter` when the project requires functional coverage. Every selected test must pass without skips. When the project authorizes automatic repair, add `--enable-repair --codex-executable <path> --model <model-id> --effort <effort>` to the reviewed configuration command.
 
 #### Prepare dependencies in the publisher worktree
@@ -345,7 +347,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.18",
+  "packageVersion": "0.20.19",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

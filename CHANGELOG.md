@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.19 — 6 December 2026
+
+- Report whether a publisher path is too long or already occupied and offer the available short root when one can be verified.
+
 ## 0.20.18 — 6 December 2026
 
 - Publish the final integrated request and release the publisher lease in one verified atomic Git push.
