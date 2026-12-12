@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.21 — 12 December 2026
+
+- Recover local checkout synchronization when Unity saves only the previous published bundle version, while keeping authored settings conflicts blocked for review.
+
 ## 0.20.20 — 12 December 2026
 
 - Keep Windows Unity directory-monitor files from blocking prepared-package validation while retaining the source and dependency checks.

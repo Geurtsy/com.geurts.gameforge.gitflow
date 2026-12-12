@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.20",
+  "packageVersion": "0.20.21",
   "publicationReady": true,
-  "recordedUtc": "2026-12-12T00:30:07.898703+00:00",
-  "documentationAuthorityCommit": "3d2836ec506e9c3e3e17e4bd4a958264cf93a9ee",
+  "recordedUtc": "2026-12-12T05:55:53.032617+00:00",
+  "documentationAuthorityCommit": "3d7eb52a46230f393987807dcae1a0651a502d54",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
+  "testedSourceCommit": "5135c2b320a3cb0a0bc620722f194a25d99c5120",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.20",
+      "version": "0.20.21",
       "source": "git",
-      "commit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0ccba18fbb6d97313f4e42a9948979af9bfbb74e"
+      "commit": "5135c2b320a3cb0a0bc620722f194a25d99c5120",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#5135c2b320a3cb0a0bc620722f194a25d99c5120"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.20/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.21/Native.xml",
   "queueAcceptance": {
-    "passed": 7,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.20/QueueAcceptance.log",
-    "testedSourceCommit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
-    "scope": "Verified Windows package-root Unity monitor files, strict rejection of actual package file and dependency drift, reviewed profile safety, and restoration of publishable inputs."
+    "report": "Documentation~/Evidence/0.20.21/QueueAcceptance.log",
+    "testedSourceCommit": "5135c2b320a3cb0a0bc620722f194a25d99c5120",
+    "scope": "Verified stale Unity bundle-version recovery, authored settings conflict refusal, preservation on interruption, Windows sharing checks, and guarded local synchronization."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.20/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.21/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.20/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.21/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.20/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.21/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.19.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.20.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
