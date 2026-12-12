@@ -101,6 +101,33 @@ class LocalUnityPackagesAcceptance(unittest.TestCase):
         self.assert_restored()
         self.assertEqual(source.read_bytes(), b'class Example { int member; }')
 
+    @unittest.skipUnless(os.name == 'nt', 'Unity directory-monitor files are Windows-specific')
+    def test_empty_root_monitor_file_does_not_change_prepared_inputs(self):
+        marker = self.prepared / ('~UnityDirMonSyncFile~' + 'a' * 32 + '~')
+        marker.touch()
+        with inputs(queue, self.repository, self.evidence, self.policy, self.command) as verify:
+            self.simulate_native_resolution()
+            marker.unlink()
+            marker.with_name('~UnityDirMonSyncFile~' + 'b' * 32 + '~').touch()
+            verify()
+        self.assert_restored()
+
+    @unittest.skipUnless(os.name == 'nt', 'Unity directory-monitor files are Windows-specific')
+    def test_monitor_like_names_do_not_hide_package_members(self):
+        name = '~UnityDirMonSyncFile~' + 'a' * 32 + '~'
+        nested = self.prepared / 'Runtime'
+        nested.mkdir()
+        for parent, contents in ((self.prepared, b'source data'), (nested, b'')):
+            with self.subTest(parent=parent.name):
+                marker = parent / name
+                with self.assertRaisesRegex(queue.QueueError, 'Local Unity package files changed'):
+                    with inputs(queue, self.repository, self.evidence, self.policy, self.command) as verify:
+                        self.simulate_native_resolution()
+                        marker.write_bytes(contents)
+                        verify()
+                self.assert_restored()
+                marker.unlink()
+
     def test_tampered_profile_and_repository_package_are_refused(self):
         good = self.profile.read_bytes()
         self.profile.write_bytes(good + b' ')

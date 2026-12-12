@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.19",
+  "packageVersion": "0.20.20",
   "publicationReady": true,
-  "recordedUtc": "2026-12-06T14:39:08.597545+00:00",
-  "documentationAuthorityCommit": "ba516a84a1b0a8dae48ad70abea0d631e585fdbc",
+  "recordedUtc": "2026-12-12T00:30:07.898703+00:00",
+  "documentationAuthorityCommit": "3d2836ec506e9c3e3e17e4bd4a958264cf93a9ee",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
+  "testedSourceCommit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.20.19",
+      "version": "0.20.20",
       "source": "git",
-      "commit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#6f669c055467565f1af3af6f5251c999ebe5f36e"
+      "commit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0ccba18fbb6d97313f4e42a9948979af9bfbb74e"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.20.19/Native.xml",
+  "testResult": "Documentation~/Evidence/0.20.20/Native.xml",
   "queueAcceptance": {
-    "passed": 1,
+    "passed": 7,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.20.19/QueueAcceptance.log",
-    "testedSourceCommit": "6f669c055467565f1af3af6f5251c999ebe5f36e",
-    "scope": "Checked the initial main version seed, specific diagnostics and safe suggestions for unusable workspace paths, mandatory compilation and confirmed guard before first service start."
+    "report": "Documentation~/Evidence/0.20.20/QueueAcceptance.log",
+    "testedSourceCommit": "0ccba18fbb6d97313f4e42a9948979af9bfbb74e",
+    "scope": "Verified Windows package-root Unity monitor files, strict rejection of actual package file and dependency drift, reviewed profile safety, and restoration of publishable inputs."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.20.19/Compiler.json"
+    "report": "Documentation~/Evidence/0.20.20/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.19/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.20.20/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.20.19/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.20.20/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.18.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.19.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
