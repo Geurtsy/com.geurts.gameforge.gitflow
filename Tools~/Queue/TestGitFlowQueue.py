@@ -270,6 +270,76 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertNotEqual(restored.read_bytes(), original)
 
+    def test_stale_generated_bundle_version_is_the_only_overlap_that_can_fast_forward(self):
+        from GitFlowCheckoutSync import UNITY_SETTINGS, fast_forward, resolve_preservation, snapshot
+
+        settings = self.repository / UNITY_SETTINGS
+        settings.parent.mkdir()
+        release_text = b'PlayerSettings:\n  bundleVersion: %s\n  companyName: Kept\n'
+        revisions = []
+        for version in ('1.0.0', '1.0.1', '1.0.2'):
+            settings.write_bytes(release_text % version.encode())
+            (self.repository / 'version.txt').write_bytes(version.encode() + b'\n')
+            queue.git(self.repository, 'add', UNITY_SETTINGS, 'version.txt')
+            queue.git(self.repository, 'commit', '-m', 'Generated version ' + version)
+            revisions.append(queue.git(self.repository, 'rev-parse', 'HEAD'))
+        _, before, accepted = revisions
+        queue.git(self.repository, 'switch', '--detach', accepted)
+        queue.git(self.repository, 'branch', '-f', 'main', before)
+        local = self.root / 'Local'
+        queue.git(self.repository, 'worktree', 'add', str(local), 'main')
+        config = dict(self.policy, native_version_command=[sys.executable, 'GitFlowUnity.py', 'synchronize-version'],
+                      native_version_outputs=[UNITY_SETTINGS])
+        journal = self.root / 'pending.json'
+        request = 'request_' + '1' * 40
+        common = queue.common(local)
+        local_settings = local / UNITY_SETTINGS
+        (local / 'feature.txt').write_bytes(b'staged local content\n')
+        queue.git(local, 'add', 'feature.txt')
+        (local / 'feature.txt').write_bytes(b'unstaged local content\n')
+        (local / 'draft.txt').write_bytes(b'untracked local content\n')
+        untouched = snapshot(queue, local)
+
+        def deliver():
+            return fast_forward(queue, local, before, accepted, common, journal, request, config)
+
+        for rejected in (release_text % b'1.0.0' + b'  display: Author edit\n', release_text % b'9.0.0'):
+            with self.subTest(rejected=rejected):
+                local_settings.write_bytes(rejected)
+                with self.assertRaisesRegex(queue.QueueError, 'Incoming changes overlap local work'):
+                    deliver()
+                self.assertEqual(local_settings.read_bytes(), rejected)
+                self.assertFalse(journal.exists())
+        stale = release_text % b'1.0.0'
+        local_settings.write_bytes(stale)
+        queue.git(local, 'add', UNITY_SETTINGS)
+        with self.assertRaisesRegex(queue.QueueError, 'Incoming changes overlap local work'):
+            deliver()
+        queue.git(local, 'restore', '--staged', '--', UNITY_SETTINGS)
+        real_git = queue.git
+
+        def interrupt(root, *args, **kwargs):
+            if args[0] == 'merge':
+                raise queue.QueueError('Interrupted before Git fast-forward')
+            return real_git(root, *args, **kwargs)
+
+        with mock.patch.object(queue, 'git', side_effect=interrupt):
+            with self.assertRaisesRegex(queue.QueueError, 'Interrupted before Git fast-forward'):
+                deliver()
+        pending = queue.read_json(journal)
+        self.assertEqual(pending['generated_bundle_version']['stale_version'], '1.0.0')
+        self.assertEqual(local_settings.read_bytes(), release_text % b'1.0.1')
+        self.assertIsNone(resolve_preservation(queue, journal, pending, local, before, common, None))
+        local_settings.write_bytes(stale)
+        self.assertIsNone(resolve_preservation(queue, journal, pending, local, before, common, None))
+        count, generated = deliver()
+        self.assertEqual(count, 2)
+        self.assertEqual(generated, dict(path=UNITY_SETTINGS, stale_version='1.0.0', installed_version='1.0.2'))
+        self.assertEqual(local_settings.read_bytes(), release_text % b'1.0.2')
+        self.assertEqual(snapshot(queue, local), untouched)
+        verified = resolve_preservation(queue, journal, queue.read_json(journal), local, accepted, common, None)
+        self.assertEqual(verified['generated_bundle_version'], generated)
+
     @unittest.skipUnless(os.name == 'nt', 'Requires Windows file sharing')
     def test_local_sync_retries_a_locked_incoming_file_without_partial_checkout(self):
         from GitFlowCheckoutSync import snapshot, sync
