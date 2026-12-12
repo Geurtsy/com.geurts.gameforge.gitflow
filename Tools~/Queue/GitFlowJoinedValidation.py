@@ -15,6 +15,14 @@ from GitFlowLocalUnityPackages import LOCK, MANIFEST, inputs
 SETTINGS = 'ProjectSettings/ProjectSettings.asset'
 VERSION = 'ProjectSettings/GeurtsGameForgeQueueVersion.txt'
 BUNDLE_VERSION = re.compile(rb'(?m)^  bundleVersion: [^\r\n]+')
+LFS_HOOKS = {
+    'post-commit': 'f3eb4d1f62924c09d481a0563a84b158c66eb2feb3431cfdb3e6760aab4d661d',
+    'post-merge': 'cecb594e8fa65831654fc95e96db9f1249e09c52810c6fbb2b428280aac22158',
+}
+COMMIT_IDENTITY = {
+    'GIT_AUTHOR_NAME': '%an', 'GIT_AUTHOR_EMAIL': '%ae', 'GIT_AUTHOR_DATE': '%aI',
+    'GIT_COMMITTER_NAME': '%cn', 'GIT_COMMITTER_EMAIL': '%ce', 'GIT_COMMITTER_DATE': '%cI',
+}
 
 
 class SeparateVersionRequired(Exception):
@@ -38,18 +46,31 @@ def editor_for(policy):
     return editor
 
 
-def may_use(q, workspace, policy):
-    editor = editor_for(policy)
-    if not editor or not policy.get('joined_native_validation'):
-        return None
+def history_mode(q, workspace):
+    """Choose the version checkout that preserves this repository's standard Git hooks."""
     hooks = q.plain(q.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'hooks'))
-    if any((hooks / name).is_file()
-           for name in ('pre-commit', 'prepare-commit-msg', 'commit-msg', 'post-commit', 'post-merge')):
-        return None
     if (q.git(workspace, 'config', '--type=bool', '--default=false', '--get', 'commit.gpgSign') != 'false'
             or q.git(workspace, 'replace', '--list')):
         return None
-    return editor
+    if any((hooks / name).exists() for name in ('pre-commit', 'prepare-commit-msg', 'commit-msg')):
+        return None
+    present = {name: hooks / name for name in LFS_HOOKS if (hooks / name).exists()}
+    if not present:
+        return 'fast_forward'
+    try:
+        if any(not q.plain(path).is_file() or q.file_digest(path) != LFS_HOOKS[name]
+               for name, path in present.items()):
+            return None
+        q.git(workspace, 'lfs', 'version')
+    except (q.QueueError, OSError):
+        return None
+    return 'lfs_commit'
+
+
+def may_use(q, workspace, policy):
+    editor = editor_for(policy)
+    if editor and policy.get('joined_native_validation') and (mode := history_mode(q, workspace)):
+        return editor, mode
 
 
 def bundle_stamp(original, version):
@@ -82,25 +103,44 @@ def verify_stamp(q, workspace, base, candidate, version):
         raise q.QueueError('Joined version commit differs from the Unity stamp and assigned version.')
 
 
-def materialize(q, workspace, base, candidate, version):
+def commit_with_lfs(q, workspace, base, candidate, version, evidence):
+    """Replay the exact prepared object through Git's ordinary commit and post-commit hook."""
+    fields = q.git(workspace, 'show', '-s', '--format=' + '%x00'.join(COMMIT_IDENTITY.values()), candidate)
+    environment = dict(zip(COMMIT_IDENTITY, fields.split('\0'), strict=True))
+    alternate = {'GIT_INDEX_FILE': str(q.plain(evidence / 'materialize-index'))}
+    identity = workspace_identity(q, workspace)
+    q.git(workspace, 'read-tree', base, env=alternate)
+    q.git(workspace, 'restore', '--worktree', '--source=' + candidate, '--', SETTINGS, VERSION, env=alternate)
+    # Keep the real index unchanged until Git commits. Interrupted recovery can restore
+    # these two unstaged outputs using its existing session snapshot.
+    if workspace_identity(q, workspace) != identity:
+        raise q.QueueError('Joined version replay changed the original index or parent.')
+    q.git(workspace, 'commit', '--only', '-m', 'Assign integration version ' + version,
+          '--', SETTINGS, VERSION, env=environment)
+
+
+def materialize(q, workspace, base, candidate, version, *, mode='fast_forward', evidence=None):
     """Advance only a clean workspace to the verified version commit."""
     verify_stamp(q, workspace, base, candidate, version)
     clean = q.clean(workspace, return_head=True)
     if clean == base:
-        hooks = q.plain(q.git(workspace, 'rev-parse', '--path-format=absolute', '--git-path', 'hooks'))
-        if (hooks / 'post-merge').is_file():
-            raise q.QueueError('A post-merge hook appeared during joined versioning; preserve the candidate.')
-        q.git(workspace, 'merge', '--ff-only', candidate)
+        if history_mode(q, workspace) != mode:
+            raise q.QueueError('Git hooks or commit settings changed during joined versioning; preserve the candidate.')
+        if mode == 'lfs_commit':
+            commit_with_lfs(q, workspace, base, candidate, version, evidence)
+        else:
+            q.git(workspace, 'merge', '--ff-only', candidate)
     if q.clean(workspace, return_head=True) != candidate:
         raise q.QueueError('The exact joined version commit could not be checked out.')
 
 
-def execute(q, workspace, evidence_root, config, editor, main, version, lease, arm, remember):
+def execute(q, workspace, evidence_root, config, eligible, main, version, lease, arm, remember):
     """Return the first gate's result or failure alongside its exact committed candidate."""
     from GitFlowFolderMetadata import prepare as metadata_plan
     import GitFlowUnity as unity
 
     policy = config['policy']
+    editor, mode = eligible
     check = policy['checks'][0]
     head, index = workspace_identity(q, workspace)
     if q.clean(workspace, return_head=True) != head:
@@ -132,7 +172,7 @@ def execute(q, workspace, evidence_root, config, editor, main, version, lease, a
 
     def checkpoint(_folder, outputs):
         q.durable(preparation / 'invocation.json', dict(run=identity, candidate=head, index=index,
-                  version=version, session_outputs=outputs, joined=True))
+                  version=version, session_outputs=outputs, joined=True, history_mode=mode))
         arm(preparation, outputs, joined=True)
 
     def verify_inputs():
@@ -198,7 +238,7 @@ def execute(q, workspace, evidence_root, config, editor, main, version, lease, a
     if error and candidate is None:
         raise error
     lease.guard()
-    materialize(q, workspace, head, candidate, version)
+    materialize(q, workspace, head, candidate, version, mode=mode, evidence=preparation)
     if error:
         return candidate, None, error
 
@@ -212,6 +252,6 @@ def execute(q, workspace, evidence_root, config, editor, main, version, lease, a
     environment = q.gate_environment(workspace, check)
     key = q.input_key(workspace, check, config['policy_hash'], environment)
     q.durable(gate / 'invocation.json', dict(run=identity, candidate=candidate, inputs=key,
-              editor=editor, joined_version=version, environment=environment, started_utc=started))
+              editor=editor, joined_version=version, history_mode=mode, environment=environment, started_utc=started))
     result = q.accept_gate(workspace, gate, check, identity, candidate, key, environment, started)
     return candidate, result, None

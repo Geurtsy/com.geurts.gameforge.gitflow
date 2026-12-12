@@ -1621,17 +1621,17 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 joined = None
                 if interruption and not interrupted_version and policy.get('joined_native_validation'):
                     from GitFlowJoinedValidation import execute as execute_joined, may_use
-                    editor = may_use(sys.modules[__name__], workspace, policy)
-                    looks_documentation_only = editor and documentation_source and documentation_scope(
+                    joined_setup = may_use(sys.modules[__name__], workspace, policy)
+                    looks_documentation_only = joined_setup and documentation_source and documentation_scope(
                         workspace, main, documentation_source, documentation_source, policy,
                         git(workspace, 'show', documentation_source + ':' + policy['version_file']).strip())
-                    if editor and not looks_documentation_only:
+                    if joined_setup and not looks_documentation_only:
                         def mark_joined_candidate(stamp):
                             interruption.joined_candidate(stamp)
                             update_state(root, control_dir=control, state='validating', request=value['id'], candidate=stamp)
 
                         try:
-                            joined = execute_joined(sys.modules[__name__], workspace, evidence_root, config, editor,
+                            joined = execute_joined(sys.modules[__name__], workspace, evidence_root, config, joined_setup,
                                                    main, version, lease, mark_native_version,
                                                    mark_joined_candidate)
                         except GateFailure as error:

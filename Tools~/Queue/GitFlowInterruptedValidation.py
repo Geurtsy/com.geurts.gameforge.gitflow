@@ -168,6 +168,7 @@ def restore(q, record, workspace, evidence_root, lease):
     if not materialized and (observed_head, observed_index) != (head, index):
         raise q.QueueError('Interrupted validation HEAD or index changed; all original work was preserved.')
     folder = None
+    mode = 'fast_forward'
     names = record.get('session_outputs', [])
     validate(q, names)
     if 'gate' in record:
@@ -182,6 +183,9 @@ def restore(q, record, workspace, evidence_root, lease):
             if q.digest(raw) != record['invocation_sha256']:
                 raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
             invocation = json.loads(raw.decode('utf-8-sig'))
+            mode = invocation.get('history_mode', mode)
+            if mode not in ('fast_forward', 'lfs_commit'):
+                raise q.QueueError('Interrupted native version invocation has an unsupported Git commit mode.')
             if (invocation['version'], invocation['index'], invocation['session_outputs'],
                     invocation.get('joined', False)) != (record['version'], index, names, record.get('joined', False)):
                 raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
@@ -212,7 +216,7 @@ def restore(q, record, workspace, evidence_root, lease):
         from GitFlowJoinedValidation import materialize
 
         lease.guard()
-        materialize(q, workspace, head, joined, record['version'])
+        materialize(q, workspace, head, joined, record['version'], mode=mode, evidence=recovered)
     elif q.clean(workspace, return_head=True) != head:
         raise q.QueueError('Interrupted validation could not restore the exact candidate.')
     state = 'restored_for_native_version' if record.get('phase') == 'native_version' else 'restored_for_new_validation'
