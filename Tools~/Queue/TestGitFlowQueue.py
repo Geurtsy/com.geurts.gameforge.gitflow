@@ -103,6 +103,76 @@ class UnityQualificationWorkerSelection(unittest.TestCase):
             self.assertIn(evidence.name + '/' + flat.name, status['evidence'])
 
 
+class UnityJoinedCandidateHandoff(unittest.TestCase):
+    """Use a contained child and real Git objects to exercise the candidate permit."""
+
+    native = """
+import json
+from pathlib import Path
+import sys
+import time
+evidence, root, run = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+proof = evidence / 'version-proof.json'
+temporary = proof.with_suffix('.pending')
+temporary.write_text(json.dumps(dict(protocol=1, project=root, version='1.2.3',
+    run=run, api='PlayerSettings.bundleVersion')), encoding='utf-8')
+temporary.replace(proof)
+permit = evidence / 'joined-candidate.json'
+deadline = time.monotonic() + 10
+while not permit.is_file() and time.monotonic() < deadline:
+    time.sleep(0.03)
+if not permit.is_file():
+    sys.exit(2)
+(evidence / 'permit-read.json').write_bytes(permit.read_bytes())
+"""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        temporary = tempfile.TemporaryDirectory(prefix='gq_joined_')
+        self.addCleanup(temporary.cleanup)
+        directory = Path(temporary.name).resolve()
+        self.root = directory / 'Repository'
+        self.evidence = directory / 'Evidence'
+        self.root.mkdir()
+        self.evidence.mkdir()
+        queue.git(self.root, 'init')
+        queue.git(self.root, 'config', 'user.name', 'GitFlow test')
+        queue.git(self.root, 'config', 'user.email', 'gitflow@example.invalid')
+        queue.git(self.root, 'commit', '--allow-empty', '-m', 'Approve candidate')
+        self.candidate = queue.git(self.root, 'rev-parse', 'HEAD')
+        self.arguments = SimpleNamespace(run='1' * 32, version='1.2.3')
+
+    def run_handoff(self, run, prepare_candidate):
+        import GitFlowUnity as unity
+        command = [sys.executable, '-c', self.native, str(self.evidence), str(self.root), run]
+        return unity.run_joined(command, self.root, subprocess.DEVNULL, time.monotonic() + 15,
+                                self.arguments, self.evidence, prepare_candidate)
+
+    def test_native_proof_precedes_exact_candidate_permit(self):
+        def prepare(_deadline):
+            self.assertFalse((self.evidence / 'joined-candidate.json').exists())
+            self.assertEqual(queue.read_json(self.evidence / 'version-proof.json')['run'], self.arguments.run)
+            return self.candidate
+
+        self.assertEqual(self.run_handoff(self.arguments.run, prepare), (0, self.candidate))
+        self.assertEqual(queue.read_json(self.evidence / 'permit-read.json'),
+                         dict(protocol=1, run=self.arguments.run, version=self.arguments.version,
+                              candidate=self.candidate))
+
+    def test_wrong_run_never_reaches_candidate_preparation(self):
+        prepare = mock.Mock(return_value=self.candidate)
+        with self.assertRaisesRegex(queue.QueueError, 'Native version proof does not match'):
+            self.run_handoff('2' * 32, prepare)
+        prepare.assert_not_called()
+        self.assertFalse((self.evidence / 'joined-candidate.json').exists())
+
+    def test_tree_object_cannot_be_used_as_candidate(self):
+        tree = queue.git(self.root, 'rev-parse', 'HEAD^{tree}')
+        with self.assertRaisesRegex(queue.QueueError, 'exact committed candidate'):
+            self.run_handoff(self.arguments.run, lambda _deadline: tree)
+        self.assertFalse((self.evidence / 'joined-candidate.json').exists())
+
+
 class QueueAcceptance(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='gq_', dir='C:/' if os.name == 'nt' else None)

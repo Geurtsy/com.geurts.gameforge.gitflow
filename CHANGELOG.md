@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0 — Unreleased
+
+- Add a controller-only native Unity handoff that saves the version and waits for a run-bound exact commit before starting the full compiler gate.
+
 ## 0.20.21 — 12 December 2026
 
 - Recover local checkout synchronization when Unity saves only the previous published bundle version, while keeping authored settings conflicts blocked for review.
