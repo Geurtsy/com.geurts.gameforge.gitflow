@@ -1,0 +1,10 @@
+test_stale_generated_bundle_version_is_the_only_overlap_that_can_fast_forward (TestGitFlowQueue.QueueAcceptance.test_stale_generated_bundle_version_is_the_only_overlap_that_can_fast_forward) ... ok
+test_local_sync_refreshes_restored_file_stat_before_fast_forward (TestGitFlowQueue.QueueAcceptance.test_local_sync_refreshes_restored_file_stat_before_fast_forward) ... ok
+test_local_sync_retries_a_locked_incoming_file_without_partial_checkout (TestGitFlowQueue.QueueAcceptance.test_local_sync_retries_a_locked_incoming_file_without_partial_checkout) ... ok
+test_local_sync_retains_legacy_post_fast_forward_failure (TestGitFlowQueue.QueueAcceptance.test_local_sync_retains_legacy_post_fast_forward_failure) ... ok
+test_selected_sync_blocks_overlap_and_unreceipted_remote_main (TestGitFlowQueue.QueueAcceptance.test_selected_sync_blocks_overlap_and_unreceipted_remote_main) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 403.004s
+
+OK
