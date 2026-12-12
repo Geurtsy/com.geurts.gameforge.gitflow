@@ -7,6 +7,7 @@ import re
 import stat
 
 from GitFlowRepairWorkspace import parallel_files
+import GitFlowCheckoutPackages as packages
 
 
 UNITY_SETTINGS = 'ProjectSettings/ProjectSettings.asset'
@@ -52,10 +53,12 @@ def head(queue, target, *, expected_common=None):
     return fields[1]
 
 
-def snapshot(queue, target, *, refresh_index=False):
+def snapshot(queue, target, *, refresh_index=False, index_file=None):
     # The real fast-forward needs Git's stat cache refreshed for restored, byte-identical files.
-    options = {'env': {'GIT_OPTIONAL_LOCKS': '1'}} if refresh_index else {}
-    status = queue.git(target, 'status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all', **options)
+    env = {'GIT_OPTIONAL_LOCKS': '1'} if refresh_index else {}
+    if index_file is not None:
+        env['GIT_INDEX_FILE'] = str(index_file)
+    status = queue.git(target, 'status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all', env=env)
     names = []
     index = {}
     needs_index = set()
@@ -101,7 +104,7 @@ def snapshot(queue, target, *, refresh_index=False):
             working.update(observed)
 
     if needs_index:
-        for row in filter(None, queue.git(target, 'ls-files', '--stage', '-z').split('\0')):
+        for row in filter(None, queue.git(target, 'ls-files', '--stage', '-z', env=env).split('\0')):
             metadata, name = row.split('\t', 1)
             if name in needs_index:
                 index[name] = metadata
@@ -192,11 +195,22 @@ def generated_bundle_overlap(queue, target, before, accepted, policy, local):
     return dict(path=UNITY_SETTINGS, stale_version=previous.decode('ascii'), installed_version=incoming.decode('ascii'))
 
 
-def without_generated_bundle(local):
+def without_paths(local, names):
     status, working, index = local
-    parts = [line for line in status.split('\0') if not (line.startswith('1 ') and line.split(' ', 8)[-1] == UNITY_SETTINGS)]
-    return ('\0'.join(parts), {key: value for key, value in working.items() if key != UNITY_SETTINGS},
-            {key: value for key, value in index.items() if key != UNITY_SETTINGS})
+    parts = [line for line in status.split('\0') if not (line.startswith('1 ') and line.split(' ', 8)[-1] in names)]
+    return ('\0'.join(parts), {key: value for key, value in working.items() if key not in names},
+            {key: value for key, value in index.items() if key not in names})
+
+
+def preservation_details(pending):
+    result = dict(preserved=len(pending['working']))
+    if generated := pending.get('generated_bundle_version'):
+        result['generated_bundle_version'] = generated
+    if reconciliation := pending.get('package_reconciliation'):
+        paths = sorted(reconciliation['paths'])
+        result['reconciled_packages'] = paths
+        result['preserved'] += len(paths)
+    return result
 
 
 def fast_forward(queue, target, before, accepted, expected_common, journal, request, policy):
@@ -205,33 +219,52 @@ def fast_forward(queue, target, before, accepted, expected_common, journal, requ
     incoming = [name for name in queue.git(target, 'diff', '--no-renames', '--name-only', '-z', before, accepted).split('\0') if name]
     initial = snapshot(queue, target, refresh_index=True)
     generated = None
+    edits = None
     if conflict := overlap(initial[1], incoming):
-        if conflict == overlap((UNITY_SETTINGS,), (UNITY_SETTINGS,)):
-            generated = generated_bundle_overlap(queue, target, before, accepted, policy, initial)
-        if not generated:
+        supported = set((*packages.FILES, UNITY_SETTINGS)) & initial[1].keys() & set(incoming)
+        if conflict != overlap(supported, supported):
             raise queue.QueueError('Incoming changes overlap local work: ' + conflict[0])
+        if UNITY_SETTINGS in supported:
+            generated = generated_bundle_overlap(queue, target, before, accepted, policy, initial)
+            if not generated:
+                raise queue.QueueError('Incoming changes overlap local work: ' + UNITY_SETTINGS)
+        if package_paths := supported - {UNITY_SETTINGS}:
+            edits = packages.plan(queue, target, before, accepted, initial, package_paths)
+            if not edits:
+                raise queue.QueueError('Incoming changes overlap local work: ' + sorted(package_paths)[0])
     require_windows_checkout_sharing(queue, target, incoming)
-    expected = without_generated_bundle(initial) if generated else initial
+    pre_sync = without_paths(initial, {UNITY_SETTINGS}) if generated else initial
+    expected = without_paths(pre_sync, edits) if edits else pre_sync
     status, working, index = expected
     pending = dict(schema=queue.SCHEMA, checkout=str(target), before=before, main=accepted,
                    request=request, snapshot=queue.digest(expected), status_digest=queue.digest(status),
                    working=working, index=index, started_utc=queue.utc())
     if generated:
         pending.update(generated_bundle_version=generated, original_snapshot=queue.digest(initial))
+    if edits:
+        pending.update(package_reconciliation=packages.create_prepared(queue, target, journal, edits, initial[1]),
+                       original_snapshot=queue.digest(initial), pre_sync_snapshot=queue.digest(pre_sync))
     queue.durable(journal, pending)
     if generated:
         if head(queue, target, expected_common=expected_common) != before or snapshot(queue, target) != initial:
             raise queue.QueueError('The worktree changed before restoring the stale generated bundle version.')
         queue.git(target, 'restore', '--source=' + before, '--worktree', '--', UNITY_SETTINGS)
-        if snapshot(queue, target, refresh_index=True) != expected:
+        if snapshot(queue, target, refresh_index=True) != pre_sync:
             raise queue.QueueError('The worktree changed while restoring the stale generated bundle version.')
+        if edits:
+            _, _, index_file, _ = packages.handoff(queue, target, journal, pending)
+            pending['package_reconciliation']['index'] = queue.file_digest(index_file)
+            queue.durable(journal, pending)
+    if edits:
+        packages.fast_forward(queue, target, journal, pending, pre_sync, expected_common)
+        return preservation_details(pending)
     queue.git(target, 'read-tree', '-n', '-m', '-u', before, accepted)
     if snapshot(queue, target) != expected or head(queue, target, expected_common=expected_common) != before:
         raise queue.QueueError('The worktree changed during the fast-forward preflight.')
     queue.git(target, 'merge', '--ff-only', '--no-autostash', '--no-overwrite-ignore', accepted)
     if snapshot(queue, target) != expected or head(queue, target, expected_common=expected_common) != accepted:
         raise queue.QueueError('Post-sync verification found a changed local worktree. Review it before continuing.')
-    return len(working), generated
+    return preservation_details(pending)
 
 
 def sync(queue, root, config, target, recent=None, *, idle_main=None, acknowledge=None):
@@ -309,6 +342,11 @@ def resolve_preservation(queue, journal, pending, target, current, expected_comm
         else:
             queue.durable(archive, pending)
         return dict(state='reviewed', main=current, request=pending['request'], review_archive=str(archive))
+    if 'package_reconciliation' in pending:
+        if packages.resume(queue, target, journal, pending, current, expected_common):
+            return dict(state='synchronized', before=pending['before'], main=current, request=pending['request'],
+                        **preservation_details(pending))
+        return None
     expected = {pending.get('snapshot')}
     generated = pending.get('generated_bundle_version')
     if generated and current == pending['before']:
@@ -318,11 +356,8 @@ def resolve_preservation(queue, journal, pending, target, current, expected_comm
             or head(queue, target, expected_common=expected_common) != current):
         raise queue.QueueError('Prior fast-forward preservation remains unverified. Review the retained journal.')
     if current == pending['main']:
-        result = dict(state='synchronized', before=pending['before'], main=current, request=pending['request'],
-                      preserved=len(pending['working']))
-        if generated:
-            result['generated_bundle_version'] = generated
-        return result
+        return dict(state='synchronized', before=pending['before'], main=current, request=pending['request'],
+                    **preservation_details(pending))
     return None
 
 
@@ -368,11 +403,9 @@ def sync_locked(queue, root, config, target, recent, record, expected_common, id
                     or not queue.ancestor(root, value['source'], main)):
                 raise queue.QueueError('The integrated request does not prove the exact accepted main.')
             queue.verify_published_evidence(root, identity, value)
-            preserved, generated = fast_forward(queue, target, before, main, expected_common, journal,
-                                                value['id'], config['policy'])
-            result.update(state='synchronized', preserved=preserved)
-            if generated:
-                result['generated_bundle_version'] = generated
+            preservation = fast_forward(queue, target, before, main, expected_common, journal,
+                                        value['id'], config['policy'])
+            result.update(state='synchronized', **preservation)
     except (queue.QueueError, OSError, ValueError, KeyError, TypeError) as error:
         result.update(state='blocked', detail=type(error).__name__ + ': ' + str(error))
         if journal.exists():
