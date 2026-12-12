@@ -1,6 +1,7 @@
 # IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md
 # and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 """Checkpoint and resume an exact Windows validation after its owning process exits."""
+import json
 from pathlib import Path
 import re
 import uuid
@@ -19,6 +20,16 @@ def workspace_identity(q, workspace):
     return head, q.file_digest(q.plain(index))
 
 
+def version_session_outputs(policy):
+    from GitFlowLocalUnityPackages import LOCK, MANIFEST, native
+
+    outputs = [*policy.get('native_version_outputs', []), policy['version_file']]
+    command = policy.get('native_version_command')
+    if command and policy.get('local_unity_packages') and native(command, 'synchronize-version'):
+        outputs.extend([MANIFEST, LOCK])
+    return list(dict.fromkeys(outputs))
+
+
 class Checkpoint:
     def __init__(self, q, control):
         self.q = q
@@ -35,6 +46,39 @@ class Checkpoint:
         if parent is not None:
             self.value['parent'] = parent
         self.q.durable(self.path, self.value)
+
+    def arm_version(self, config, control_commit, request, workspace, owner, base_main, version, folder, names):
+        head, index = workspace_identity(self.q, workspace)
+        raw = self.q.plain(folder / 'invocation.json').read_bytes()
+        invocation = json.loads(raw.decode('utf-8-sig'))
+        if (invocation['candidate'], invocation['index'], invocation['version'], invocation['session_outputs']) != (
+                head, index, version, names):
+            raise self.q.QueueError('Native version inputs changed before writing the interruption checkpoint.')
+        self.value = dict(schema=1, phase='native_version', control=control_commit, request=request['id'],
+                          source=request['source'], candidate=head, index=index, base_main=base_main, version=version,
+                          configuration=self.q.digest(config), owner=owner, written_utc=self.q.utc(),
+                          gate=folder.name, session_outputs=names, invocation_sha256=self.q.digest(raw))
+        self.q.durable(self.path, self.value)
+
+    def select_version(self, config, control_commit, request):
+        if request['state'] != 'preparing':
+            return None
+        record = self.read()
+        if record is None or record.get('phase') != 'native_version':
+            return None
+        exact = dict(control=control_commit, request=request['id'], source=request['source'],
+                     configuration=self.q.digest(config))
+        if any(record.get(key) != value for key, value in exact.items()):
+            return None
+        policy = config['policy']
+        names = record.get('session_outputs')
+        validate(self.q, names)
+        if (not policy.get('native_version_command') or policy['version_file'] not in names
+                or not set(names) <= set(version_session_outputs(policy))
+                or any(not isinstance(record.get(name), str) or not COMMIT.fullmatch(record[name])
+                       for name in ('base_main', 'candidate'))):
+            raise self.q.QueueError('Interrupted native version checkpoint differs from its configured workspace.')
+        return record
 
     def gate(self, folder, names):
         self.value.update(gate=folder.name, session_outputs=names)
@@ -107,14 +151,28 @@ def restore(q, record, workspace, evidence_root, lease):
     names = record.get('session_outputs', [])
     validate(q, names)
     if 'gate' in record:
-        if not re.fullmatch(r'[a-zA-Z0-9_.-]+_[0-9a-f]{32}', record['gate']):
+        version_phase = record.get('phase') == 'native_version'
+        pattern = r'version_[0-9a-f]{32}' if version_phase else r'[a-zA-Z0-9_.-]+_[0-9a-f]{32}'
+        if not isinstance(record['gate'], str) or not re.fullmatch(pattern, record['gate']):
             raise q.QueueError('Interrupted validation gate identity is malformed.')
         folder = q.plain(evidence_root / record['gate'])
-        invocation = q.read_json(folder / 'invocation.json')
+        invocation_path = folder / 'invocation.json'
+        if version_phase:
+            raw = q.plain(invocation_path).read_bytes()
+            if q.digest(raw) != record['invocation_sha256']:
+                raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
+            invocation = json.loads(raw.decode('utf-8-sig'))
+            if (invocation['version'], invocation['index'], invocation['session_outputs']) != (
+                    record['version'], index, names):
+                raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
+        else:
+            invocation = q.read_json(invocation_path)
         if invocation['candidate'] != head or not folder.name.endswith('_' + invocation['run']):
             raise q.QueueError('Interrupted gate invocation differs from the candidate.')
         if (folder / 'failure.json').exists():
             raise q.QueueError('Interrupted gate recorded a validation failure; explicit continuation is required.')
+        if version_phase:
+            folder = q.plain(folder / 'version-originals')
     status = q.git(workspace, 'status', '--porcelain', '-z', '--untracked-files=all').split('\0')
     if any(item and (not item.startswith(' M ') or item[3:] not in names) for item in status):
         raise q.QueueError('Interrupted gate left changes outside its declared outputs; the workspace was preserved.')
@@ -130,4 +188,5 @@ def restore(q, record, workspace, evidence_root, lease):
         snapshot.restore(retain_failed_outputs=True)
     if q.clean(workspace, return_head=True) != head:
         raise q.QueueError('Interrupted validation could not restore the exact candidate.')
-    q.durable(recovered / 'recovery.json', dict(candidate=head, state='restored_for_new_validation'))
+    state = 'restored_for_native_version' if record.get('phase') == 'native_version' else 'restored_for_new_validation'
+    q.durable(recovered / 'recovery.json', dict(candidate=head, state=state))
