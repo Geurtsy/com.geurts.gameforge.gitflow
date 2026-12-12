@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.20 — 12 December 2026
+
+- Keep Windows Unity directory-monitor files from blocking prepared-package validation while retaining the source and dependency checks.
+
 ## 0.20.19 — 6 December 2026
 
 - Report whether a publisher path is too long or already occupied and offer the available short root when one can be verified.

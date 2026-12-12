@@ -263,7 +263,7 @@ With the publisher stopped and the shared lease released, run the adopted `GitFl
 
 Before claiming a request that requires native versioning or mandatory compilation, GitFlow checks the configured profile hash and prepared package identities. An unavailable or changed profile leaves the original request queued and records `waiting_for_local_unity_packages` with the cause. Restore the exact reviewed inputs and the background publisher will check again on its normal polling interval. Already published requests can finish synchronization using their existing receipts.
 
-The publisher verifies the candidate pin and package identities, then selects the prepared files for native versioning and the full compilation gate. It checks Unity's actual package resolution and observes local paths, sizes and modification times before and after validation. It reuses file enumeration metadata within each scan and checks directories again before opening them. The parent restores the tracked manifest and lock bytes after the child stops and checks that the candidate is clean before publishing. Receipts record package identities, versions and the profile identity. Other leaf commands and the portable game manifest keep their normal dependencies.
+The publisher verifies the candidate pin and package identities, then selects the prepared files for native versioning and the full compilation gate. It checks Unity's actual package resolution and observes local paths, sizes and modification times before and after validation. It reuses file enumeration metadata within each scan and checks directories again before opening them. On Windows, an empty Unity directory-monitor file matching the engine name at a package root is excluded from the comparison. Nested files, nonempty files and reparse points remain subject to the package inventory checks. The parent restores the tracked manifest and lock bytes after the child stops and checks that the candidate is clean before publishing. Receipts record package identities, versions and the profile identity. Other leaf commands and the portable game manifest keep their normal dependencies.
 
 Final receipt publication inherits the evidence blobs from the verified published record. GitFlow still verifies the remote request before recording synchronization and rechecks portable evidence when resuming.
 
@@ -347,7 +347,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.19",
+  "packageVersion": "0.20.20",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

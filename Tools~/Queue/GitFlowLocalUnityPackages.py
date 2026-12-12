@@ -10,6 +10,7 @@ import stat
 MANIFEST = 'Packages/manifest.json'
 LOCK = 'Packages/packages-lock.json'
 COMPATIBILITY = 'com.geurts.gameforge.compatibility'
+WINDOWS_DIRECTORY_MONITOR_FILE = re.compile(r'~UnityDirMonSyncFile~[0-9a-f]{32}~')
 
 
 def validate(q, policy):
@@ -53,6 +54,7 @@ def observe(q, root):
             raise q.QueueError('Unsupported private Unity package member: ' + folder)
         if prefix:
             members[prefix] = [current.st_size, current.st_mtime_ns]
+        windows_package_root = os.name == 'nt' and not prefix
         with os.scandir(folder) as entries:
             for entry in entries:
                 info = entry.stat(follow_symlinks=False)
@@ -61,6 +63,11 @@ def observe(q, root):
                         or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
                         or not (directory or stat.S_ISREG(info.st_mode))):
                     raise q.QueueError('Unsupported private Unity package member: ' + entry.path)
+                # Unity briefly creates an empty synchronization file in each watched package root.
+                # Keep ordinary files, nested members and reparse points subject to the same checks.
+                if (windows_package_root and not directory and info.st_size == 0
+                        and WINDOWS_DIRECTORY_MONITOR_FILE.fullmatch(entry.name)):
+                    continue
                 relative = f'{prefix}/{entry.name}' if prefix else entry.name
                 if directory:
                     pending.append((entry.path, relative))
