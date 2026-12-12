@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.21.0 — Unreleased
+## 0.21.0 — 12 December 2026
 
 - Add opt-in single-launch Unity versioning and full compilation with an exact candidate handoff and fenced interruption recovery.
 - Recover a publisher interrupted during native version assignment from the original request and merged source after fresh ownership, archiving temporary package and version bytes before restoration.

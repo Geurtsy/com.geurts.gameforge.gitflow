@@ -1,0 +1,12 @@
+{
+  "assemblies": 79,
+  "candidate": "651d7eb5e8b439c8eac24c621ad528742b0d0d9c",
+  "checkout_synced": true,
+  "errors": 0,
+  "exact_lease_publication": true,
+  "request": "request_f27ec816d3ef96d355552c4a2b11fb6fa3a84533",
+  "source": "98e9aa177a96336e1c6c4d30222bedb052796686",
+  "state": "verified",
+  "version": "0.1.2",
+  "warnings": 0
+}
