@@ -652,7 +652,9 @@ class OwnershipAcceptance(unittest.TestCase):
 
         lease_type = leases.Lease
         if failure == 'interruption':
-            with mock.patch.object(unity, 'execute', side_effect=fake_unity), mock.patch.object(lease_type, 'close'):
+            # Simulate a dead publisher without leaving its heartbeat thread in the test process.
+            with mock.patch.object(unity, 'execute', side_effect=fake_unity), \
+                    mock.patch.object(lease_type, 'start'), mock.patch.object(lease_type, 'close'):
                 with self.assertRaises(SystemExit):
                     q.process_once(self.repository, recover_interrupted=True)
             previous, owner = leases.snapshot(q, self.repository, 'origin')
