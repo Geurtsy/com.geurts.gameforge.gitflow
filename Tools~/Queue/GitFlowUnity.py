@@ -12,7 +12,7 @@ import time
 import xml.etree.ElementTree as xml
 
 from GitFlowQueue import QueueError, durable, plain, file_digest
-from GitFlowProcess import process_run
+from GitFlowProcess import child_process, process_run
 import GitFlowQueue as queue
 from GitFlowFolderMetadata import begin_native, finish_native
 
@@ -55,15 +55,68 @@ def retain_qualification_diagnostics(evidence, private, assemblies, run, candida
                 dict(run=run, candidate=candidate, private_report_sha256=report_sha256, assemblies=reported))
 
 
-def execute(arguments):
-    deadline = time.monotonic() + 7200
+def verify_version_proof(evidence, root, version, run=None):
+    proof = queue.read_json(evidence / 'version-proof.json')
+    if (proof.get('protocol') != 1 or proof.get('version') != version or plain(proof.get('project', '')) != root
+            or run is not None and (type(proof['protocol']) is not int or proof.get('run') != run
+                                    or proof.get('api') != 'PlayerSettings.bundleVersion')):
+        raise QueueError('Native version proof does not match this exact publisher project and assigned version.')
+
+
+def run_joined(command, root, output, deadline, arguments, evidence, prepare_candidate, cancelled=None):
+    """Wait for the native stamp and permit only a real candidate commit from the controller."""
+    with child_process(command, cwd=root, stdout=output, stderr=output, stdin=subprocess.DEVNULL) as child:
+        def remaining_time():
+            if cancelled is not None and cancelled.is_set():
+                raise RuntimeError('Owned process cancelled after its publication lease was lost.')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, 0)
+            return remaining
+
+        while not (evidence / 'version-proof.json').is_file():
+            remaining_time()
+            if child.poll() is not None:
+                raise QueueError('Unity stopped before providing the joined native version proof.')
+            time.sleep(0.2)
+        remaining_time()
+        verify_version_proof(evidence, root, arguments.version, arguments.run)
+        candidate = prepare_candidate(deadline)
+        if (not isinstance(candidate, str) or not re.fullmatch('[0-9a-f]{40}', candidate)
+                or queue.git(root, 'cat-file', '-t', candidate) != 'commit'):
+            raise QueueError('The controller did not supply an exact committed candidate for joined compilation.')
+        if child.poll() is not None:
+            raise QueueError('Unity stopped before receiving the joined candidate permit.')
+        remaining_time()
+        durable(evidence / 'joined-candidate.json', dict(protocol=1, run=arguments.run,
+                version=arguments.version, candidate=candidate))
+        while True:
+            remaining = remaining_time()
+            try:
+                return child.wait(timeout=min(0.5, remaining) if cancelled is not None else remaining), candidate
+            except subprocess.TimeoutExpired:
+                if cancelled is None:
+                    raise
+
+
+def execute(arguments, *, prepare_candidate=None, timeout=7200, cancelled=None):
+    """Run the required native action and full compiler qualifier with an optional version handoff."""
+    candidate = arguments.candidate if arguments.action != 'synchronize-version' else None
+    if prepare_candidate is not None and (arguments.action != 'compile-project' or candidate is not None
+            or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', arguments.version or '')
+            or not re.fullmatch('[0-9a-f]{32}', arguments.run or '')):
+        raise QueueError('Joined compilation requires an assigned version, a fresh run and a controller commitment.')
+    deadline = time.monotonic() + timeout
     root, editor, evidence = plain(arguments.repository), plain(arguments.unity), plain(arguments.evidence)
     if not editor.is_file():
         raise QueueError('Configured Unity Editor is unavailable.')
     if arguments.action == 'compile-project' and (evidence == root or evidence.is_relative_to(root)):
         raise QueueError('Full compiler evidence must be outside the project; select the publisher workspace Evidence folder.')
     evidence.mkdir(parents=True, exist_ok=True)
-    if any((evidence / name).exists() for name in ['Unity.log', 'compilation.json', 'result.json', 'version-proof.json', 'Results.xml']):
+    outputs = ['Unity.log', 'compilation.json', 'result.json', 'version-proof.json', 'Results.xml']
+    if prepare_candidate is not None:
+        outputs.extend(['joined-candidate.json', 'version-proof.json.pending'])
+    if any((evidence / name).exists() for name in outputs):
         raise QueueError('Native evidence output already exists. Preserve it and select a fresh invocation folder.')
     log = evidence / 'Unity.log'
     command = [str(editor), '-batchmode', '-nographics', '-nosound', '-projectPath', str(root), '-logFile', str(log)]
@@ -71,9 +124,14 @@ def execute(arguments):
         command.extend(['-quit', '-executeMethod', 'Geurts.GameForge.GitFlow.Editor.GitFlowNativeGate.SynchronizeVersion',
                         '-gitFlowVersion', arguments.version, '-gitFlowEvidence', str(evidence), '-gitFlowVersionProofProtocol', '1'])
     elif arguments.action == 'compile-project':
-        command.extend(['-executeMethod', 'Geurts.GameForge.GitFlow.Editor.GitFlowNativeGate.BeginCompilation',
-                        '-gitFlowEvidence', str(evidence), '-gitFlowRun', arguments.run, '-gitFlowCandidate', arguments.candidate,
-                        '-gitFlowCompilationProtocol', '1'])
+        method = 'StampAndCompile' if prepare_candidate is not None else 'BeginCompilation'
+        command.extend(['-executeMethod', 'Geurts.GameForge.GitFlow.Editor.GitFlowNativeGate.' + method,
+                        '-gitFlowEvidence', str(evidence), '-gitFlowRun', arguments.run, '-gitFlowCompilationProtocol', '1'])
+        if prepare_candidate is None:
+            command.extend(['-gitFlowCandidate', candidate])
+        else:
+            command.extend(['-gitFlowJoinedProtocol', '1', '-gitFlowVersion', arguments.version,
+                            '-gitFlowVersionProofProtocol', '1'])
     else:
         if not arguments.test_filter:
             raise QueueError('Select the project-owned required test filter before configuring publication.')
@@ -83,12 +141,17 @@ def execute(arguments):
     metadata = begin_native(queue, root, editor)
     try:
         with (evidence / 'process.log').open('wb') as output:
-            result = process_run(command, cwd=root, stdout=output, stderr=output, timeout=max(1, deadline - time.monotonic()))
+            if prepare_candidate is None:
+                returncode = process_run(command, cwd=root, stdout=output, stderr=output,
+                                         timeout=max(1, deadline - time.monotonic())).returncode
+            else:
+                returncode, candidate = run_joined(command, root, output, deadline, arguments, evidence,
+                                                   prepare_candidate, cancelled=cancelled)
     except subprocess.TimeoutExpired:
         # process_run has stopped its owned child tree before raising this timeout.
         finish_native(queue, metadata, editor, 'timed_out')
         raise
-    finish_native(queue, metadata, editor, result.returncode)
+    finish_native(queue, metadata, editor, returncode)
     native_seconds = time.monotonic() - native_started
     if not log.is_file():
         raise QueueError('Unity did not complete successfully; inspect retained Unity.log and process.log.')
@@ -98,23 +161,21 @@ def execute(arguments):
         existing = json.loads((evidence / 'diagnostics.json').read_text(encoding='utf-8-sig')) if (evidence / 'diagnostics.json').exists() else {}
         durable(evidence / 'diagnostics.json', dict(existing, complete_matching_diagnostics=sorted(set(diagnostics + existing.get('complete_matching_diagnostics', []))), full_log_sha256=file_digest(log)))
         raise QueueError('Compiler warning/error in the complete Unity log; required gate failed.')
-    if result.returncode:
+    if returncode:
         raise QueueError('Unity did not complete successfully; inspect retained Unity.log and process.log.')
     if arguments.action == 'synchronize-version':
-        proof = json.loads((evidence / 'version-proof.json').read_text(encoding='utf-8-sig'))
-        if proof.get('protocol') != 1 or proof.get('version') != arguments.version or plain(proof.get('project', '')) != root:
-            raise QueueError('Native version proof does not match this exact publisher project and assigned version.')
+        verify_version_proof(evidence, root, arguments.version)
     if arguments.action == 'run-tests':
         report = xml.parse(evidence / 'Results.xml').getroot()
         if (report.attrib.get('result') != 'Passed' or int(report.attrib.get('failed', '0')) != 0
                 or int(report.attrib.get('skipped', '0')) != 0 or int(report.attrib.get('passed', '0')) < 1):
             raise QueueError('Required native tests did not all pass, or no tests ran.')
-        durable(evidence / 'result.json', dict(run=arguments.run, candidate=arguments.candidate, status='passed',
+        durable(evidence / 'result.json', dict(run=arguments.run, candidate=candidate, status='passed',
                 warnings=0, errors=0, skipped=0, tests=int(report.attrib['passed'])))
     elif arguments.action == 'compile-project':
         report = json.loads((evidence / 'compilation.json').read_text(encoding='utf-8-sig'))
         if (report.get('full_script_rebuild_requested') is not True or report.get('pipeline_started') is not True
-                or report.get('expected_assemblies', 0) < 1 or report.get('run') != arguments.run or report.get('candidate') != arguments.candidate
+                or report.get('expected_assemblies', 0) < 1 or report.get('run') != arguments.run or report.get('candidate') != candidate
                 or report.get('observed_warnings') != 0 or report.get('observed_errors') != 0):
             raise QueueError('Native compilation callback did not prove a full script rebuild.')
         compatibility = plain(report.get('compatibility_package_root', ''))
@@ -138,7 +199,7 @@ def execute(arguments):
             qualification_command.extend(['--workers', str(workers)])
         with private_log.open('xb') as output:
             qualified = process_run(qualification_command, cwd=root, stdout=output, stderr=output,
-                                    timeout=max(1, deadline - time.monotonic()))
+                                timeout=max(1, deadline - time.monotonic()), cancelled=cancelled)
         qualification_bytes = (private / 'qualification.json').read_bytes()
         qualification = json.loads(qualification_bytes.decode('utf-8-sig'))
         report_sha256 = queue.digest(qualification_bytes)
@@ -153,7 +214,7 @@ def execute(arguments):
                 and (workers is None or qualification.get('parallelWorkers') == min(workers, len(assemblies)))
                 and all(item.get('exitCode') == 0 and item.get('diagnosticCount') == 0 for item in assemblies)
                 and qualifier_unchanged)
-        durable(evidence / 'compiler-qualification.json', dict(run=arguments.run, candidate=arguments.candidate,
+        durable(evidence / 'compiler-qualification.json', dict(run=arguments.run, candidate=candidate,
                 status='passed' if complete else 'failed', diagnostic_policy_version=qualification.get('diagnosticPolicyVersion'),
                 assemblies=len(assemblies), diagnostics=sum(item.get('diagnosticCount', 0) for item in assemblies),
                 inputs_unchanged=qualification.get('inputsUnchanged'), policy_copies_unchanged=qualification.get('diagnosticPolicyCopiesUnchanged'),
@@ -164,9 +225,9 @@ def execute(arguments):
                 parallel_workers=qualification.get('parallelWorkers', 1),
                 private_evidence_scope='Owner-local sibling folder; source/reference inventory and derived binaries are not portable artifacts.'))
         if not complete:
-            retain_qualification_diagnostics(evidence, private, assemblies, arguments.run, arguments.candidate, report_sha256)
+            retain_qualification_diagnostics(evidence, private, assemblies, arguments.run, candidate, report_sha256)
             raise QueueError('Unsuppressed full compiler qualification failed; preserve the private owner evidence before retrying.')
-        durable(evidence / 'result.json', dict(run=arguments.run, candidate=arguments.candidate, status='passed', warnings=0, errors=0, skipped=0,
+        durable(evidence / 'result.json', dict(run=arguments.run, candidate=candidate, status='passed', warnings=0, errors=0, skipped=0,
                 full_script_rebuild=True, native_report_sha256=file_digest(evidence / 'compilation.json'), full_log_sha256=file_digest(log),
                 native_compilation_seconds=native_seconds,
                 compiler_qualification_seconds=time.monotonic() - qualification_started,

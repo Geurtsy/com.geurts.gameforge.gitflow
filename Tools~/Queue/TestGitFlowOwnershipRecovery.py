@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
+import time
 import unittest
 from unittest import mock
 
@@ -424,6 +426,283 @@ class OwnershipAcceptance(unittest.TestCase):
         gate, = resumed['receipt']['checks']
         result = q.read_json(Path(gate['folder']) / 'result.json')
         self.assertEqual((result['warnings'], result['errors']), (0, 0))
+
+    def interrupted_native_version(self, *, tamper=None):
+        from GitFlowLocalUnityPackages import COMPATIBILITY, LOCK, MANIFEST
+        from GitFlowProcess import child_process
+
+        settings = 'ProjectSettings.asset'
+        original_settings = b'bundleVersion: 1.0.0\r\n'
+        package = 'com.unity.ugui'
+        revision = 'f' * 40
+        prepared = self.root / 'Prepared'
+        prepared.mkdir()
+        q.durable(prepared / 'package.json', dict(name=package, version='2.6.1'))
+        profile = self.root / 'profile.json'
+        q.durable(profile, dict(schema=1, compatibility_revision=revision, packages={
+            package: dict(path=str(prepared), original_version='2.6.0', prepared_version='2.6.1')}))
+        (self.repository / 'Packages').mkdir()
+        q.durable(self.repository / MANIFEST, dict(dependencies={
+            package: '2.6.0', COMPATIBILITY: 'https://example.invalid/compatibility.git#' + revision}))
+        q.durable(self.repository / LOCK, dict(dependencies={
+            package: dict(version='2.6.0', source='registry'),
+            COMPATIBILITY: dict(hash=revision, source='git')}))
+        (self.repository / settings).write_bytes(original_settings)
+        q.git(self.repository, 'add', '--', settings, MANIFEST, LOCK)
+        q.git(self.repository, 'commit', '-m', 'Configure the prepared package fixture')
+        q.git(self.repository, 'push', 'origin', 'main')
+        main = q.git(self.repository, 'rev-parse', 'HEAD')
+        baseline = {name: (self.repository / name).read_bytes() for name in (MANIFEST, LOCK)}
+        started = self.root / 'native-started'
+        helper = self.root / 'GitFlowUnity.py'
+        helper.write_text(
+            'import json, sys, time\n'
+            'from pathlib import Path\n'
+            'mode, evidence, first, second = sys.argv[1:]\n'
+            'manifest = json.loads(Path("Packages/manifest.json").read_bytes())["dependencies"]\n'
+            'lock = Path("Packages/packages-lock.json")\n'
+            'resolved = json.loads(lock.read_bytes())\n'
+            'resolved["dependencies"]["com.unity.ugui"].update('
+            'source="local", version=manifest["com.unity.ugui"])\n'
+            'lock.write_text(json.dumps(resolved), encoding="utf-8")\n'
+            'if mode == "synchronize-version":\n'
+            '    Path("ProjectSettings.asset").write_bytes(("bundleVersion: " + first + "\\r\\n").encode())\n'
+            '    pending = Path(second + ".pending")\n'
+            '    if not Path(second).exists():\n'
+            '        pending.write_text("ready", encoding="utf-8")\n'
+            '        pending.replace(second)\n'
+            '        time.sleep(60)\n'
+            'else:\n'
+            '    report = dict(run=second, candidate=first, status="passed", warnings=0, errors=0, skipped=0)\n'
+            '    (Path(evidence) / "result.json").write_text(json.dumps(report), encoding="utf-8")\n',
+            encoding='utf-8')
+        version_command = [sys.executable, str(helper), 'synchronize-version', '{evidence}', '{version}', str(started)]
+        compilation = dict(self.policy['checks'][0], command=[
+            sys.executable, str(helper), 'compile-project', '{evidence}', '{candidate}', '{run}'])
+        policy = dict(self.policy, checks=[compilation], native_version_command=version_command,
+                      native_version_outputs=[settings], local_unity_packages=dict(profile=str(profile), sha256=q.file_digest(profile)))
+        control_dir = q.common(self.repository) / 'gameforge_queue'
+        config = dict(q.configuration(self.repository), policy=policy, policy_hash=q.digest(policy))
+        q.durable(control_dir / 'configuration.json', config)
+        q.durable(self.workspace_root / 'ownership.json', config)
+        request = self.source()
+        workspace = self.workspace_root / 'Workspace'
+        driver = 'import sys; sys.path.insert(0, sys.argv[1]); import GitFlowQueue as q; q.process_once(sys.argv[2], recover_interrupted=True)'
+        arguments = [sys.executable, '-B', '-c', driver, str(Path(q.__file__).parent), str(self.repository)]
+
+        with child_process(arguments, cwd=self.repository, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as publisher:
+            deadline = time.monotonic() + 35
+            while not started.is_file():
+                self.assertIsNone(publisher.poll(), 'The disposable publisher exited before native changes.')
+                self.assertLess(time.monotonic(), deadline, 'The native fixture never mutated its worktree.')
+                time.sleep(0.1)
+            checkpoint = q.read_json(control_dir / 'validation-interruption.json')
+            self.assertEqual(checkpoint['phase'], 'native_version')
+            self.assertEqual(set(checkpoint['session_outputs']), {MANIFEST, LOCK, settings, 'version.txt'})
+            self.assertEqual(q.git(workspace, 'rev-parse', 'HEAD'), checkpoint['candidate'])
+            for name, data in baseline.items():
+                self.assertNotEqual((workspace / name).read_bytes(), data)
+
+        identity, reference, original = q.entries(self.repository, 'origin')[0]
+        self.assertEqual(original['state'], 'preparing')
+        self.assertEqual(checkpoint['control'], identity)
+        self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), main)
+        previous_lease, owner = leases.snapshot(q, self.repository, 'origin')
+        dirty = {name: (workspace / name).read_bytes() for name in (*baseline, settings)}
+        evidence = self.workspace_root / 'Evidence' / request['id']
+        if tamper == 'staged':
+            (workspace / 'feature.txt').write_bytes(b'Unrelated staged source\n')
+            q.git(workspace, 'add', 'feature.txt')
+        if tamper == 'receipt':
+            location = evidence / checkpoint['gate'] / 'invocation.json'
+            location.write_bytes(location.read_bytes() + b' ')
+
+        clock = [0.0]
+        lease_type = leases.Lease
+        with mock.patch.object(leases, 'Lease', side_effect=lambda *args: lease_type(*args, clock=lambda: clock[0])):
+            with self.assertRaises(leases.Contended):
+                q.process_once(self.repository, recover_interrupted=True)
+            self.assertEqual(leases.snapshot(q, self.repository, 'origin')[0], previous_lease)
+            clock[0] += owner['lease_seconds']
+            if tamper:
+                match = 'HEAD or index changed' if tamper == 'staged' else 'invocation no longer matches'
+                with self.assertRaisesRegex(q.QueueError, match):
+                    q.process_once(self.repository, recover_interrupted=True)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', reference), identity)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), main)
+                for name, data in dirty.items():
+                    self.assertEqual((workspace / name).read_bytes(), data)
+                if tamper == 'staged':
+                    self.assertEqual(q.git(workspace, 'diff', '--cached', '--name-only'), 'feature.txt')
+                return
+            result = q.process_once(self.repository, recover_interrupted=True)
+
+        self.assertEqual((result['id'], result['version'], result['state']), (request['id'], '1.0.1', 'integrated'))
+        self.assertEqual(len(result['attempts']), 1)
+        self.assertTrue(q.ancestor(self.repository, checkpoint['candidate'], result['main_commit']))
+        self.assertTrue(q.ancestor(self.repository, identity, q.remote_ref(self.repository, 'origin', reference)))
+        recovery, = list(evidence.glob('interrupted_*'))
+        receipt = q.read_json(recovery / 'session-restoration.json')
+        self.assertEqual(set(receipt['restored']), set(dirty))
+        for name, data in dirty.items():
+            self.assertEqual((recovery / receipt['failed_outputs'][name]['artifact']).read_bytes(), data)
+        self.assertEqual((workspace / settings).read_bytes(), b'bundleVersion: 1.0.1\r\n')
+        for name, data in baseline.items():
+            self.assertEqual((workspace / name).read_bytes(), data)
+        gate, = result['receipt']['checks']
+        proof = q.read_json(Path(gate['folder']) / 'result.json')
+        self.assertEqual((proof['candidate'], proof['warnings'], proof['errors']), (result['main_commit'], 0, 0))
+
+    def test_abandoned_native_version_recovers_same_request_after_the_full_lease_window(self):
+        self.interrupted_native_version()
+
+    def test_abandoned_native_version_preserves_unrelated_staging(self):
+        self.interrupted_native_version(tamper='staged')
+
+    def test_abandoned_native_version_rejects_changed_invocation_evidence(self):
+        self.interrupted_native_version(tamper='receipt')
+
+    def joined_case(self, *, failure=None):
+        import GitFlowUnity as unity
+        from GitFlowJoinedValidation import SETTINGS, VERSION
+        from GitFlowLocalUnityPackages import COMPATIBILITY, LOCK, MANIFEST
+
+        package = 'com.unity.ugui'
+        revision = 'f' * 40
+        editor = self.root / 'Unity.exe'
+        editor.touch()
+        version_path = self.repository / VERSION
+        version_path.parent.mkdir()
+        version_path.write_bytes(b'1.0.0\n')
+        (self.repository / SETTINGS).write_bytes(b'PlayerSettings:\n  bundleVersion: 1.0.0\n')
+        (self.repository / 'Packages').mkdir()
+        q.durable(self.repository / MANIFEST, dict(dependencies={
+            package: '2.6.0', COMPATIBILITY: 'https://example.invalid/compatibility.git#' + revision}))
+        q.durable(self.repository / LOCK, dict(dependencies={
+            package: dict(version='2.6.0', source='registry'),
+            COMPATIBILITY: dict(hash=revision, source='git')}))
+        q.git(self.repository, 'add', '--', VERSION, SETTINGS, MANIFEST, LOCK)
+        q.git(self.repository, 'commit', '-m', 'Set up the joined Unity policy fixture')
+        q.git(self.repository, 'push', 'origin', 'main')
+        base = q.git(self.repository, 'rev-parse', 'HEAD')
+        original = {name: (self.repository / name).read_bytes() for name in (MANIFEST, LOCK)}
+        package_dir = self.root / 'Prepared'
+        package_dir.mkdir()
+        q.durable(package_dir / 'package.json', dict(name=package, version='2.6.1'))
+        profile = self.root / 'profile.json'
+        q.durable(profile, dict(schema=1, compatibility_revision=revision, packages={
+            package: dict(path=str(package_dir), original_version='2.6.0', prepared_version='2.6.1')}))
+
+        adapter = self.root / 'GitFlowUnity.py'
+        adapter.write_text(
+            'import argparse,json,sys\n'
+            'from pathlib import Path\n'
+            'p=argparse.ArgumentParser()\n'
+            'p.add_argument("--repository"); p.add_argument("--unity"); p.add_argument("--evidence")\n'
+            'p.add_argument("--candidate"); p.add_argument("--run")\n'
+            'a=p.parse_args(sys.argv[2:]); assert sys.argv[1]=="compile-project"\n'
+            'manifest=json.loads(Path("Packages/manifest.json").read_bytes())["dependencies"]\n'
+            'lock=Path("Packages/packages-lock.json"); data=json.loads(lock.read_bytes())\n'
+            'data["dependencies"]["com.unity.ugui"].update(source="local",version=manifest["com.unity.ugui"])\n'
+            'lock.write_text(json.dumps(data),encoding="utf-8")\n'
+            'report=dict(run=a.run,candidate=a.candidate,status="passed",warnings=0,errors=0,skipped=0)\n'
+            '(Path(a.evidence)/"result.json").write_text(json.dumps(report),encoding="utf-8")\n',
+            encoding='utf-8')
+        shared = ['--repository', '{repository}', '--unity', str(editor), '--evidence', '{evidence}']
+        compiler = dict(self.policy['checks'][0], command=[
+            sys.executable, str(adapter), 'compile-project', *shared, '--run', '{run}', '--candidate', '{candidate}'])
+        final = dict(self.policy['checks'][0], name='final_probe', kind='final')
+        policy = dict(self.policy, version_file=VERSION, native_version_outputs=[SETTINGS], checks=[compiler, final],
+                      native_version_command=[sys.executable, str(adapter), 'synchronize-version', *shared, '--version', '{version}'],
+                      local_unity_packages=dict(profile=str(profile), sha256=q.file_digest(profile)),
+                      documentation_only=False)
+        control = q.common(self.repository) / 'gameforge_queue'
+        config = dict(q.configuration(self.repository), policy=policy, policy_hash=q.digest(policy))
+        q.durable(control / 'configuration.json', config)
+        q.durable(self.workspace_root / 'ownership.json', config)
+        activation = q.set_joined_native_validation(self.repository, q.digest(config), True)
+        selected = q.configuration(self.repository)
+        self.assertEqual(q.digest(selected), activation['configuration_identity'])
+        self.assertEqual(selected['policy'], dict(policy, joined_native_validation=True))
+        request = self.source()
+        workspace = self.workspace_root / 'Workspace'
+        joined_commits = []
+
+        def fake_unity(arguments, *, prepare_candidate, timeout, cancelled):
+            self.assertEqual(timeout, compiler['timeout_seconds'])
+            self.assertFalse(cancelled.is_set())
+            self.assertEqual(arguments.unity, str(editor))
+            (workspace / SETTINGS).write_bytes(b'PlayerSettings:\n  bundleVersion: 1.0.1\n')
+            manifest = q.read_json(workspace / MANIFEST)['dependencies']
+            dependencies = q.read_json(workspace / LOCK)
+            dependencies['dependencies'][package].update(source='local', version=manifest[package])
+            q.durable(workspace / LOCK, dependencies)
+            prior = q.git(workspace, 'rev-parse', 'HEAD')
+            stamp = prepare_candidate(time.monotonic() + 10)
+            joined_commits.append(stamp)
+            self.assertEqual(q.git(workspace, 'rev-parse', 'HEAD'), prior)
+            proof = q.read_json(control / 'validation-interruption.json')
+            self.assertEqual((proof['candidate'], proof['joined_candidate']), (prior, stamp))
+            if failure == 'interruption':
+                raise SystemExit()
+            if failure == 'warning':
+                raise unity.QueueError('Joined fixture compiler warning')
+            q.durable(Path(arguments.evidence) / 'result.json', dict(
+                run=arguments.run, candidate=stamp, status='passed', warnings=0, errors=0))
+
+        lease_type = leases.Lease
+        if failure == 'interruption':
+            # Simulate a dead publisher without leaving its heartbeat thread in the test process.
+            with mock.patch.object(unity, 'execute', side_effect=fake_unity), \
+                    mock.patch.object(lease_type, 'start'), mock.patch.object(lease_type, 'close'):
+                with self.assertRaises(SystemExit):
+                    q.process_once(self.repository, recover_interrupted=True)
+            previous, owner = leases.snapshot(q, self.repository, 'origin')
+            clock = [0.0]
+            with mock.patch.object(leases, 'Lease', side_effect=lambda *args: lease_type(*args, clock=lambda: clock[0])):
+                with self.assertRaises(leases.Contended):
+                    q.process_once(self.repository, recover_interrupted=True)
+                self.assertEqual(leases.snapshot(q, self.repository, 'origin')[0], previous)
+                self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), base)
+                clock[0] += owner['lease_seconds']
+                result = q.process_once(self.repository, recover_interrupted=True)
+        elif failure == 'warning':
+            with mock.patch.object(unity, 'execute', side_effect=fake_unity):
+                with self.assertRaises(q.QueueError):
+                    q.process_once(self.repository, recover_interrupted=True)
+            self.assertEqual(q.remote_ref(self.repository, 'origin', 'refs/heads/main'), base)
+            failed, = q.entries(self.repository, 'origin')
+            self.assertEqual(failed[2]['state'], 'validation_failed')
+            self.assertEqual(failed[2]['attempts'][0]['candidate'], joined_commits[0])
+            self.assertEqual(q.clean(workspace, return_head=True), joined_commits[0])
+            return
+        else:
+            with mock.patch.object(unity, 'execute', side_effect=fake_unity):
+                result = q.process_once(self.repository, recover_interrupted=True)
+
+        self.assertEqual((result['id'], result['state'], result['version']), (request['id'], 'integrated', '1.0.1'))
+        self.assertEqual(joined_commits, [result['main_commit']])
+        gate, final_gate = result['receipt']['checks']
+        self.assertEqual(gate['name'], 'compile_project')
+        self.assertEqual(final_gate['name'], 'final_probe')
+        for check in (gate, final_gate):
+            self.assertEqual(q.read_json(Path(check['folder']) / 'result.json')['candidate'], joined_commits[0])
+        overlay = q.read_json(Path(gate['folder']) / 'local-unity-packages.json')
+        self.assertEqual(overlay['candidate'], joined_commits[0])
+        self.assertNotIn(str(package_dir), json.dumps(overlay))
+        for name, original_bytes in original.items():
+            self.assertEqual((workspace / name).read_bytes(), original_bytes)
+        receipt, = q.entries(self.repository, 'origin')
+        q.verify_published_evidence(self.repository, receipt[0], receipt[2])
+
+    def test_joined_gate_publishes_only_after_the_same_candidate_passes_remaining_checks(self):
+        self.joined_case()
+
+    def test_joined_compiler_failure_preserves_candidate_and_blocks_publication(self):
+        self.joined_case(failure='warning')
+
+    def test_joined_crash_recovers_the_recorded_version_commit_under_fresh_ownership(self):
+        self.joined_case(failure='interruption')
 
     def test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation(self):
         self.interrupted_validation()

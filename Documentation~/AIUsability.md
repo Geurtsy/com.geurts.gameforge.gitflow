@@ -22,6 +22,8 @@ The Windows task has a five-minute trigger alongside sign-in and error restart s
 
 For an interrupted Windows gate, the replacement can restore the committed originals of the declared existing outputs after checking the workspace HEAD, index, Git blob identities and exact invocation. It archives the interrupted bytes under the original request's local evidence before restoring them. Unknown changes, missing evidence, different HEAD/index and a recorded gate failure require review. A stopped publisher retains its intentional stop marker and follows the normal operator resume procedure.
 
+Before native versioning changes tracked files, a reviewed Windows publisher saves the merged HEAD, raw Git index identity, assigned version, original request control, and the originals of declared tracked outputs. A replacement waits out the unchanged lease, verifies the same preparing request, base main and source ancestry, archives temporary bytes, and restores those originals before versioning again. A configured package overlay participates in the same restoration. The required checks still run for the freshly stamped exact candidate. Local index drift, unrelated work, changed evidence or a recorded native failure require review.
+
 A reviewed Windows publisher can also recover a validating commit saved locally just before the checkpoint push. The remote request must still advertise that commit's exact preparing parent. The replacement checks the saved request transition, artifacts, source and base ancestry, version, and clean candidate before pushing the same checkpoint under a fresh lease and running all required gates.
 
 ### Shorter ownership timing and adoption
@@ -275,6 +277,10 @@ Use the published Compatibility owner for exact dependency preparation and coher
 
 `GitFlowUnity.py compile-project` requires its evidence directory outside the Unity project. It performs a native full script rebuild and scans the complete log, then invokes the installed Compatibility qualifier over every actual source-bearing compiler response with compiler/analyzer default diagnostics. With stable Compatibility 0.5.0 or later and at least 16 available logical CPUs, it requests twelve workers and verifies the reported count against the number of responses. Otherwise the installed qualifier selects the count. Private response copies restore default diagnostics while preserving the compiler inputs. The shared deadline includes both stages.
 
+A reviewed Windows publisher running GitFlow 0.21.0 with the matching Unity GitFlow package can opt into single-launch validation. Use configure-unity with --joined-native-validation for a new publisher, or run set-joined-native-validation --operator --expected-configuration <reviewed-identity> --mode enabled after stopping an existing publisher between requests. Refresh the scheduled task's reviewed configuration identity using the ordinary registration and startup procedure. Use --mode disabled to return to separate native invocations. Leave this option off with older Unity GitFlow packages.
+
+The first required check must be the standard Unity compilation command for the same Editor and project as versioning. Documentation-only applicability, native metadata recovery and custom commit or merge hooks keep the separate invocation path. The controller captures the version and temporary package file originals before launch, verifies the saved version, prepares an exact version-only commit in a private index and records its identity before allowing Unity to start compilation. Full native rebuild, independent compiler qualification and every remaining check still apply. The required gate receipt identifies the exact stamped commit. On a proven interruption, a replacement owner restores the captured originals and reruns the mandatory checks under fresh ownership. A prepared stamped commit is retained when its exact version-only transition verifies.
+
 The gate emits flat portable `result.json` and `compiler-qualification.json` with run/candidate identities and hashes. Full input inventories, copied responses and derived assemblies remain in a private sibling `<evidence>.compiler-private` directory; its launcher log is private too. Retain those owner-local records and publish only safe summaries. Any diagnostics, ignored immutable code assets, incomplete inputs or changed native/private-policy inputs fail the gate. No success receipt is written after failure.
 
 ## Project repair and remaining safeguards
@@ -347,7 +353,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.20.21",
+  "packageVersion": "0.21.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
