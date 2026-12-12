@@ -417,13 +417,45 @@ def ancestor(root, before, after):
     return git(root, 'merge-base', before, after) == before
 
 
+def unchanged_publisher_files(root, records, status_args):
+    """Recheck worktree-only stat changes against Git without updating the index."""
+    if records[-1]:
+        return False
+    names, blobs = [], []
+    for record in records[:-1]:
+        if record.startswith('# '):
+            continue
+        fields = record.split(' ', 8)
+        if len(fields) != 9:
+            return False
+        kind, change, submodule, head_mode, index_mode, worktree_mode, head_blob, index_blob, name = fields
+        if (kind != '1' or change != '.M' or submodule != 'N...'
+                or not (head_mode == index_mode == worktree_mode and head_mode in {'100644', '100755'})
+                or head_blob != index_blob or not re.fullmatch('[0-9a-f]{40}', index_blob)):
+            return False
+        relative = Path(name)
+        if relative.anchor or '..' in relative.parts:
+            return False
+        _, metadata = plain_with_stat(Path(root) / relative)
+        if metadata is None or not stat.S_ISREG(metadata.st_mode):
+            return False
+        names.append(name)
+        blobs.append(index_blob)
+    for offset in range(0, len(names), 64):
+        selected = names[offset:offset + 64]
+        if git(root, 'hash-object', '--', *selected).splitlines() != blobs[offset:offset + 64]:
+            return False
+    return git(root, *status_args).split('\0') == records
+
+
 def clean(root, *, merge_head=None, return_head=False):
     """Require a clean checkout and optionally return its exact HEAD."""
     commit = None
     if return_head and merge_head is not None:
-        records = git(root, 'status', '--porcelain=v2', '-z', '--branch', '--no-ahead-behind',
-                      '--untracked-files=all').split('\0')
-        if any(record and not record.startswith('# ') for record in records):
+        status_args = ('status', '--porcelain=v2', '-z', '--branch', '--no-ahead-behind', '--untracked-files=all')
+        records = git(root, *status_args).split('\0')
+        if (any(record and not record.startswith('# ') for record in records)
+                and not unchanged_publisher_files(root, records, status_args)):
             raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
         identities = [record.removeprefix('# branch.oid ') for record in records if record.startswith('# branch.oid ')]
         if records[-1] or len(identities) != 1 or not re.fullmatch(r'[0-9a-f]{40}', identities[0]):
@@ -431,7 +463,10 @@ def clean(root, *, merge_head=None, return_head=False):
         commit = identities[0]
     else:
         if git(root, 'status', '--porcelain', '--untracked-files=all'):
-            raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
+            status_args = ('status', '--porcelain=v2', '-z', '--untracked-files=all')
+            if not return_head or not unchanged_publisher_files(
+                    root, git(root, *status_args).split('\0'), status_args):
+                raise QueueError('Checkout contains uncommitted/untracked work; preserve it: ' + str(root))
         if return_head:
             fields = git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD', 'HEAD').splitlines()
             if len(fields) != 2 or not re.fullmatch(r'[0-9a-f]{40}', fields[1]):

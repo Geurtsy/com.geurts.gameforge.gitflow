@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.3 — 13 December 2026
+
+- Recheck Windows line-ending rewrites in the publisher by their exact Git blobs before reporting a dirty candidate. Preserve the index and reject real working or staged changes.
+
 ## 0.21.2 — 12 December 2026
 
 - Allow single-launch versioning and compilation with the standard Git LFS hooks. Preserve the ordinary post-commit hook and require the exact version commit verified by Unity.

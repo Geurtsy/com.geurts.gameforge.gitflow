@@ -1860,6 +1860,36 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(merge_head.read_bytes(), contents)
         self.assertEqual(queue.git(workspace, 'rev-parse', 'HEAD'), self.base)
 
+    def test_publisher_accepts_native_lf_rewrite_without_touching_the_index(self):
+        root = self.repository
+        name = "native-output.asset"
+        path = root / name
+        canonical = b"native serialization\n"
+        queue.git(root, "config", "core.autocrlf", "true")
+        path.write_bytes(canonical.replace(b"\n", b"\r\n"))
+        queue.git(root, "add", "--", name)
+        queue.git(root, "commit", "-m", "Seed native session file")
+        head = queue.git(root, "rev-parse", "HEAD")
+        self.assertEqual(canonical, queue.run(["git", "show", "HEAD:" + name], root))
+        path.write_bytes(canonical)
+        self.assertIn("1 .M ", queue.git(root, "status", "--porcelain=v2", "--", name))
+        index = root / ".git/index"
+        before_index = index.read_bytes()
+        self.assertEqual(head, queue.clean(root, return_head=True))
+        merge_head = Path(queue.git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))
+        self.assertEqual(head, queue.clean(root, merge_head=merge_head, return_head=True))
+        self.assertEqual(before_index, index.read_bytes())
+        self.assertEqual(canonical, path.read_bytes())
+
+        path.write_bytes(b"authored content\n")
+        with self.assertRaisesRegex(queue.QueueError, "uncommitted/untracked work"):
+            queue.clean(root, return_head=True)
+        queue.git(root, "add", "--", name)
+        path.write_bytes(canonical)
+        with self.assertRaisesRegex(queue.QueueError, "uncommitted/untracked work"):
+            queue.clean(root, return_head=True)
+        self.assertEqual(b"authored content", queue.git(root, "show", ":" + name).encode("utf-8"))
+
     def test_publisher_refuses_nested_directory_as_its_workspace(self):
         config = dict(queue.configuration(self.repository), workspace_root=str(self.repository))
         nested = self.repository / 'Workspace'

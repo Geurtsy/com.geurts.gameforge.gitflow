@@ -1,4 +1,8 @@
-# GitFlow 0.21.2 validation
+# GitFlow 0.21.3 validation
+
+The publisher rechecks worktree-only stat changes using Git's clean filters. The real-Git regression covers an LF rewrite of a tracked CRLF checkout, preservation of the index, and rejection of changed content and staged edits.
+
+## GitFlow 0.21.2 validation
 
 The focused real-Git checkout tests use the installed Git LFS hooks. They check the exact version commit, actual post-commit invocation, and recovery if the publisher is interrupted before that commit. See the [exact package release checks](AIUsabilityValidation.json).
 
@@ -372,7 +376,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.2",
+  "packageVersion": "0.21.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
