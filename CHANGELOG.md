@@ -2,7 +2,7 @@
 
 ## 0.21.0 — Unreleased
 
-- Add a controller-only native Unity handoff that saves the version and waits for a run-bound exact commit before starting the full compiler gate.
+- Add opt-in single-launch Unity versioning and full compilation with an exact candidate handoff and fenced interruption recovery.
 - Recover a publisher interrupted during native version assignment from the original request and merged source after fresh ownership, archiving temporary package and version bytes before restoration.
 
 ## 0.20.21 — 12 December 2026

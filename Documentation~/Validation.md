@@ -1,6 +1,6 @@
 # GitFlow 0.21.0 validation
 
-GitFlow source 005e2981f982acb13082c3dd2b9071d6f74e0ff1 ran the joined adapter in a disposable Unity 6000.6.10f1 checkout. Native full rebuild and independent qualification passed on fixture commit cf46a7ff28477d3f88f70727550001ea40cfc9e5 across 79 assemblies with zero warnings and errors. The checkout index and original version and package files were preserved. The package was resolved from an archive of its committed source for this fixture. Live use of the joined adapter and release validation are pending.
+GitFlow source 005e2981f982acb13082c3dd2b9071d6f74e0ff1 ran the joined adapter in a disposable Unity 6000.6.10f1 checkout. Native full rebuild and independent qualification passed on fixture commit cf46a7ff28477d3f88f70727550001ea40cfc9e5 across 79 assemblies with zero warnings and errors. The checkout index and original version and package files were preserved. The package was resolved from an archive of its committed source for this fixture. Live adoption and release validation are pending.
 
 The existing versioning path now records a checkpoint before temporary version or package files can change. Three disposable real-Git tests stopped the publisher process during native versioning. They verified that a replacement waited out the original lease and delivered the same request, kept unrelated staged edits intact, and refused changed invocation evidence. This fixture used a controlled native-command substitute. The existing interrupted-validation and native-version failure regressions still apply.
 

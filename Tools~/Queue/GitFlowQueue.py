@@ -624,6 +624,12 @@ def validate_policy(policy):
         validate_session(sys.modules[__name__], check.get('session_outputs', []))
     if 'documentation_only' in policy and type(policy['documentation_only']) is not bool:
         raise QueueError('documentation_only must be a boolean.')
+    if 'joined_native_validation' in policy and type(policy['joined_native_validation']) is not bool:
+        raise QueueError('joined_native_validation must be a reviewed boolean.')
+    if policy.get('joined_native_validation'):
+        from GitFlowJoinedValidation import editor_for
+        if not editor_for(policy):
+            raise QueueError('Joined validation requires the matching standard Unity version and first compilation commands.')
     repair = policy.get('repair', {})
     if 'native_folder_metadata' in repair and type(repair['native_folder_metadata']) is not bool:
         raise QueueError('native_folder_metadata must be a boolean.')
@@ -877,6 +883,30 @@ def set_documentation_checks(root, expected_configuration, names):
         return dict(state='documentation_checks_updated', checks=names, configuration_identity=digest(revised))
 
 
+def set_joined_native_validation(root, expected_configuration, enabled):
+    """Select the matched native invocation policy between requests."""
+    control = common(root) / 'gameforge_queue'
+    with exclusive(control / 'service.lock'), exclusive(control / 'processor.lock'), exclusive(control / 'configuration.lock'):
+        prior = configuration(root)
+        if digest(prior) != expected_configuration:
+            raise QueueError('Configuration changed; review it before changing native validation.')
+        remote = prior['remote']
+        if inspect_owner(root, remote)['state'] not in {'released', 'not_configured'}:
+            raise QueueError('Shared ownership must be verifiably released before changing native validation.')
+        if any(value['state'] in {'preparing', 'validating'} for _, _, value in pending_requests(root, remote)):
+            raise QueueError('Resume the interrupted request under its original configuration before changing native validation.')
+        revised = json.loads(encoded(prior))
+        revised['policy']['joined_native_validation'] = enabled
+        validate_policy(revised['policy'])
+        revised.update(policy_hash=digest(revised['policy']), updated_utc=utc())
+        journal = control / ('joined_native_validation_' + uuid.uuid4().hex + '.json')
+        durable(journal, dict(state='prepared', prior=prior, revised=revised))
+        durable(plain(prior['workspace_root']) / 'ownership.json', revised)
+        durable(control / 'configuration.json', revised)
+        durable(journal, dict(state='completed', prior=prior, revised=revised))
+        return dict(state='joined_native_validation_updated', enabled=enabled, configuration_identity=digest(revised))
+
+
 def set_local_unity_packages(root, expected_configuration, selection):
     """Bind an explicitly reviewed local profile without changing any required gate."""
     from GitFlowLocalUnityPackages import profile
@@ -1016,12 +1046,35 @@ def input_key(workspace, check, policy_hash, environment):
     return digest(dict(objects=objects, check=check, policy=policy_hash, environment=environment))
 
 
+def gate_environment(workspace, check):
+    return dict(python=sys.version, platform=sys.platform, host=socket.gethostname(),
+                git=git(workspace, '--version'), declared=check.get('environment', {}),
+                tools={arg: file_digest(arg) for arg in check['command'] if Path(arg).is_absolute() and Path(arg).is_file()})
+
+
+def accept_gate(workspace, folder, check, identity, candidate, key, environment, started):
+    """Bind a complete zero-warning result and every portable artifact to the exact candidate."""
+    if clean(workspace, return_head=True) != candidate:
+        raise QueueError('Gate changed candidate HEAD.')
+    result = read_json(folder / 'result.json')
+    if (result.get('run') != identity or result.get('candidate') != candidate or result.get('status') != 'passed'
+            or result.get('warnings') != 0 or result.get('errors') != 0 or result.get('skipped', 0) != 0):
+        raise QueueError('Gate lacks a successful exact-candidate report with zero warnings/errors/skips.')
+    artifacts = {}
+    for path in folder.iterdir():
+        plain(path)
+        if not path.is_file():
+            raise QueueError('Gate artifacts must be regular flat files; unsupported evidence was retained.')
+        artifacts[path.name] = file_digest(path)
+    return dict(name=check['name'], kind=check['kind'], candidate=candidate, evidence_candidate=candidate, key=key,
+                environment=environment, started_utc=started, completed_utc=utc(), folder=str(folder), artifacts=artifacts,
+                reused=False)
+
+
 def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache, policy=None, base_main=None,
                  interruption_checkpoint=None):
     """Mandatory final gates always run. Specialist reuse requires existing matching bytes."""
-    environment = dict(python=sys.version, platform=sys.platform, host=socket.gethostname(),
-                       git=git(workspace, '--version'), declared=check.get('environment', {}),
-                       tools={arg: file_digest(arg) for arg in check['command'] if Path(arg).is_absolute() and Path(arg).is_file()})
+    environment = gate_environment(workspace, check)
     key = input_key(workspace, check, policy_hash, environment)
     specialist = check['kind'] == 'specialist'
     cached = cache.get(key) if specialist and cache is not None else None
@@ -1033,7 +1086,6 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
     identity = uuid.uuid4().hex
     folder = plain(evidence_root / (check['name'] + '_' + identity))
     folder.mkdir(parents=True)
-    report = folder / 'result.json'
     arguments = [arg.replace('{repository}', str(workspace)).replace('{evidence}', str(folder))
                  .replace('{run}', identity).replace('{candidate}', candidate).replace('{python}', sys.executable)
                  for arg in check['command']]
@@ -1058,20 +1110,7 @@ def execute_gate(workspace, evidence_root, check, candidate, policy_hash, cache,
             raise Recovered(metadata_recovery)
         if result_process.returncode:
             raise QueueError('Required gate ' + check['name'] + ' failed with exit ' + str(result_process.returncode) + '; full output retained at ' + str(folder))
-        if clean(workspace, return_head=True) != candidate:
-            raise QueueError('Gate changed candidate HEAD.')
-        result = read_json(report)
-        if (result.get('run') != identity or result.get('candidate') != candidate or result.get('status') != 'passed'
-                or result.get('warnings') != 0 or result.get('errors') != 0 or result.get('skipped', 0) != 0):
-            raise QueueError('Gate lacks a successful exact-candidate report with zero warnings/errors/skips.')
-        artifacts = {}
-        for path in folder.iterdir():
-            plain(path)
-            if not path.is_file():
-                raise QueueError('Gate artifacts must be regular flat files; unsupported evidence was retained.')
-            artifacts[path.name] = file_digest(path)
-        value = dict(name=check['name'], kind=check['kind'], candidate=candidate, evidence_candidate=candidate, key=key, environment=environment,
-                     started_utc=started, completed_utc=utc(), folder=str(folder), artifacts=artifacts, reused=False)
+        value = accept_gate(workspace, folder, check, identity, candidate, key, environment, started)
         if specialist and cache is not None:
             cache[key] = value
         return value
@@ -1448,6 +1487,8 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                         raise QueueError('Interrupted native version has a different assigned version or source ancestry.')
                 from GitFlowInterruptedValidation import restore
                 restore(sys.modules[__name__], restoration, workspace, evidence_root, lease)
+                if interrupted_version and interrupted_version.get('joined_candidate'):
+                    expected_candidate = interrupted_version['joined_candidate']
                 if prepared:
                     proposed_control = interrupted['control']
                     proposed = prepared[1]
@@ -1560,6 +1601,7 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                         else:
                             repair_failure(error, native_asset)
             stage = 'version_assignment'
+            joined_result = joined_error = None
             if interrupted:
                 candidate, version = interrupted['candidate'], interrupted['version']
                 attempt = value['attempts'][-1]
@@ -1570,19 +1612,42 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 version = next_version(main_version, value['size'])
                 documentation_source = git(workspace, 'rev-parse', 'HEAD') if policy.get('documentation_only', True) else None
 
-                def mark_native_version(folder, names):
+                def mark_native_version(folder, names, *, joined=False):
                     lease.guard()
-                    interruption.arm_version(config, previous, value, workspace, lease.owner, main, version, folder, names)
+                    interruption.arm_version(config, previous, value, workspace, lease.owner, main, version,
+                                             folder, names, joined=joined)
 
                 version_options = {'interruption_checkpoint': mark_native_version} if interruption else {}
-                while True:
-                    try:
-                        candidate = stamp_version(workspace, policy, version, evidence_root, metadata_recovered,
-                                                  base_main=main, **version_options)
-                        break
-                    except GateFailure as error:
-                        documentation_source = None  # A repaired candidate requires normal full validation.
-                        repair_failure(error)
+                joined = None
+                if interruption and not interrupted_version and policy.get('joined_native_validation'):
+                    from GitFlowJoinedValidation import execute as execute_joined, may_use
+                    editor = may_use(sys.modules[__name__], workspace, policy)
+                    looks_documentation_only = editor and documentation_source and documentation_scope(
+                        workspace, main, documentation_source, documentation_source, policy,
+                        git(workspace, 'show', documentation_source + ':' + policy['version_file']).strip())
+                    if editor and not looks_documentation_only:
+                        def mark_joined_candidate(stamp):
+                            interruption.joined_candidate(stamp)
+                            update_state(root, control_dir=control, state='validating', request=value['id'], candidate=stamp)
+
+                        try:
+                            joined = execute_joined(sys.modules[__name__], workspace, evidence_root, config, editor,
+                                                   main, version, lease, mark_native_version,
+                                                   mark_joined_candidate)
+                        except GateFailure as error:
+                            documentation_source = None
+                            repair_failure(error)
+                if joined:
+                    candidate, joined_result, joined_error = joined
+                else:
+                    while True:
+                        try:
+                            candidate = stamp_version(workspace, policy, version, evidence_root, metadata_recovered,
+                                                      base_main=main, **version_options)
+                            break
+                        except GateFailure as error:
+                            documentation_source = None  # A repaired candidate requires normal full validation.
+                            repair_failure(error)
                 documentation = (documentation_scope(workspace, main, documentation_source, candidate, policy, version)
                                  if documentation_source else None)
                 attempt = dict(candidate=candidate, base_main=main, version=version, started_utc=utc(), policy=config['policy_hash'])
@@ -1604,6 +1669,13 @@ def process_once(root, expected_request=None, expected_candidate=None, *, priori
                 try:
                     for check in policy['checks']:
                         lease.guard()
+                        if joined_error:
+                            failure, joined_error = joined_error, None
+                            raise failure
+                        if joined_result:
+                            checks.append(joined_result)
+                            joined_result = None
+                            continue
                         if documentation and check.get('code_only', check['kind'] == 'compilation'):
                             result = documentation_gate(workspace, evidence_root, check, candidate, documentation)
                         else:
@@ -1953,6 +2025,8 @@ def main():
     unity_setup.add_argument('--unity', required=True)
     unity_setup.add_argument('--operator', action='store_true', required=True)
     unity_setup.add_argument('--test-filter', default='')
+    unity_setup.add_argument('--joined-native-validation', action='store_true',
+                             help='Use the single-launch route with a matching GitFlow package and reviewed Windows service.')
     unity_setup.add_argument('--require-push-guard', action='store_true',
                              help='Require verified local main protection before starting or publishing.')
     unity_setup.add_argument('--enable-repair', action='store_true')
@@ -2014,6 +2088,10 @@ def main():
                                  help='Follow updates to the configured Microsoft Store Codex package.')
     codex_selection.add_argument('--pin-codex-executable', dest='follow_codex_desktop', action='store_false',
                                  help='Require the configured exact executable path.')
+    joined = subcommands.add_parser('set-joined-native-validation')
+    joined.add_argument('--operator', action='store_true', required=True)
+    joined.add_argument('--expected-configuration', required=True)
+    joined.add_argument('--mode', choices=['enabled', 'disabled'], required=True)
     documentation = subcommands.add_parser('set-documentation-checks')
     documentation.add_argument('--operator', action='store_true', required=True)
     documentation.add_argument('--expected-configuration', required=True)
@@ -2049,6 +2127,8 @@ def main():
         if arguments.follow_codex_desktop:
             repair['follow_codex_desktop'] = True
         policy = unity_policy(sys.modules[__name__], root, arguments.unity, arguments.test_filter, repair)
+        if arguments.joined_native_validation:
+            policy['joined_native_validation'] = True
         result = configure(root, arguments.remote, arguments.workspace_root, policy,
                            push_guard_required=arguments.require_push_guard)
         result = dict(result, configuration_identity=digest(result))
@@ -2098,6 +2178,8 @@ def main():
     elif arguments.command == 'set-repair-model':
         result = set_repair_model(root, arguments.expected_configuration, arguments.model, arguments.effort,
                                   arguments.codex_executable, arguments.enable_repair, arguments.follow_codex_desktop)
+    elif arguments.command == 'set-joined-native-validation':
+        result = set_joined_native_validation(root, arguments.expected_configuration, arguments.mode == 'enabled')
     elif arguments.command == 'set-documentation-checks':
         result = set_documentation_checks(root, arguments.expected_configuration, arguments.check)
     elif arguments.command == 'set-local-unity-packages':

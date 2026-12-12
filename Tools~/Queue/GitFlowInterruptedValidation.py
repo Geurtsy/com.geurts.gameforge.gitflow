@@ -47,17 +47,26 @@ class Checkpoint:
             self.value['parent'] = parent
         self.q.durable(self.path, self.value)
 
-    def arm_version(self, config, control_commit, request, workspace, owner, base_main, version, folder, names):
+    def arm_version(self, config, control_commit, request, workspace, owner, base_main, version, folder, names, *, joined=False):
         head, index = workspace_identity(self.q, workspace)
         raw = self.q.plain(folder / 'invocation.json').read_bytes()
         invocation = json.loads(raw.decode('utf-8-sig'))
-        if (invocation['candidate'], invocation['index'], invocation['version'], invocation['session_outputs']) != (
-                head, index, version, names):
+        if (invocation['candidate'], invocation['index'], invocation['version'], invocation['session_outputs'],
+                invocation.get('joined', False)) != (head, index, version, names, joined):
             raise self.q.QueueError('Native version inputs changed before writing the interruption checkpoint.')
         self.value = dict(schema=1, phase='native_version', control=control_commit, request=request['id'],
                           source=request['source'], candidate=head, index=index, base_main=base_main, version=version,
                           configuration=self.q.digest(config), owner=owner, written_utc=self.q.utc(),
                           gate=folder.name, session_outputs=names, invocation_sha256=self.q.digest(raw))
+        if joined:
+            self.value['joined'] = True
+        self.q.durable(self.path, self.value)
+
+    def joined_candidate(self, candidate):
+        if (self.value is None or self.value.get('joined') is not True
+                or self.value.get('joined_candidate') or not COMMIT.fullmatch(candidate)):
+            raise self.q.QueueError('The joined candidate has no fresh preparing checkpoint.')
+        self.value['joined_candidate'] = candidate
         self.q.durable(self.path, self.value)
 
     def select_version(self, config, control_commit, request):
@@ -73,10 +82,18 @@ class Checkpoint:
         policy = config['policy']
         names = record.get('session_outputs')
         validate(self.q, names)
+        allowed = set(version_session_outputs(policy))
+        identities = ['base_main', 'candidate']
+        if record.get('joined') is True and policy.get('joined_native_validation') is True:
+            allowed.update(policy['checks'][0].get('session_outputs', []))
+            if 'joined_candidate' in record:
+                identities.append('joined_candidate')
+        elif record.get('joined') or 'joined_candidate' in record:
+            raise self.q.QueueError('Interrupted joined validation has no reviewed native policy.')
         if (not policy.get('native_version_command') or policy['version_file'] not in names
-                or not set(names) <= set(version_session_outputs(policy))
+                or not set(names) <= allowed
                 or any(not isinstance(record.get(name), str) or not COMMIT.fullmatch(record[name])
-                       for name in ('base_main', 'candidate'))):
+                       for name in identities)):
             raise self.q.QueueError('Interrupted native version checkpoint differs from its configured workspace.')
         return record
 
@@ -144,8 +161,11 @@ class Checkpoint:
 
 def restore(q, record, workspace, evidence_root, lease):
     """Under a fresh lease restore only the interrupted gate's declared outputs."""
-    head, index = workspace_identity(q, workspace)
-    if (head, index) != (record['candidate'], record['index']):
+    observed_head, observed_index = workspace_identity(q, workspace)
+    head, index = record['candidate'], record['index']
+    joined = record.get('joined_candidate')
+    materialized = joined is not None and observed_head == joined
+    if not materialized and (observed_head, observed_index) != (head, index):
         raise q.QueueError('Interrupted validation HEAD or index changed; all original work was preserved.')
     folder = None
     names = record.get('session_outputs', [])
@@ -162,8 +182,8 @@ def restore(q, record, workspace, evidence_root, lease):
             if q.digest(raw) != record['invocation_sha256']:
                 raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
             invocation = json.loads(raw.decode('utf-8-sig'))
-            if (invocation['version'], invocation['index'], invocation['session_outputs']) != (
-                    record['version'], index, names):
+            if (invocation['version'], invocation['index'], invocation['session_outputs'],
+                    invocation.get('joined', False)) != (record['version'], index, names, record.get('joined', False)):
                 raise q.QueueError('Interrupted native version invocation no longer matches its recorded inputs.')
         else:
             invocation = q.read_json(invocation_path)
@@ -180,13 +200,20 @@ def restore(q, record, workspace, evidence_root, lease):
     recovered.mkdir(parents=True)
     q.durable(recovered / 'checkpoint.json', dict(record, replacement_owner=lease.owner))
     if any(status):
+        if materialized:
+            raise q.QueueError('Materialized joined validation changed before recovery; the workspace was preserved.')
         if folder is None:
             raise q.QueueError('Interrupted native changes have no bound session evidence.')
         snapshot = Snapshot.reopen(q, workspace, folder, names, head, index)
         snapshot.folder = recovered
         lease.guard()
         snapshot.restore(retain_failed_outputs=True)
-    if q.clean(workspace, return_head=True) != head:
+    if joined:
+        from GitFlowJoinedValidation import materialize
+
+        lease.guard()
+        materialize(q, workspace, head, joined, record['version'])
+    elif q.clean(workspace, return_head=True) != head:
         raise q.QueueError('Interrupted validation could not restore the exact candidate.')
     state = 'restored_for_native_version' if record.get('phase') == 'native_version' else 'restored_for_new_validation'
-    q.durable(recovered / 'recovery.json', dict(candidate=head, state=state))
+    q.durable(recovered / 'recovery.json', dict(candidate=joined or head, state=state))

@@ -63,15 +63,23 @@ def verify_version_proof(evidence, root, version, run=None):
         raise QueueError('Native version proof does not match this exact publisher project and assigned version.')
 
 
-def run_joined(command, root, output, deadline, arguments, evidence, prepare_candidate):
+def run_joined(command, root, output, deadline, arguments, evidence, prepare_candidate, cancelled=None):
     """Wait for the native stamp and permit only a real candidate commit from the controller."""
     with child_process(command, cwd=root, stdout=output, stderr=output, stdin=subprocess.DEVNULL) as child:
+        def remaining_time():
+            if cancelled is not None and cancelled.is_set():
+                raise RuntimeError('Owned process cancelled after its publication lease was lost.')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, 0)
+            return remaining
+
         while not (evidence / 'version-proof.json').is_file():
+            remaining_time()
             if child.poll() is not None:
                 raise QueueError('Unity stopped before providing the joined native version proof.')
-            if time.monotonic() >= deadline:
-                raise subprocess.TimeoutExpired(command, 0)
             time.sleep(0.2)
+        remaining_time()
         verify_version_proof(evidence, root, arguments.version, arguments.run)
         candidate = prepare_candidate(deadline)
         if (not isinstance(candidate, str) or not re.fullmatch('[0-9a-f]{40}', candidate)
@@ -79,22 +87,26 @@ def run_joined(command, root, output, deadline, arguments, evidence, prepare_can
             raise QueueError('The controller did not supply an exact committed candidate for joined compilation.')
         if child.poll() is not None:
             raise QueueError('Unity stopped before receiving the joined candidate permit.')
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise subprocess.TimeoutExpired(command, 0)
+        remaining_time()
         durable(evidence / 'joined-candidate.json', dict(protocol=1, run=arguments.run,
                 version=arguments.version, candidate=candidate))
-        return child.wait(timeout=remaining), candidate
+        while True:
+            remaining = remaining_time()
+            try:
+                return child.wait(timeout=min(0.5, remaining) if cancelled is not None else remaining), candidate
+            except subprocess.TimeoutExpired:
+                if cancelled is None:
+                    raise
 
 
-def execute(arguments, *, prepare_candidate=None):
+def execute(arguments, *, prepare_candidate=None, timeout=7200, cancelled=None):
     """Run the required native action and full compiler qualifier with an optional version handoff."""
     candidate = arguments.candidate if arguments.action != 'synchronize-version' else None
     if prepare_candidate is not None and (arguments.action != 'compile-project' or candidate is not None
             or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', arguments.version or '')
             or not re.fullmatch('[0-9a-f]{32}', arguments.run or '')):
         raise QueueError('Joined compilation requires an assigned version, a fresh run and a controller commitment.')
-    deadline = time.monotonic() + 7200
+    deadline = time.monotonic() + timeout
     root, editor, evidence = plain(arguments.repository), plain(arguments.unity), plain(arguments.evidence)
     if not editor.is_file():
         raise QueueError('Configured Unity Editor is unavailable.')
@@ -133,7 +145,8 @@ def execute(arguments, *, prepare_candidate=None):
                 returncode = process_run(command, cwd=root, stdout=output, stderr=output,
                                          timeout=max(1, deadline - time.monotonic())).returncode
             else:
-                returncode, candidate = run_joined(command, root, output, deadline, arguments, evidence, prepare_candidate)
+                returncode, candidate = run_joined(command, root, output, deadline, arguments, evidence,
+                                                   prepare_candidate, cancelled=cancelled)
     except subprocess.TimeoutExpired:
         # process_run has stopped its owned child tree before raising this timeout.
         finish_native(queue, metadata, editor, 'timed_out')
@@ -186,7 +199,7 @@ def execute(arguments, *, prepare_candidate=None):
             qualification_command.extend(['--workers', str(workers)])
         with private_log.open('xb') as output:
             qualified = process_run(qualification_command, cwd=root, stdout=output, stderr=output,
-                                    timeout=max(1, deadline - time.monotonic()))
+                                timeout=max(1, deadline - time.monotonic()), cancelled=cancelled)
         qualification_bytes = (private / 'qualification.json').read_bytes()
         qualification = json.loads(qualification_bytes.decode('utf-8-sig'))
         report_sha256 = queue.digest(qualification_bytes)

@@ -104,7 +104,8 @@ def is_protected(relative, policy):
     normalized = relative.casefold()
     control_names = {'GitFlowQueue.py', 'GitFlowRepair.py', 'GitFlowRepairWorkspace.py', 'GitFlowModels.py',
                      'GitFlowLease.py', 'GitFlowProcess.py', 'GitFlowDeployment.py', 'GitFlowPublisher.py', 'GitFlowUnity.py',
-                     'GitFlowDerivedAssets.py', 'GitFlowDerivedIntegerAssets.json'}
+                     'GitFlowDerivedAssets.py', 'GitFlowDerivedIntegerAssets.json', 'GitFlowJoinedValidation.py',
+                     'GitFlowInterruptedValidation.py', 'GitFlowNativeGate.cs'}
     return (any(part.casefold() in {'.git', '.codex'} for part in parts)
             or normalized.startswith('.github/workflows/') or Path(relative).name.casefold() in {name.casefold() for name in control_names}
             or any(normalized == item.casefold() or normalized.startswith(item.rstrip('/').casefold() + '/') for item in protected_paths(policy)))
