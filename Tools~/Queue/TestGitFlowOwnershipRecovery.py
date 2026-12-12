@@ -651,7 +651,7 @@ class OwnershipAcceptance(unittest.TestCase):
                 run=arguments.run, candidate=stamp, status='passed', warnings=0, errors=0))
 
         lease_type = leases.Lease
-        if failure == 'interruption':
+        if failure in ('interruption', 'replay_interruption'):
             # Simulate a dead publisher without leaving its heartbeat thread in the test process.
             with mock.patch.object(unity, 'execute', side_effect=fake_unity), \
                     mock.patch.object(lease_type, 'start'), mock.patch.object(lease_type, 'close'):
@@ -703,6 +703,48 @@ class OwnershipAcceptance(unittest.TestCase):
 
     def test_joined_crash_recovers_the_recorded_version_commit_under_fresh_ownership(self):
         self.joined_case(failure='interruption')
+
+    def test_joined_version_runs_the_standard_lfs_post_commit_hook(self):
+        from GitFlowJoinedValidation import history_mode
+
+        q.git(self.repository, 'lfs', 'install', '--local')
+        hooks = Path(q.git(self.repository, 'rev-parse', '--path-format=absolute', '--git-path', 'hooks'))
+        self.assertEqual(history_mode(q, self.repository), 'lfs_commit')
+        hook = hooks / 'post-commit'
+        standard = hook.read_bytes()
+        hook.write_bytes(standard + b'\n# Custom hook addition\n')
+        self.assertIsNone(history_mode(q, self.repository))
+        hook.write_bytes(standard)
+        trace = []
+        process = q.process_run
+
+        def observe(arguments, **options):
+            if arguments[:3] != ['git', 'commit', '--only']:
+                return process(arguments, **options)
+            options['env']['GIT_TRACE'] = '1'
+            result = process(arguments, **options)
+            trace.append(result.stderr.decode('utf-8', 'replace'))
+            return result
+
+        with mock.patch.object(q, 'process_run', side_effect=observe):
+            self.joined_case()
+        self.assertEqual(len(trace), 1)
+        self.assertRegex(trace[0], r'\bgit(?:-| )lfs post-commit\b')
+
+    def test_interrupted_lfs_version_commit_recovers_the_exact_joined_candidate(self):
+        q.git(self.repository, 'lfs', 'install', '--local')
+        git = q.git
+        interrupted = []
+
+        def interrupt(workspace, *arguments, **options):
+            if arguments[:2] == ('commit', '--only') and not interrupted:
+                interrupted.append(workspace)
+                raise SystemExit()
+            return git(workspace, *arguments, **options)
+
+        with mock.patch.object(q, 'git', side_effect=interrupt):
+            self.joined_case(failure='replay_interruption')
+        self.assertEqual(interrupted, [self.workspace_root / 'Workspace'])
 
     def test_replacement_validates_exact_interrupted_candidate_after_full_lease_observation(self):
         self.interrupted_validation()

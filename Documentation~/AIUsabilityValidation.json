@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.1",
+  "packageVersion": "0.21.2",
   "publicationReady": true,
-  "recordedUtc": "2026-12-12T09:39:40.594427+00:00",
-  "documentationAuthorityCommit": "61e25a44d13414eac0d9935ca561984ebeccdf90",
+  "recordedUtc": "2026-12-12T10:24:17.659125+00:00",
+  "documentationAuthorityCommit": "1b1b0da6c71b06e30631bed7b395a46cb05a835e",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
+  "testedSourceCommit": "cfc9145b63f008f76fddb02cbe24a854f6cb2890",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.21.1",
+      "version": "0.21.2",
       "source": "git",
-      "commit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ee7cfe6eb8f41ef3bb470d6748cdacec183459d8"
+      "commit": "cfc9145b63f008f76fddb02cbe24a854f6cb2890",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#cfc9145b63f008f76fddb02cbe24a854f6cb2890"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,29 +148,29 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.21.1/Native.xml",
+  "testResult": "Documentation~/Evidence/0.21.2/Native.xml",
   "queueAcceptance": {
     "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.21.1/QueueAcceptance.log",
-    "testedSourceCommit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
-    "scope": "Real Git checkout sync, disjoint Unity dependencies, package collision rejection, native merge hook preservation, interrupted replacement, unchanged local staging and working bytes, stale bundle version and Windows sharing checks."
+    "report": "Documentation~/Evidence/0.21.2/QueueAcceptance.log",
+    "testedSourceCommit": "cfc9145b63f008f76fddb02cbe24a854f6cb2890",
+    "scope": "Exact Git LFS post-commit invocation, interruption before the LFS version commit, unchanged compiler warnings policy, joined-candidate recovery and the independent final validation gate."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.21.1/Compiler.json"
+    "report": "Documentation~/Evidence/0.21.2/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.21.1/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.21.2/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.21.1/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.21.2/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.21.0.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.21.1.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."

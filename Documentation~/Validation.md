@@ -1,4 +1,10 @@
-# GitFlow 0.21.1 validation
+# GitFlow 0.21.2 validation
+
+The focused real-Git checkout tests use the installed Git LFS hooks. They check the exact version commit, actual post-commit invocation, and recovery if the publisher is interrupted before that commit. See the [exact package release checks](AIUsabilityValidation.json).
+
+## GitFlow 0.21.1 validation
+
+See the [0.21.1 validation record](History/AIUsabilityValidation-0.21.1.json).
 
 The release exercises local Unity dependency reconciliation with disposable Git worktrees using the supported checkout sync entry point. Exact-source Unity release evidence is recorded in [AIUsabilityValidation.json](AIUsabilityValidation.json).
 
@@ -366,7 +372,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.1",
+  "packageVersion": "0.21.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

@@ -281,6 +281,8 @@ Use the published Compatibility owner for exact dependency preparation and coher
 
 A reviewed Windows publisher running GitFlow 0.21.0 with the matching Unity GitFlow package can opt into single-launch validation. Use configure-unity with --joined-native-validation for a new publisher, or run set-joined-native-validation --operator --expected-configuration <reviewed-identity> --mode enabled after stopping an existing publisher between requests. Refresh the scheduled task's reviewed configuration identity using the ordinary registration and startup procedure. Use --mode disabled to return to separate native invocations. Leave this option off with older Unity GitFlow packages.
 
+From GitFlow 0.21.2, single-launch validation also supports the standard Git LFS post-commit and post-merge wrappers. GitFlow stages the proposed version in a private index and lets Unity compile the exact candidate. After the Unity session restores its local files, GitFlow commits the same version through Git so the standard post-commit hook runs. The resulting commit must match the validated candidate before publishing. Custom version hooks and commit signing use separate launches.
+
 The first required check must be the standard Unity compilation command for the same Editor and project as versioning. Documentation-only applicability, native metadata recovery and custom commit or merge hooks keep the separate invocation path. The controller captures the version and temporary package file originals before launch, verifies the saved version, prepares an exact version-only commit in a private index and records its identity before allowing Unity to start compilation. Full native rebuild, independent compiler qualification and every remaining check still apply. The required gate receipt identifies the exact stamped commit. On a proven interruption, a replacement owner restores the captured originals and reruns the mandatory checks under fresh ownership. A prepared stamped commit is retained when its exact version-only transition verifies.
 
 The gate emits flat portable `result.json` and `compiler-qualification.json` with run/candidate identities and hashes. Full input inventories, copied responses and derived assemblies remain in a private sibling `<evidence>.compiler-private` directory; its launcher log is private too. Retain those owner-local records and publish only safe summaries. Any diagnostics, ignored immutable code assets, incomplete inputs or changed native/private-policy inputs fail the gate. No success receipt is written after failure.
@@ -355,7 +357,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.1",
+  "packageVersion": "0.21.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

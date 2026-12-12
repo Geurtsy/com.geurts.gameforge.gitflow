@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.2 — 12 December 2026
+
+- Allow single-launch versioning and compilation with the standard Git LFS hooks. Preserve the ordinary post-commit hook and require the exact version commit verified by Unity.
+
 ## 0.21.1 — 12 December 2026
 
 - Reconcile disjoint Unity dependency changes during local checkout sync, preserving prepared local package references and their original index state.

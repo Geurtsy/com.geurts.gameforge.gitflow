@@ -103,7 +103,7 @@ jobs:
           TestGitFlowQueue.UnityJoinedCandidateHandoff
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_joined_gate_publishes_only_after_the_same_candidate_passes_remaining_checks
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_joined_compiler_failure_preserves_candidate_and_blocks_publication
-          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_joined_crash_recovers_the_recorded_version_commit_under_fresh_ownership
+          TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_joined_crash_recovers_the_recorded_version_commit_under_fresh_ownership TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_joined_version_runs_the_standard_lfs_post_commit_hook TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_interrupted_lfs_version_commit_recovers_the_exact_joined_candidate
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_abandoned_native_version_recovers_same_request_after_the_full_lease_window
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_abandoned_native_version_preserves_unrelated_staging
           TestGitFlowOwnershipRecovery.OwnershipAcceptance.test_abandoned_native_version_rejects_changed_invocation_evidence
