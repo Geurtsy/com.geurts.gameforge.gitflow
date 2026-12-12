@@ -1,4 +1,10 @@
-# GitFlow 0.21.0 validation
+# GitFlow 0.21.1 validation
+
+The release exercises local Unity dependency reconciliation with disposable Git worktrees using the supported checkout sync entry point. Exact-source Unity release evidence is recorded in [AIUsabilityValidation.json](AIUsabilityValidation.json).
+
+## GitFlow 0.21.0 validation
+
+See the [0.21.0 validation record](History/AIUsabilityValidation-0.21.0.json) for the prior release.
 
 GitFlow source 005e2981f982acb13082c3dd2b9071d6f74e0ff1 ran the joined adapter in a disposable Unity 6000.6.10f1 checkout. Native full rebuild and independent qualification passed on fixture commit cf46a7ff28477d3f88f70727550001ea40cfc9e5 across 79 assemblies with zero warnings and errors. The checkout index and original version and package files were preserved. The package was resolved from an archive of its committed source for this fixture. A separate disposable Windows queue exercised the opt-in service end to end using controller commit 98e9aa177a96336e1c6c4d30222bedb052796686 and the tested native package archive. Unity 6000.6.10f1 produced native and independent results with zero warnings and errors across 79 assemblies for fixture candidate 651d7eb5e8b439c8eac24c621ad528742b0d0d9c. The prepared-package receipt identified that same candidate. Normal lease-fenced publication and the local main pull completed. Real-Git fault cases also retained the exact candidate after interruption and kept main fixed after a compiler failure. The [exact package release checks](AIUsabilityValidation.json) resolved GitFlow commit 412590d3a87b04a70ef3a91b65615aa1a6536a3f from GitHub. Unity 6000.6.10f1 passed the full rebuild and independent qualification with zero diagnostics across 115 assemblies. Three Edit Mode tests and nine queue regressions passed. Live adoption requires the published release and a separately reviewed publisher configuration.
 
@@ -360,7 +366,7 @@ Commit-before-submission acceptance covers the default CLI/API, clean retry, sta
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.0",
+  "packageVersion": "0.21.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

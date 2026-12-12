@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 — 12 December 2026
+
+- Reconcile disjoint Unity dependency changes during local checkout sync, preserving prepared local package references and their original index state.
+
 ## 0.21.0 — 12 December 2026
 
 - Add opt-in single-launch Unity versioning and full compilation with an exact candidate handoff and fenced interruption recovery.

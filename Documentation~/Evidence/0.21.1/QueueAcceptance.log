@@ -1,0 +1,10 @@
+test_disjoint_additions_removals_and_pair_wide_conflicts (TestGitFlowQueue.PackageCheckoutJson.test_disjoint_additions_removals_and_pair_wide_conflicts) ... ok
+test_package_checkout_reconciles_and_recovers_exact_published_dependency_edits (TestGitFlowQueue.QueueAcceptance.test_package_checkout_reconciles_and_recovers_exact_published_dependency_edits) ... ok
+test_only_exact_stale_generated_bundle_version_can_fast_forward_unstaged_settings (TestGitFlowQueue.QueueAcceptance.test_only_exact_stale_generated_bundle_version_can_fast_forward_unstaged_settings) ... ok
+test_local_sync_retries_a_locked_incoming_file_without_partial_checkout (TestGitFlowQueue.QueueAcceptance.test_local_sync_retries_a_locked_incoming_file_without_partial_checkout) ... ok
+test_local_sync_retains_failed_preservation_until_exact_review (TestGitFlowQueue.QueueAcceptance.test_local_sync_retains_failed_preservation_until_exact_review) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 299.260s
+
+OK

@@ -173,6 +173,27 @@ if not permit.is_file():
         self.assertFalse((self.evidence / 'joined-candidate.json').exists())
 
 
+class PackageCheckoutJson(unittest.TestCase):
+    def test_disjoint_additions_removals_and_pair_wide_conflicts(self):
+        from GitFlowCheckoutPackages import FILES, reconcile
+
+        manifest, lock = FILES
+        base = b'{"dependencies":{"remove":"1","shared":"1"}}'
+        overlay = b'{"dependencies":{"remove":"1","local" : "file:example" ,"shared":"1"},"someSetting":true}'
+        accepted = b'{"dependencies":{"shared":"1","add":"1"}}'
+        base_lock = b'{"dependencies":{"shared":{"version":"1"}}}'
+        blobs = {manifest: (base, overlay, accepted), lock: (base_lock, base_lock, base_lock)}
+        merged = reconcile(blobs, {manifest})
+        self.assertEqual(merged[manifest], b'{"dependencies":{"local" : "file:example" ,"shared":"1","add":"1"},"someSetting":true}')
+
+        duplicate = b'{"dependencies":{"shared":"1","shared":"2"}}'
+        blobs[manifest] = base, duplicate, accepted
+        self.assertIsNone(reconcile(blobs, {manifest}))
+        blobs[manifest] = base, overlay.replace(b'"shared":"1"', b'"shared":"2"'), accepted
+        blobs[lock] = base_lock, base_lock, base_lock.replace(b'"version":"1"', b'"version":"3"')
+        self.assertIsNone(reconcile(blobs, {manifest}))
+
+
 class QueueAcceptance(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='gq_', dir='C:/' if os.name == 'nt' else None)
@@ -216,6 +237,95 @@ class QueueAcceptance(unittest.TestCase):
         queue.git(self.repository, 'add', name)
         queue.git(self.repository, 'commit', '-m', 'Task source')
         return queue.submit(self.repository, 'origin', 'Task', 'patch', 'Focused acceptance change')
+
+    def test_package_checkout_reconciles_and_recovers_exact_published_dependency_edits(self):
+        import GitFlowCheckoutPackages as packages
+        from GitFlowCheckoutSync import snapshot, sync, without_paths
+
+        config = queue.configuration(self.repository)
+        root = self.repository
+        local = self.root / 'Local packages'
+        queue.git(root, 'switch', '-c', 'unity-packages-seed')
+        queue.git(root, 'worktree', 'add', str(local), 'main')
+        (root / 'Packages').mkdir()
+        manifest, lock = packages.FILES
+        base_manifest = b'{\n  "dependencies": {\n    "com.example.release": "1.0.0",\n    "com.example.local": "1.0.0"\n  }\n}\n'
+        base_lock = b'{\n  "dependencies": {\n    "com.example.release": {"version": "1.0.0"},\n    "com.example.local": {"version": "1.0.0"}\n  }\n}\n'
+        for name, content in zip(packages.FILES, (base_manifest, base_lock)):
+            (root / name).write_bytes(content)
+        queue.git(root, 'add', *packages.FILES)
+        queue.git(root, 'commit', '-m', 'Seed the released Unity package pair')
+        queue.submit(root, 'origin', 'Seed Unity packages', 'patch', 'Tracked dependency pair')
+        seed = queue.process_once(root)
+        self.assertEqual(sync(queue, root, config, local, seed)['state'], 'synchronized')
+
+        private_manifest = base_manifest.replace(b'"com.example.local": "1.0.0"',
+                                                 b'"com.example.local": "file:../privately-prepared"')
+        private_lock = base_lock.replace(b'"com.example.local": {"version": "1.0.0"}',
+                                         b'"com.example.local": { "version": "file:../privately-prepared" }')
+        private_manifest = b'\xef\xbb\xbf' + private_manifest.replace(b'\n', b'\r\n')
+        for name, content in zip(packages.FILES, (private_manifest, private_lock)):
+            (local / name).write_bytes(content)
+        (local / 'feature.txt').write_bytes(b'First staged local change\n')
+        queue.git(local, 'add', 'feature.txt')
+        (local / 'feature.txt').write_bytes(b'Later unstaged local change\n')
+        (local / 'draft.txt').write_bytes(b'Untracked local change\n')
+        original = without_paths(snapshot(queue, local), packages.FILES)
+
+        queue.git(root, 'switch', '-c', 'unity-packages-release', seed['main_commit'])
+        for name, content in zip(packages.FILES, (base_manifest, base_lock)):
+            (root / name).write_bytes(content.replace(b'"1.0.0"', b'"2.0.0"', 1))
+        (root / 'adopt.txt').write_bytes(b'Other published file\n')
+        queue.git(root, 'add', *packages.FILES, 'adopt.txt')
+        queue.git(root, 'commit', '-m', 'Advance the independent release pin')
+        queue.submit(root, 'origin', 'Advance the dependency', 'patch', 'Disjoint Unity pin')
+        accepted = queue.process_once(root)
+        self.assertEqual(accepted['state'], 'integrated')
+
+        collision = private_lock.replace(b'"1.0.0"', b'"3.0.0"', 1)
+        (local / lock).write_bytes(collision)
+        blocked = sync(queue, root, config, local, accepted)
+        self.assertIn('Incoming changes overlap local work', blocked['detail'])
+        self.assertEqual((local / lock).read_bytes(), collision)
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), seed['main_commit'])
+        (local / lock).write_bytes(private_lock)
+        hooks = self.root / 'Hooks'
+        hooks.mkdir()
+        queue.git(local, 'config', 'core.hooksPath', hooks.as_posix())
+        post_merge = hooks / 'post-merge'
+        post_merge.write_bytes(b'#!/bin/sh\nmkdir -p Library\nprintf "native merge hook\\n" >> Library/post-merge.log\n')
+        post_merge.chmod(0o755)
+
+        replace = os.replace
+
+        def interrupt_second_file(source, destination):
+            if Path(destination) == local / lock:
+                raise PermissionError('Unity reopened the lock file during replacement')
+            return replace(source, destination)
+
+        with mock.patch.object(packages.os, 'replace', side_effect=interrupt_second_file):
+            interrupted = sync(queue, root, config, local, accepted)
+        self.assertEqual(interrupted['state'], 'blocked', interrupted)
+        journal = Path(interrupted['preservation_journal'])
+        self.assertTrue(journal.is_file())
+        self.assertEqual(queue.git(local, 'rev-parse', 'HEAD'), accepted['main_commit'])
+        self.assertEqual((local / lock).read_bytes(), private_lock)
+        self.assertEqual((local / manifest).read_bytes(), private_manifest.replace(b'"1.0.0"', b'"2.0.0"', 1))
+        result = sync(queue, root, config, local, accepted)
+        self.assertEqual(result['state'], 'synchronized', result)
+        self.assertEqual(result['reconciled_packages'], sorted(packages.FILES))
+        self.assertEqual(result['preserved'], 4)
+        self.assertEqual((local / lock).read_bytes(), private_lock.replace(b'"1.0.0"', b'"2.0.0"', 1))
+        self.assertEqual((local / 'adopt.txt').read_bytes(), b'Other published file\n')
+        self.assertEqual(without_paths(snapshot(queue, local), packages.FILES), original)
+        self.assertFalse(journal.exists())
+        self.assertEqual((local / 'Library/post-merge.log').read_bytes(), b'native merge hook\n')
+        self.assertEqual(queue.git(local, 'diff', '--cached', '--name-only'), 'feature.txt')
+        for name in packages.FILES:
+            data = (local / name).read_bytes()
+            unstored = queue.run(['git', 'hash-object', '--stdin'], local, data=data).decode().strip()
+            with self.assertRaises(queue.QueueError):
+                queue.git(local, 'cat-file', '-e', unstored)
 
     def test_verified_local_submission_wakes_an_idle_publisher(self):
         from GitFlowProcess import child_process
@@ -340,7 +450,7 @@ class QueueAcceptance(unittest.TestCase):
         self.assertEqual(snapshot(queue, local), before)
         self.assertNotEqual(restored.read_bytes(), original)
 
-    def test_stale_generated_bundle_version_is_the_only_overlap_that_can_fast_forward(self):
+    def test_only_exact_stale_generated_bundle_version_can_fast_forward_unstaged_settings(self):
         from GitFlowCheckoutSync import UNITY_SETTINGS, fast_forward, resolve_preservation, snapshot
 
         settings = self.repository / UNITY_SETTINGS
@@ -402,7 +512,8 @@ class QueueAcceptance(unittest.TestCase):
         self.assertIsNone(resolve_preservation(queue, journal, pending, local, before, common, None))
         local_settings.write_bytes(stale)
         self.assertIsNone(resolve_preservation(queue, journal, pending, local, before, common, None))
-        count, generated = deliver()
+        result = deliver()
+        count, generated = result['preserved'], result['generated_bundle_version']
         self.assertEqual(count, 2)
         self.assertEqual(generated, dict(path=UNITY_SETTINGS, stale_version='1.0.0', installed_version='1.0.2'))
         self.assertEqual(local_settings.read_bytes(), release_text % b'1.0.2')

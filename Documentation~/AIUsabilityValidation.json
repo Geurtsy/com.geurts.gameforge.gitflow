@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.0",
+  "packageVersion": "0.21.1",
   "publicationReady": true,
-  "recordedUtc": "2026-12-12T08:38:15.376224+00:00",
-  "documentationAuthorityCommit": "24eeecdf437155f434cfb5a2fbbdea9fea37270a",
+  "recordedUtc": "2026-12-12T09:39:40.594427+00:00",
+  "documentationAuthorityCommit": "61e25a44d13414eac0d9935ca561984ebeccdf90",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "412590d3a87b04a70ef3a91b65615aa1a6536a3f",
+  "testedSourceCommit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.21.0",
+      "version": "0.21.1",
       "source": "git",
-      "commit": "412590d3a87b04a70ef3a91b65615aa1a6536a3f",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#412590d3a87b04a70ef3a91b65615aa1a6536a3f"
+      "commit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#ee7cfe6eb8f41ef3bb470d6748cdacec183459d8"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -148,37 +148,31 @@
   ],
   "examplesCompiled": true,
   "integrationRecipes": [],
-  "testResult": "Documentation~/Evidence/0.21.0/Native.xml",
+  "testResult": "Documentation~/Evidence/0.21.1/Native.xml",
   "queueAcceptance": {
-    "passed": 9,
+    "passed": 5,
     "failed": 0,
-    "report": "Documentation~/Evidence/0.21.0/QueueAcceptance.log",
-    "testedSourceCommit": "412590d3a87b04a70ef3a91b65615aa1a6536a3f",
-    "scope": "Verified native candidate permits, exact joined delivery with additional checks, compiler failure fencing, joined interruption recovery and native-version restart with package preservation."
+    "report": "Documentation~/Evidence/0.21.1/QueueAcceptance.log",
+    "testedSourceCommit": "ee7cfe6eb8f41ef3bb470d6748cdacec183459d8",
+    "scope": "Real Git checkout sync, disjoint Unity dependencies, package collision rejection, native merge hook preservation, interrupted replacement, unchanged local staging and working bytes, stale bundle version and Windows sharing checks."
   },
   "compilerGate": {
     "status": "passed",
     "warnings": 0,
     "errors": 0,
-    "report": "Documentation~/Evidence/0.21.0/Compiler.json"
+    "report": "Documentation~/Evidence/0.21.1/Compiler.json"
   },
   "compilerQualification": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.21.0/CompilerQualification.json"
+    "report": "Documentation~/Evidence/0.21.1/CompilerQualification.json"
   },
   "registeredVersionAudit": {
     "status": "passed",
-    "report": "Documentation~/Evidence/0.21.0/RegisteredVersions.json"
+    "report": "Documentation~/Evidence/0.21.1/RegisteredVersions.json"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.20.21.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.21.0.json",
   "limits": [
     "Silent Windows Unity Editor compile, exact Git package resolution and selected automated tests in an isolated fixture.",
     "New-project and recovery checks use disposable repositories. Live deployment and hosted protections require separate verification."
-  ],
-  "joinedQueueAcceptance": {
-    "status": "passed",
-    "report": "Documentation~/Evidence/0.21.0/JoinedQueueAcceptance.json",
-    "controller_commit": "98e9aa177a96336e1c6c4d30222bedb052796686",
-    "fixture_candidate": "651d7eb5e8b439c8eac24c621ad528742b0d0d9c"
-  }
+  ]
 }
