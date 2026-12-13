@@ -39,7 +39,9 @@ try {
     Check-Rejection $record {
         param($path)
         $data = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-        $data.testedPackageSources[0].source = 'embedded'
+        $testedPackage = @($data.testedPackageSources | Where-Object { $_.packageId -ceq $data.packageId })
+        if ($testedPackage.Count -ne 1) { throw 'Expected one package source matching the release identity.' }
+        $testedPackage[0].source = 'embedded'
         $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $path
     } 'Unity did not resolve the exact candidate'
     Check-Rejection 'Tools~/Queue/GitFlowPublisher.py' {
