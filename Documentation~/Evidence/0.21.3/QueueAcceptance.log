@@ -1,0 +1,7 @@
+test_publisher_accepts_native_lf_rewrite_without_touching_the_index (TestGitFlowQueue.QueueAcceptance.test_publisher_accepts_native_lf_rewrite_without_touching_the_index) ... ok
+test_current_publisher_workspace_preserves_dirty_and_unfinished_work (TestGitFlowQueue.QueueAcceptance.test_current_publisher_workspace_preserves_dirty_and_unfinished_work) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 13.030s
+
+OK
