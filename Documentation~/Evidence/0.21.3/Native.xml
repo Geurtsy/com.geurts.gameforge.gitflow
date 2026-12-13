@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.4898469">
+  <test-suite type="TestSuite" id="1000" name="native-full" fullname="native-full" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.489847" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1029" name="Geurts.GameForge.GitFlow.Editor.Tests.dll" fullname="F:/Projects/GeurtsGameForge/gfn/Library/ScriptAssemblies/Geurts.GameForge.GitFlow.Editor.Tests.dll" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.415928" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21900" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1030" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.361448" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1031" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.307397" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1032" name="GitFlow" fullname="Geurts.GameForge.GitFlow" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.254439" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1033" name="Tests" fullname="Geurts.GameForge.GitFlow.Tests" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.213497" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1015" name="GitFlowPresentationTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.088331" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1016" name="BrickReportsItsResolvedPackageVersion" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests.BrickReportsItsResolvedPackageVersion" methodname="BrickReportsItsResolvedPackageVersion" classname="Geurts.GameForge.GitFlow.Tests.GitFlowPresentationTests" runstate="Runnable" seed="1811065224" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.025893" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1022" name="GitFlowToolDiscoveryTests" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests" classname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.055603" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1023" name="KeepsExistingManualOverride" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests.KeepsExistingManualOverride" methodname="KeepsExistingManualOverride" classname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests" runstate="Runnable" seed="716527744" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.014927" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1028" name="MissingSelectionNamesTheToolAndDiscoveryAction" fullname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests.MissingSelectionNamesTheToolAndDiscoveryAction" methodname="MissingSelectionNamesTheToolAndDiscoveryAction" classname="Geurts.GameForge.GitFlow.Tests.GitFlowToolDiscoveryTests" runstate="Runnable" seed="1279613181" result="Passed" start-time="2026-12-12 23:00:31Z" end-time="2026-12-12 23:00:31Z" duration="0.008468" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: F:\Projects\GeurtsGameForge\Work\gitflow-clean-validation\run-tests\Results.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

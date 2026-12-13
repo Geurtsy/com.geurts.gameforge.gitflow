@@ -154,7 +154,7 @@ Begin in the intended Unity project root. If Forge is absent, use the [published
 
 After the separately confirmed Commandments installation, read its `AGENTS.md` and use its catalogue's released GitFlow pin. Verify Unity resolved GitFlow before using its publisher runner, and obtain approval for publisher startup in the selected project.
 
-Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. Existing or legacy queues use their configured owner and recovery workflow.
+Verify the selected Git remote and its initial main. The initial commit must contain `ProjectSettings/GeurtsGameForgeQueueVersion.txt` with the reviewed three-part bundle version. The Unity **Create initial project version record** operator action uses the current PlayerSettings bundle version. Include that record and the project setup in the reviewed initial publication. On Windows, use matching Git checkout line endings for native session files in the publisher. Commit exact LF attributes for LF-generated Unity settings and package files before seeding main. Existing or legacy queues use their configured owner and recovery workflow.
 
 Locate the exact GitFlow package Unity resolved and use the installed Python interpreter. Keep the consumer on main. Create a separate short, clean Git worktree for publisher control from the verified initial main. Use a dedicated local branch in that worktree. It shares the consumer's Git directory and remote.
 
@@ -357,7 +357,7 @@ The release gate binds C#, Python and assembly definitions. Validation.md names 
 ```json
 {
   "packageId": "com.geurts.gameforge.gitflow",
-  "packageVersion": "0.21.2",
+  "packageVersion": "0.21.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.4",
     "com.unity.nuget.newtonsoft-json": "3.2.2"

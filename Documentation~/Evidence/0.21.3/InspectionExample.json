@@ -1,0 +1,9 @@
+{
+  "candidate": "baa5dc901ade6600f6b5cde1d30330d2189fa43e",
+  "example": "Tools~/Examples/InspectionExample.cs",
+  "status": "passed",
+  "warnings": 0,
+  "errors": 0,
+  "editorAssemblySHA256": "46841dfaffed30ac077a843ba3f15438fa4fb5d0f27193594f14a77afcb5f31d",
+  "outputSHA256": "0a05f96b7ab9679138feb438e66a6c1f17f3ac3ca627105761e4e7dbc16aaa2d"
+}
